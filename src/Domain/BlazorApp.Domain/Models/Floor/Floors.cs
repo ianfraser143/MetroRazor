@@ -16,7 +16,7 @@ namespace BlazorApp.Web.Data.Models
             get => _id;
             set => _id = value;
         }
-        public string Name { get; set; }
+        public string? Name { get; set; }
         public bool IsActive { get; set; }
 
         [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
@@ -25,8 +25,8 @@ namespace BlazorApp.Web.Data.Models
         [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
         public DateTime? ModifiedDate { get; set; }
 
-        public string BuildingID { get; set; }
-        public string FloorNumber { get; set; }
+        public string? BuildingID { get; set; }
+        public string? FloorNumber { get; set; }
     }
 
 }

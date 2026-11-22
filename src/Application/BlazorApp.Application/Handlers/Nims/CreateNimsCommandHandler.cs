@@ -1,4 +1,5 @@
 using BlazorApp.Api.Commands;
+using BlazorApp.Application.Commands;
 using BlazorApp.Application.Common.Interfaces;
 using LiteBus;
 

@@ -3,7 +3,9 @@ using BlazorApp.Api.Commands;
 using BlazorApp.Api.Handlers;
 using BlazorApp.Api.MappingProfiles;
 using BlazorApp.Api.Queries;
+using BlazorApp.Application.Commands;
 using BlazorApp.Application.Common.Interfaces.Services;
+using BlazorApp.Application.Handlers;
 using BlazorApp.Application.Services;
 using BlazorApp.Web.Data.Models;
 using LiteBus;
@@ -28,6 +30,8 @@ namespace BlazorApp.Application
 
             // Domain Services
             services.AddScoped<INimsService, NimsService>();
+            services.AddScoped<INimscategorysService, NimscategorysService>();
+            services.AddScoped<INimstypesService, NimstypesService>();
             services.AddScoped<IActivitysService, ActivitysService>();
             services.AddScoped<IActivityTracksService, ActivityTracksService>();
             services.AddScoped<IAgencysService, AgencysService>();

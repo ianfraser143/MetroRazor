@@ -13,6 +13,9 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlazorApp.Tests", "src\Tests\BlazorApp.Tests\BlazorApp.Tests.csproj", "{A24A78A6-03DE-2D17-4A08-E21B7293C5B8}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "application", "application", "{8CC71CDE-BD87-41DC-B425-838674A4C255}"
+	ProjectSection(SolutionItems) = preProject
+		readme.txt = readme.txt
+	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlazorApp.Api", "BlazorApp.Api\BlazorApp.Api.csproj", "{AA893D8C-A545-43C2-A044-7307A445BA4D}"
 EndProject

@@ -10,6 +10,14 @@ namespace BlazorApp.Web.Data
         {
             return await Nims.Find(FilterDefinition<Nims>.Empty).ToListAsync(cancellationToken);
         }
+        public async Task<List<Nimscategorys>> GetNimscategorysRecordsAsync(CancellationToken cancellationToken = default)
+        {
+            return await Nimscategories.Find(FilterDefinition<Nimscategorys>.Empty).ToListAsync(cancellationToken);
+        }
+        public async Task<List<Nimstypes>> GetNimstypesRecordsAsync(CancellationToken cancellationToken = default)
+        {
+            return await Nimstypes.Find(FilterDefinition<Nimstypes>.Empty).ToListAsync(cancellationToken);
+        }
         public async Task<List<Activitys>> GetActivityRecordsAsync(CancellationToken cancellationToken = default)
         {
             return await Activities.Find(FilterDefinition<Activitys>.Empty).ToListAsync(cancellationToken);
@@ -24,7 +32,7 @@ namespace BlazorApp.Web.Data
         }
         public async Task<List<Branchs>> GetBranchsRecordsAsync(CancellationToken cancellationToken = default)
         {
-            return await Branchs.Find(FilterDefinition<Branchs>.Empty).ToListAsync(cancellationToken);
+            return await Branches.Find(FilterDefinition<Branchs>.Empty).ToListAsync(cancellationToken);
         }
         public async Task<List<Buildings>> GetBuildingsRecordsAsync(CancellationToken cancellationToken = default)
         {
@@ -103,7 +111,7 @@ namespace BlazorApp.Web.Data
                 Description = "Escort",
                 Priority = "5",
                 Col0 = null,
-                NIMSCategorys = new Nimscategorys
+                NIMSCategories = new Nimscategorys
                 {
                     _id = "6674b614133de934fd16bda0",
                     IsActive = false,
@@ -117,7 +125,7 @@ namespace BlazorApp.Web.Data
                     CreateDate = DateTime.MinValue,
                     ModifiedDate = DateTime.MinValue
                 },
-                Branchs = new Branchs
+                Branches = new Branchs
                 {
                     _id = "6674b614133de934fd16bd9f",
                     IsActive = false,
@@ -128,4 +136,6 @@ namespace BlazorApp.Web.Data
         }
     }
 }
+
+
 

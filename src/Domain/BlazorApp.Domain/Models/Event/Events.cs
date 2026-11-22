@@ -24,9 +24,9 @@ namespace BlazorApp.Web.Data.Models
         [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
         public DateTime? ModifiedDate { get; set; }
 
-        public string IncidentID { get; set; }
-        public string Description { get; set; }
-        public string Priority { get; set; }
+        public string? IncidentID { get; set; }
+        public string? Description { get; set; }
+        public string? Priority { get; set; }
     }
 
 }

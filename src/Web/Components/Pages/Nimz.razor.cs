@@ -37,9 +37,9 @@ namespace BlazorApp.Web.Components.Pages
                         var matchDesc = r.Description?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
                         var matchPriority = r.Priority?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
                         var matchId = r._id?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
-                        var matchCat = r.NIMSCategorys?._id?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
+                        var matchCat = r.NIMSCategories?._id?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
                         var matchType = r.NIMSTypes?._id?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
-                        var matchBranch = r.Branchs?._id?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
+                        var matchBranch = r.Branches?._id?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
 
                         return matchCode || matchDesc || matchPriority || matchId || matchCat || matchType || matchBranch;
                     }
@@ -110,4 +110,5 @@ namespace BlazorApp.Web.Components.Pages
         }
     }
 }
+
 

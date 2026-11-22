@@ -24,10 +24,10 @@ namespace BlazorApp.Web.Data.Models
         [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
         public DateTime? ModifiedDate { get; set; }
 
-        public string DisplayName { get; set; }
-        public string SquareFeet { get; set; }
-        public string Description { get; set; }
-        public string FloorID { get; set; }
+        public string? DisplayName { get; set; }
+        public string? SquareFeet { get; set; }
+        public string? Description { get; set; }
+        public string? FloorID { get; set; }
     }
 
 }

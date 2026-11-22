@@ -6,48 +6,47 @@ using MongoDB.Driver;
 
 namespace BlazorApp.Application.Services
 {
-    public class ActivitysService : IActivitysService
-    {
-        private readonly IApplicationDbContext _context;
+	public class ActivitysService : IActivitysService
+	{
+		private readonly IApplicationDbContext _context;
 
-        public ActivitysService(IApplicationDbContext context)
-        {
-            _context = context;
-        }
+		public ActivitysService(IApplicationDbContext context)
+		{
+			_context = context;
+		}
 
-        public List<Activitys> Get()
-        {
-            return _context.Activities.Find(FilterDefinition<Activitys>.Empty).ToList();
-        }
+		public List<Activitys> Get()
+		{
+			return _context.Activities.Find(FilterDefinition<Activitys>.Empty).ToList();
+		}
 
-        public Activitys? Get(string id)
-        {
-            return _context.Activities.Find(x => x._id == id).FirstOrDefault();
-        }
+		public Activitys? Get(string id)
+		{
+			return _context.Activities.Find(x => x._id == id).FirstOrDefault();
+		}
 
-        public Activitys Create(Activitys activitys)
-        {
-            _context.Activities.InsertOne(activitys);
-            return activitys;
-        }
+		public Activitys Create(Activitys activities)
+		{
+			_context.Activities.InsertOne(activities);
+			return activities;
+		}
 
-        public void Update(string id, Activitys updatedActivitys)
-        {
-            _context.Activities.ReplaceOne(x => x._id == id, updatedActivitys);
-        }
+		public void Update(string id, Activitys updatedActivities)
+		{
+			_context.Activities.ReplaceOne(x => x._id == id, updatedActivities);
+		}
 
-        public void Delete(Activitys activitysForDeletion)
-        {
-            if (activitysForDeletion._id != null)
-            {
-                Delete(activitysForDeletion._id);
-            }
-        }
+		public void Delete(Activitys activitiesForDeletion)
+		{
+			if (activitiesForDeletion._id != null)
+			{
+				Delete(activitiesForDeletion._id);
+			}
+		}
 
-        public void Delete(string id)
-        {
-            _context.Activities.DeleteOne(x => x._id == id);
-        }
-    }
+		public void Delete(string id)
+		{
+			_context.Activities.DeleteOne(x => x._id == id);
+		}
+	}
 }
-

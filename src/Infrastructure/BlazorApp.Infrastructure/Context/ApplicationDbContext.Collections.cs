@@ -19,7 +19,7 @@ namespace BlazorApp.Web.Data
         public IMongoCollection<Activitys> Activities => _database.GetCollection<Activitys>("Activity");
         public IMongoCollection<ActivityTracks> ActivityTracks => _database.GetCollection<ActivityTracks>("ActivityTracks");
         public IMongoCollection<Agencys> Agencies => _database.GetCollection<Agencys>("Agency");
-        public IMongoCollection<Branchs> Branchs => _database.GetCollection<Branchs>("Branch");
+        public IMongoCollection<Branchs> Branches => _database.GetCollection<Branchs>("Branch");
         public IMongoCollection<Buildings> Buildings => _database.GetCollection<Buildings>("Building");
         public IMongoCollection<BuildingTypes> BuildingTypes => _database.GetCollection<BuildingTypes>("BuildingTypes");
         public IMongoCollection<Events> Events => _database.GetCollection<Events>("Event");
@@ -32,9 +32,12 @@ namespace BlazorApp.Web.Data
 
 
         public IMongoCollection<Nims> Nims => _database.GetCollection<Nims>("NIMS");
+        public IMongoCollection<Nimscategorys> Nimscategories => _database.GetCollection<Nimscategorys>("NIMSCategory");
+        public IMongoCollection<Nimstypes> Nimstypes => _database.GetCollection<Nimstypes>("NIMSType");
 
 
 
     }
 }
+
 

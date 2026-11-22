@@ -24,9 +24,9 @@ namespace BlazorApp.Web.Data.Models
         [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
         public DateTime? ModifiedDate { get; set; }
 
-        public string ParentID { get; set; }
-        public string RefID { get; set; }
-        public string RefType { get; set; }
+        public string? ParentID { get; set; }
+        public string? RefID { get; set; }
+        public string? RefType { get; set; }
     }
 
 }

@@ -19,7 +19,7 @@ namespace BlazorApp.Application.Common.Interfaces
         IMongoCollection<Activitys> Activities { get; }
         IMongoCollection<ActivityTracks> ActivityTracks { get; }
         IMongoCollection<Agencys> Agencies { get; }
-        IMongoCollection<Branchs> Branchs { get; }
+        IMongoCollection<Branchs> Branches { get; }
         IMongoCollection<Buildings> Buildings { get; }
         IMongoCollection<BuildingTypes> BuildingTypes { get; }
         IMongoCollection<Events> Events { get; }
@@ -30,8 +30,12 @@ namespace BlazorApp.Application.Common.Interfaces
         IMongoCollection<StatusOptions> StatusOptions { get; }
         IMongoCollection<Suites> Suites { get; }
         IMongoCollection<Nims> Nims { get; }
+        IMongoCollection<Nimscategorys> Nimscategories { get; }
+        IMongoCollection<Nimstypes> Nimstypes     { get; }
 
         Task<List<Nims>> GetNimsRecordsAsync(CancellationToken cancellationToken = default);
+        Task<List<Nimscategorys>> GetNimscategorysRecordsAsync(CancellationToken cancellationToken = default);
+        Task<List<Nimstypes>> GetNimstypesRecordsAsync(CancellationToken cancellationToken = default);
         Task<List<Activitys>> GetActivityRecordsAsync(CancellationToken cancellationToken = default);
         Task<List<ActivityTracks>> GetActivityTracksRecordsAsync(CancellationToken cancellationToken = default);
         Task<List<Agencys>> GetAgencysRecordsAsync(CancellationToken cancellationToken = default);
@@ -47,3 +51,4 @@ namespace BlazorApp.Application.Common.Interfaces
         Task<List<Suites>> GetSuitesRecordsAsync(CancellationToken cancellationToken = default);
     }
 }
+

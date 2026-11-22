@@ -6,48 +6,47 @@ using MongoDB.Driver;
 
 namespace BlazorApp.Application.Services
 {
-    public class AgencysService : IAgencysService
-    {
-        private readonly IApplicationDbContext _context;
+	public class AgencysService : IAgencysService
+	{
+		private readonly IApplicationDbContext _context;
 
-        public AgencysService(IApplicationDbContext context)
-        {
-            _context = context;
-        }
+		public AgencysService(IApplicationDbContext context)
+		{
+			_context = context;
+		}
 
-        public List<Agencys> Get()
-        {
-            return _context.Agencies.Find(FilterDefinition<Agencys>.Empty).ToList();
-        }
+		public List<Agencys> Get()
+		{
+			return _context.Agencies.Find(FilterDefinition<Agencys>.Empty).ToList();
+		}
 
-        public Agencys? Get(string id)
-        {
-            return _context.Agencies.Find(x => x._id == id).FirstOrDefault();
-        }
+		public Agencys? Get(string id)
+		{
+			return _context.Agencies.Find(x => x._id == id).FirstOrDefault();
+		}
 
-        public Agencys Create(Agencys agencys)
-        {
-            _context.Agencies.InsertOne(agencys);
-            return agencys;
-        }
+		public Agencys Create(Agencys agencies)
+		{
+			_context.Agencies.InsertOne(agencies);
+			return agencies;
+		}
 
-        public void Update(string id, Agencys updatedAgencys)
-        {
-            _context.Agencies.ReplaceOne(x => x._id == id, updatedAgencys);
-        }
+		public void Update(string id, Agencys updatedAgencies)
+		{
+			_context.Agencies.ReplaceOne(x => x._id == id, updatedAgencies);
+		}
 
-        public void Delete(Agencys agencysForDeletion)
-        {
-            if (agencysForDeletion._id != null)
-            {
-                Delete(agencysForDeletion._id);
-            }
-        }
+		public void Delete(Agencys agenciesForDeletion)
+		{
+			if (agenciesForDeletion._id != null)
+			{
+				Delete(agenciesForDeletion._id);
+			}
+		}
 
-        public void Delete(string id)
-        {
-            _context.Agencies.DeleteOne(x => x._id == id);
-        }
-    }
+		public void Delete(string id)
+		{
+			_context.Agencies.DeleteOne(x => x._id == id);
+		}
+	}
 }
-

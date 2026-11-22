@@ -16,11 +16,11 @@ namespace BlazorApp.Web.Data.Models
             get => _id;
             set => _id = value;
         }
-        public string Name { get; set; }
-        public bool IsActive { get; set; }
-        public string CreateDate { get; set; }
-        public string ModifiedDate { get; set; }
-        public string DateOfBirth { get; set; }
+        public string? Name { get; set; }
+        public bool? IsActive { get; set; }
+        public string? CreateDate { get; set; }
+        public string? ModifiedDate { get; set; }
+        public string? DateOfBirth { get; set; }
     }
 
 }

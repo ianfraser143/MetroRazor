@@ -26,7 +26,7 @@ namespace BlazorApp.Web.Data.Models
         [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
         public DateTime? ModifiedDate { get; set; }
 
-        public Nimscategorys? NIMSCategorys { get; set; }
+        public Nimscategorys? NIMSCategories { get; set; }
         public string? Code { get; set; }
         public string? Description { get; set; }
 
@@ -40,8 +40,9 @@ namespace BlazorApp.Web.Data.Models
         public int? PriorityValue => int.TryParse(Priority, out var p) ? p : null;
 
         public Nimstypes? NIMSTypes { get; set; }
-        public Branchs? Branchs { get; set; }
+        public Branchs? Branches { get; set; }
     }
 }
+
 
 

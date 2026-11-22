@@ -25,10 +25,11 @@ namespace BlazorApp.Web.Data.Models
         [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
         public DateTime? ModifiedDate { get; set; }
 
-        public string Description { get; set; }
-        public Agencys Agencys { get; set; }
-        public StatusOptions StatusOptions { get; set; }
+        public string? Description { get; set; }
+        public Agencys? Agencies { get; set; }
+        public StatusOptions? StatusOptions { get; set; }
     }
 
 }
+
 
