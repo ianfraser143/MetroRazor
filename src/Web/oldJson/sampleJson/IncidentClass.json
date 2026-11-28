@@ -1,0 +1,267 @@
+{
+  "_id": "ObjectId('7ugd4c238b4901a698857583')",
+  "title": "Civilian reports damage to interior walls and ceilings with possible injuries.",
+  "severity": "P1 Critical",
+  "status": "In Progress",
+  "statusFlag": "incident_record",
+  "buildingId": "88781a3a85d34eed8e90a7d7",
+  "agencyId": [
+    "cbfdd5e04da4430b8689febf"
+  ],
+  "nimsIds": [
+    "4d0d4c238b4901a698857538"
+  ],
+  "respondentId": [
+    "9a2140213f6643a8a0bc312d"
+  ],
+  "detectedAt": "ISODate('2023-02-18T18:10:13.477Z')",
+  "resolvedAt": "ISODate('2023-02-18T18:10:13.477Z')",
+  "initialNotes": "Civilian reports damage to interior walls and ceilings with possible injuries.",
+  "notes": [
+    {
+      "_id": "ObjectId('6h2140213f6643a8a0bc2sd')",
+      "parentId": "ObjectId('7ugd4c238b4901a698857583')",
+      "name": "Billy Batson",
+      "isActive": true,
+      "createDate": "ISODate('2023-02-18T18:10:13.477Z')",
+      "modifiedDate": "ISODate('2023-02-18T18:10:13.477Z')",
+      "dateOfBirth": "ISODate('0001-01-01T00:00:00.000Z')"
+    }
+  ],
+  "respondents": [
+    {
+      "_id": "ObjectId('9a2140213f6643a8a0bc312d')",
+      "parentId": "ObjectId('7ugd4c238b4901a698857583')",
+      "name": "Billy Batson",
+      "isActive": true,
+      "createDate": "ISODate('2023-02-18T18:10:13.477Z')",
+      "modifiedDate": "ISODate('2023-02-18T18:10:13.477Z')",
+      "dateOfBirth": "ISODate('0001-01-01T00:00:00.000Z')"
+    }
+  ],
+  "nims": [
+    {
+      "_id": "ObjectId('4d0d4c238b4901a698857538')",
+      "parentId": "ObjectId('7ugd4c238b4901a698857583')",
+      "isActive": true,
+      "createDate": "ISODate('2023-02-18T03:09:07.000Z')",
+      "modifiedDate": "ISODate('2023-02-18T03:09:07.000Z')",
+      "code": "1151",
+      "description": "Escort",
+      "col0": null,
+      "priority": "NumberInt('5')",
+      "nimsCategories": {
+        "_id": "ObjectId('4cfca07411d8457298082f46')",
+        "parentId": "ObjectId('4d0d4c238b4901a698857538')",
+        "name": "Search and Rescue",
+        "isActive": true,
+        "createDate": "ISODate('2023-02-18T18:32:58.537Z')",
+        "modifiedDate": "ISODate('2023-02-18T18:32:58.537Z')"
+      },
+      "nimsTypes": {
+        "_id": "ObjectId('d3ae4cf8a8b0796d4bbe96e1')",
+        "parentId": "ObjectId('4d0d4c238b4901a698857538')",
+        "name": "Status Codes",
+        "isActive": true,
+        "createDate": "ISODate('2023-02-18T18:32:58.470Z')",
+        "modifiedDate": "ISODate('2023-02-18T18:32:58.470Z')"
+      },
+      "branches": {
+        "_id": "ObjectId('6674b614133de934fd16bd9f')",
+        "parentId": "ObjectId('4d0d4c238b4901a698857538')",
+        "isActive": false,
+        "createDate": "ISODate('0001-01-01T00:00:00.000Z')",
+        "modifiedDate": "ISODate('0001-01-01T00:00:00.000Z')"
+      }
+    }
+  ],
+  "agencies": [
+    {
+      "_id": "ObjectId('cbfdd5e04da4430b8689febf')",
+      "parentId": "ObjectId('7ugd4c238b4901a698857583')",
+      "name": "SFFD",
+      "type": "Fire department",
+      "jurisdiction": "Federal",
+      "headquarters": "San Francisco",
+      "isActive": true,
+      "createDate": "ISODate('2023-02-18T18:10:13.477Z')",
+      "modifiedDate": "ISODate('2023-02-18T18:10:13.477Z')",
+      "branches": {
+        "_id": "ObjectId('6674b610133de934fd16bafa')",
+        "parentId": "ObjectId('cbfdd5e04da4430b8689febf')",
+        "isActive": false,
+        "createDate": "ISODate('0001-01-01T00:00:00.000Z')",
+        "modifiedDate": "ISODate('0001-01-01T00:00:00.000Z')"
+      },
+      "resourceManagement": {
+        "inventoryItems": [
+          {
+            "sku": "Ladder truck",
+            "name": "Ladder truck",
+            "category": "grid_equipment",
+            "location": {
+              "warehouseId": "WH-NORTH-02",
+              "aisle": "B4",
+              "bin": "12",
+              "coordinates": {
+                "lat": 38.0049,
+                "lng": -121.8058
+              }
+            },
+            "stock": {
+              "onHand": 6,
+              "reserved": 4,
+              "available": 2,
+              "reorderThreshold": 10,
+              "unit": "each"
+            },
+            "status": "active",
+            "lastAuditDate": "2026-11-10"
+          }
+        ],
+        "fieldResources": [
+          {
+            "resourceId": "CREW-EL-07",
+            "type": "line_crew",
+            "status": "dispatched",
+            "assignedWorkOrder": "WO-2026-8841",
+            "vehicleId": "TRK-409",
+            "equipmentOnboard": [
+              {
+                "sku": "XFMR-25KVA-7200",
+                "quantity": 1
+              }
+            ],
+            "stock": {
+              "onHand": 21,
+              "reserved": 4,
+              "available": 17,
+              "unit": "each"
+            },
+            "currentLocation": {
+              "lat": 38.0112,
+              "lng": -121.7980
+            }
+          }
+        ]
+      },
+      "fullName": "San Francisco Fire Department",
+      "phone": "4153332342",
+      "primaryNumber": "4153332742",
+      "website": "www.sffd.com",
+      "emailAddress": "support@sffd.com"
+    }
+  ],
+  "callForServiceCfs": [
+    {
+      "_id": "ObjectId('d7d7d95e80fd4f8087fd324a')",
+      "parentId": "ObjectId('7ugd4c238b4901a698857583')",
+      "isActive": true,
+      "detectedAt": "ISODate('2023-02-18T18:10:13.477Z')",
+      "resolvedAt": "ISODate('2023-02-18T18:10:13.477Z')",
+      "notes": "Civilian reports damage to interior walls and ceilings with possible injuries.",
+      "agencies": [
+        {
+          "_id": "ObjectId('cbfdd5e04da4430b8689febf')",
+          "parentId": "ObjectId('d7d7d95e80fd4f8087fd324a')",
+          "name": "SFFD",
+          "isActive": true,
+          "createDate": "ISODate('2023-02-18T18:10:13.477Z')",
+          "modifiedDate": "ISODate('2023-02-18T18:10:13.477Z')",
+          "branches": {
+            "_id": "ObjectId('6674b610133de934fd16bafa')",
+            "parentId": "ObjectId('cbfdd5e04da4430b8689febf')",
+            "isActive": false,
+            "createDate": "ISODate('0001-01-01T00:00:00.000Z')",
+            "modifiedDate": "ISODate('0001-01-01T00:00:00.000Z')"
+          },
+          "fullName": "San Francisco Fire Department",
+          "phone": "4153332342",
+          "primaryNumber": "4153332742",
+          "website": "www.sffd.com",
+          "emailAddress": "support@sffd.com",
+          "inventoryItemsAllocated": 2,
+          "fieldResources": 6
+        }
+      ],
+      "cfsTracking": {
+        "_id": "ObjectId('6674b60f133de934fd16bac3')",
+        "parentId": "ObjectId('d7d7d95e80fd4f8087fd324a')",
+        "currentStatus": "IN_PROGRESS",
+        "progressPercentage": 75,
+        "milestones": [
+          {
+            "stage": "ORDER_PLACED",
+            "completed": true,
+            "timestamp": "2026-11-20T09:15:00Z",
+            "notes": "Order submitted by customer."
+          },
+          {
+            "stage": "PAYMENT_VERIFIED",
+            "completed": true,
+            "timestamp": "2026-11-20T09:18:12Z",
+            "notes": "Credit terms approved."
+          },
+          {
+            "stage": "PICKED_AND_PACKED",
+            "completed": true,
+            "timestamp": "2026-11-21T16:45:00Z",
+            "notes": "Items fulfilled from warehouse."
+          }
+        ]
+      }
+    }
+  ],
+  "buildings": [
+    {
+      "_id": "ObjectId('88781a3a85d34eed8e90a7d7')",
+      "parentId": "ObjectId('7ugd4c238b4901a698857583')",
+      "isActive": true,
+      "createDate": "ISODate('2023-02-18T05:35:00.000Z')",
+      "modifiedDate": "ISODate('2023-02-18T05:35:00.000Z')",
+      "address": "4 Embarcadero Center",
+      "city": "San Francisco",
+      "street": "CA",
+      "zip": "94111",
+      "height": "569' CTBUH",
+      "owner": "",
+      "phone": "",
+      "description": "A",
+      "squareFeet": "865420",
+      "buildingTypes": {
+        "_id": "ObjectId('6674b613133de934fd16bcf8')",
+        "parentId": "ObjectId('88781a3a85d34eed8e90a7d7')",
+        "name": "Garage",
+        "isActive": false,
+        "createDate": "ISODate('0001-01-01T00:00:00.000Z')",
+        "modifiedDate": "ISODate('0001-01-01T00:00:00.000Z')"
+      },
+      "floors": [
+        {
+          "_id": "ObjectId('1ba3821cb93c4352b3a0149f')",
+          "parentId": "ObjectId('88781a3a85d34eed8e90a7d7')",
+          "name": "1",
+          "isActive": true,
+          "createDate": "ISODate('2023-02-18T18:32:58.690Z')",
+          "modifiedDate": "ISODate('2023-02-18T18:32:58.690Z')",
+          "buildingId": "88781a3a85d34eed8e90a7d7",
+          "floorNumber": "NumberInt('1')",
+          "room": [
+            {
+              "_id": "ObjectId('e36ae0621baa4793a9321105')",
+              "parentId": "ObjectId('1ba3821cb93c4352b3a0149f')",
+              "isActive": true,
+              "createDate": "ISODate('2023-02-18T23:18:00.000Z')",
+              "modifiedDate": "ISODate('2023-02-18T23:18:00.000Z')",
+              "displayName": "19-007",
+              "squareFeet": "NA",
+              "description": "Office",
+              "buildingId": "88781a3a85d34eed8e90a7d7",
+              "floorId": "1ba3821cb93c4352b3a0149f"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

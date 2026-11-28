@@ -1,0 +1,23 @@
+[
+  {
+    "_id": "ObjectId('d7d7d95e80fd4f8087fd324a')",
+    "parentId": "ObjectId('7ugd4c238b4901a698857583')",
+    "isActive": true,
+    "detectedAt": "ISODate('2023-02-18T18:10:13.477Z')",
+    "resolvedAt": "ISODate('2023-02-18T18:10:13.477Z')",
+    "notes": "Civilian reports damage to interior walls and ceilings with possible injuries.",
+    "user": [
+      {
+        "_id": "ObjectId('9a2140213f6643a8a0bc312d')"
+      }
+    ],
+    "agencies": [
+      {
+        "_id": "ObjectId('cbfdd5e04da4430b8689febf')"
+      }
+    ],
+    "cfsTracking": {
+      "_id": "ObjectId('6674b60f133de934fd16bac3')"
+    }
+  }
+]

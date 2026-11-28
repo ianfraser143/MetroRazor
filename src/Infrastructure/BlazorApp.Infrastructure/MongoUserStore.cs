@@ -1,4 +1,4 @@
-using BlazorApp.Web.Data.Models;
+using BlazorApp.Domain.Models.v1;
 using Microsoft.AspNetCore.Identity;
 using MongoDB.Driver;
 

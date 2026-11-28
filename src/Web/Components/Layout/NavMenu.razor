@@ -31,7 +31,7 @@
         </div> *@
 
 
-        <div class="nav-item px-3">
+@*         <div class="nav-item px-3">
             <NavLink class="nav-link" href="nimz">
                 <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Nimz
             </NavLink>
@@ -41,6 +41,76 @@
             <NavLink class="nav-link" href="note">
                 <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Notes
             </NavLink>
+        </div> *@
+        
+        <div class="nav-item px-3">
+            <input type="checkbox" id="dms-checkbox" class="admintools-toggle" checked="@isAdminToolsExpanded" />
+            <label for="dms-checkbox" class="nav-link admintools-header mb-0" @onclick="ToggleDMSTools">
+                <span class="bi bi-gear-fill-nav-menu" aria-hidden="true"></span> DMS
+                <span class="ms-auto arrow">▸</span>
+            </label>
+            <div class="ps-3 flex-column admintools-menu">
+                <NavLink class="nav-link py-1" href="dms/home">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> dms
+                </NavLink>
+            </div>
+        </div>
+        <div class="nav-item px-3">
+            <input type="checkbox" id="admintools-checkbox" class="admintools-toggle" checked="@isAdminToolsExpanded" />
+            <label for="admintools-checkbox" class="nav-link admintools-header mb-0" @onclick="ToggleAdminTools">
+                <span class="bi bi-gear-fill-nav-menu" aria-hidden="true"></span> AdminTools
+                <span class="ms-auto arrow">▸</span>
+            </label>
+            <div class="ps-3 flex-column admintools-menu">
+                <NavLink class="nav-link py-1" href="admintools/activities">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> Activities
+                </NavLink>
+                <NavLink class="nav-link py-1" href="admintools/activitytracks">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> Activity Tracks
+                </NavLink>
+                <NavLink class="nav-link py-1" href="admintools/agencies">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> Agencies
+                </NavLink>
+                <NavLink class="nav-link py-1" href="admintools/branches">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> Branches
+                </NavLink>
+                <NavLink class="nav-link py-1" href="admintools/buildings">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> Buildings
+                </NavLink>
+                <NavLink class="nav-link py-1" href="admintools/buildingtypes">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> Building Types
+                </NavLink>
+                <NavLink class="nav-link py-1" href="admintools/events">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> Events
+                </NavLink>
+                <NavLink class="nav-link py-1" href="admintools/floors">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> Floors
+                </NavLink>
+                <NavLink class="nav-link py-1" href="admintools/nimz">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> Nimz
+                </NavLink>
+                <NavLink class="nav-link py-1" href="admintools/note">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> Notes
+                </NavLink>
+                <NavLink class="nav-link py-1" href="admintools/nimscategories">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> NIMS Categories
+                </NavLink>
+                <NavLink class="nav-link py-1" href="admintools/nimstypes">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> NIMS Types
+                </NavLink>
+                <NavLink class="nav-link py-1" href="admintools/respondents">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> Respondents
+                </NavLink>
+                <NavLink class="nav-link py-1" href="admintools/rooms">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> Rooms
+                </NavLink>
+                <NavLink class="nav-link py-1" href="admintools/statusoptions">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> Status Options
+                </NavLink>
+                <NavLink class="nav-link py-1" href="admintools/suites">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> Suites
+                </NavLink>
+            </div>
         </div>
 @* 
         <div class="nav-item px-3">
@@ -84,16 +154,38 @@
 
 @code {
     private string? currentUrl;
+    private bool isAdminToolsExpanded = false;
+    private bool isDMSToolsExpanded = false;
+    private void ToggleDMSTools()
+    {
+        isDMSToolsExpanded = !isDMSToolsExpanded;
+    }
+
+
+
+
+    private void ToggleAdminTools()
+    {
+        isAdminToolsExpanded = !isAdminToolsExpanded;
+    }
 
     protected override void OnInitialized()
     {
         currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        if (currentUrl?.StartsWith("admintools", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            isAdminToolsExpanded = true;
+        }
         NavigationManager.LocationChanged += OnLocationChanged;
     }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
+        if (currentUrl?.StartsWith("admintools", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            isAdminToolsExpanded = true;
+        }
         StateHasChanged();
     }
 

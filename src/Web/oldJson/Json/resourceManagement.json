@@ -1,0 +1,53 @@
+{
+  "inventoryItems": [
+    {
+      "sku": "Ladder truck",
+      "name": "Ladder truck",
+      "category": "grid_equipment",
+      "location": {
+        "warehouseId": "WH-NORTH-02",
+        "aisle": "B4",
+        "bin": "12",
+        "coordinates": {
+          "lat": 38.0049,
+          "lng": -121.8058
+        }
+      },
+      "stock": {
+        "onHand": 6,
+        "reserved": 4,
+        "available": 2,
+        "reorderThreshold": 10,
+        "unit": "each"
+      },
+      "status": "active",
+      "lastAuditDate": "2026-11-10"
+    }
+  ],
+  "fieldResources": [
+    {
+      "resourceId": "CREW-EL-07",
+      "type": "line_crew",
+      "status": "dispatched",
+      "assignedWorkOrder": "WO-2026-8841",
+      "vehicleId": "TRK-409",
+      "equipmentOnboard": [
+        {
+          "sku": "XFMR-25KVA-7200",
+          "quantity": 1
+        }
+      ],
+      "stock": {
+        "onHand": 21,
+        "reserved": 4,
+        "available": 17,
+        "unit": "each"
+      },
+      "currentLocation": {
+        "lat": 38.0112,
+        "lng": -121.7980
+      }
+    }
+  ]
+}
+

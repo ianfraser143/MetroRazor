@@ -1,0 +1,307 @@
+﻿@page "/admintools/respondents"
+@rendermode InteractiveServer
+@using BlazorApp.Web.Data
+@using BlazorApp.Application.Common.v1.Interfaces.Services
+@using BlazorApp.Web.Components.Shared
+@using EntityItem = BlazorApp.Domain.Models.v1.Respondents
+@inject IRespondentsService DataService
+
+<PageTitle>Respondents - Admin Tools</PageTitle>
+
+<div class="container-fluid px-0">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h2 mb-1">
+                <span class="bi bi-people me-2 text-primary" aria-hidden="true"></span>Respondents Data
+            </h1>
+            <p class="text-muted mb-0">
+                Pulling Respondents data via <code>IRespondentsService</code>.
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary" @onclick="LoadDataAsync" disabled="@isLoading">
+                <span class="bi bi-arrow-clockwise me-1" aria-hidden="true"></span>Refresh
+            </button>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <div class="d-flex align-items-start">
+                <i class="bi bi-exclamation-triangle-fill fs-5 me-2 text-warning"></i>
+                <div class="flex-grow-1">
+                    <strong>Notice:</strong> @errorMessage
+                </div>
+                <button type="button" class="btn-close" @onclick="() => errorMessage = null" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+
+    @if (isLoading)
+    {
+        <div class="card p-5 text-center shadow-sm">
+            <div class="spinner-border text-primary mx-auto mb-3" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h5>Loading Respondents records...</h5>
+        </div>
+    }
+    else if (records == null || records.Count == 0)
+    {
+        <div class="card p-5 text-center shadow-sm">
+            <div class="mb-3">
+                <i class="bi bi-inbox text-muted display-4"></i>
+            </div>
+            <h4>No Respondents records found</h4>
+            <p class="text-muted">The Respondents data is currently empty or could not be loaded.</p>
+        </div>
+    }
+    else
+    {
+        <!-- Summary Stats Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm bg-light">
+                    <div class="card-body py-2 px-3">
+                        <small class="text-muted text-uppercase fw-semibold">Total Records</small>
+                        <div class="h4 mb-0 fw-bold">@records.Count</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm bg-light">
+                    <div class="card-body py-2 px-3">
+                        <small class="text-muted text-uppercase fw-semibold">Active</small>
+                        <div class="h4 mb-0 fw-bold text-success">@records.Count(r => r.IsActive == true)</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm bg-light">
+                    <div class="card-body py-2 px-3">
+                        <small class="text-muted text-uppercase fw-semibold">Inactive</small>
+                        <div class="h4 mb-0 fw-bold text-secondary">@records.Count(r => r.IsActive != true)</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm bg-light">
+                    <div class="card-body py-2 px-3">
+                        <small class="text-muted text-uppercase fw-semibold">Filtered Matches</small>
+                        <div class="h4 mb-0 fw-bold text-primary">@FilteredRecords.Count()</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter and Search Bar -->
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body py-2">
+                <div class="row g-2 align-items-center">
+                    <div class="col-12 col-md-7">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0">
+                                <i class="bi bi-search text-muted"></i>
+                            </span>
+                            <input type="text"
+                                   class="form-control border-start-0"
+                                   placeholder="Search by ID, Created, Modified..."
+                                   @bind="searchTerm"
+                                   @bind:event="oninput" />
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <select class="form-select" @bind="statusFilter">
+                            <option value="all">All Statuses</option>
+                            <option value="active">Active Only</option>
+                            <option value="inactive">Inactive Only</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2 text-end">
+                        @if (!string.IsNullOrWhiteSpace(searchTerm) || statusFilter != "all")
+                        {
+                            <button class="btn btn-outline-secondary w-100" @onclick="ResetFilters">
+                                <i class="bi bi-x-circle me-1"></i>Clear
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination (visible when records exist) -->
+        <Pagination TotalItems="FilteredRecords.Count()"
+                    PageSize="PageSize"
+                    CurrentPage="CurrentPage"
+                    OnPageChanged="OnPageChanged" />
+
+        <!-- Records Table -->
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col" style="width: 120px;">Status</th>
+                            <th scope="col">ID</th>
+                            <th scope="col">Created Date</th>
+                            <th scope="col">Modified Date</th>
+                            <th scope="col" class="text-end" style="width: 110px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var record in PagedRecords)
+                        {
+                            var isSelected = selectedRecord?._id == record._id;
+                            <tr class="@(isSelected ? "table-active" : "")">
+                                <td>
+                                    @if (record.IsActive == true)
+                                    {
+                                        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary"><i class="bi bi-x-circle me-1"></i>Inactive</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="font-monospace fw-semibold">@(record._id?.Length > 12 ? record._id.Substring(0, 12) + "..." : record._id ?? "-")</span>
+                                </td>
+                                <td>
+                                    <span class="small text-muted">@(record.CreateDate != null ? record.CreateDate.ToString() : "-")</span>
+                                </td>
+                                <td>
+                                    <span class="small text-muted">@(record.ModifiedDate != null ? record.ModifiedDate.ToString() : "-")</span>
+                                </td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm @(isSelected ? "btn-primary" : "btn-outline-secondary")" @onclick="() => ToggleDetails(record)">
+                                        @(isSelected ? "Hide" : "Details")
+                                    </button>
+                                </td>
+                            </tr>
+                            @if (isSelected && selectedRecord != null)
+                            {
+                                <tr class="bg-light">
+                                    <td colspan="5" class="p-3">
+                                        <div class="card border">
+                                            <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                                                <h6 class="mb-0 fw-bold"><i class="bi bi-card-text me-1"></i>Details: @selectedRecord._id</h6>
+                                                <button type="button" class="btn-close btn-sm" @onclick="() => selectedRecord = null"></button>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="row g-3">
+                                                    <div class="col-md-12">
+                                                        <h6 class="text-muted fw-bold">Document Info</h6>
+                                                        <ul class="list-group list-group-flush small">
+                                                            <li class="list-group-item px-0 d-flex justify-content-between">
+                                                                <span class="text-muted">Document ID (_id):</span>
+                                                                <span class="font-monospace fw-bold">@selectedRecord._id</span>
+                                                            </li>
+                                                            <li class="list-group-item px-0 d-flex justify-content-between">
+                                                                <span class="text-muted">Id:</span>
+                                                                <span class="font-monospace">@selectedRecord.Id</span>
+                                                            </li>
+                                                            <li class="list-group-item px-0 d-flex justify-content-between">
+                                                                <span class="text-muted">IsActive:</span>
+                                                                <span>@(selectedRecord.IsActive == true ? "True" : "False")</span>
+                                                            </li>
+                                                            <li class="list-group-item px-0 d-flex justify-content-between">
+                                                                <span class="text-muted">CreateDate:</span>
+                                                                <span>@(selectedRecord.CreateDate?.ToString() ?? "null")</span>
+                                                            </li>
+                                                            <li class="list-group-item px-0 d-flex justify-content-between">
+                                                                <span class="text-muted">ModifiedDate:</span>
+                                                                <span>@(selectedRecord.ModifiedDate?.ToString() ?? "null")</span>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<EntityItem>? records;
+    private bool isLoading = true;
+    private string? errorMessage;
+    private string searchTerm = string.Empty;
+    private string statusFilter = "all";
+    private EntityItem? selectedRecord;
+    private const int PageSize = 10;
+    private int CurrentPage = 1;
+
+    private IEnumerable<EntityItem> FilteredRecords
+    {
+        get
+        {
+            if (records == null) return Enumerable.Empty<EntityItem>();
+            return records.Where(r =>
+            {
+                if (statusFilter == "active" && r.IsActive != true) return false;
+                if (statusFilter == "inactive" && r.IsActive == true) return false;
+                if (!string.IsNullOrWhiteSpace(searchTerm))
+                {
+                    var term = searchTerm.Trim();
+                    var matchId = r._id?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
+                    var matchModelId = r.Id?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
+                    var matchCreate = r.CreateDate?.ToString().Contains(term, StringComparison.OrdinalIgnoreCase) == true;
+                    var matchModified = r.ModifiedDate?.ToString().Contains(term, StringComparison.OrdinalIgnoreCase) == true;
+                    return matchId || matchModelId || matchCreate || matchModified;
+                }
+                return true;
+            });
+        }
+    }
+
+    private IEnumerable<EntityItem> PagedRecords => FilteredRecords.Skip((CurrentPage - 1) * PageSize).Take(PageSize);
+
+    private async Task OnPageChanged(int page)
+    {
+        CurrentPage = page;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+        try
+        {
+            records = DataService.Get();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ToggleDetails(EntityItem record)
+    {
+        if (selectedRecord?._id == record._id) selectedRecord = null;
+        else selectedRecord = record;
+    }
+
+    private void ResetFilters()
+    {
+        searchTerm = string.Empty;
+        statusFilter = "all";
+    }
+}

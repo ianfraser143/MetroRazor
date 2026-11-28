@@ -1,0 +1,39 @@
+{
+  "_id": "ObjectId('7ugd4c238b4901a698857583')",
+  "title": "Civilian reports damage to interior walls and ceilings with possible injuries.",
+  "severity": "P1 Critical",
+  "status": "In Progress",
+  "statusFlag": "incident_record",
+  "detectedAt": "ISODate('2023-02-18T18:10:13.477Z')",
+  "resolvedAt": "ISODate('2023-02-18T18:10:13.477Z')",
+  "initialNotes": "Civilian reports damage to interior walls and ceilings with possible injuries.",
+  "notes": [
+      "_id": "ObjectId('6h2140213f6643a8a0bc2sd')"
+  ],
+  "user": [
+    {
+      "_id": "ObjectId('9a2140213f6643a8a0bc312d')",
+    }
+  ],
+  "nims": [
+    {
+      "_id": "ObjectId('4d0d4c238b4901a698857538')",
+    }
+  ],
+  "agencies": [
+    {
+      "_id": "ObjectId('cbfdd5e04da4430b8689febf')",
+    }
+  ],
+  "callForServiceCfs": [
+    {
+      "_id": "ObjectId('d7d7d95e80fd4f8087fd324a')",
+        
+    }
+  ],
+  "buildings": [
+    {
+      "_id": "ObjectId('88781a3a85d34eed8e90a7d7')"
+    }
+  ]
+}

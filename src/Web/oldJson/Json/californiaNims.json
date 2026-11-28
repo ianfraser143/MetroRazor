@@ -1,0 +1,245 @@
+{
+  "state": "California",
+  "note": "California does not maintain a single statewide radio-code standard. Meanings may vary by agency.",
+  "branches": [
+    {
+      "branch": "Police",
+      "category": "APCO_10_Codes",
+      "type": "Radio Status and Operations",
+      "type_details": {
+        "10-1": {
+          "meaning": "Poor reception",
+          "subcategory": "Communications"
+        },
+        "10-2": {
+          "meaning": "Good reception",
+          "subcategory": "Communications"
+        },
+        "10-4": {
+          "meaning": "Acknowledgement / Message received",
+          "subcategory": "Communications"
+        },
+        "10-6": {
+          "meaning": "Busy / Stand by",
+          "subcategory": "Unit Status"
+        },
+        "10-7": {
+          "meaning": "Out of service",
+          "subcategory": "Unit Status"
+        },
+        "10-8": {
+          "meaning": "In service",
+          "subcategory": "Unit Status"
+        },
+        "10-9": {
+          "meaning": "Repeat transmission",
+          "subcategory": "Communications"
+        },
+        "10-12": {
+          "meaning": "Visitors present",
+          "subcategory": "Officer Safety"
+        },
+        "10-15": {
+          "meaning": "Prisoner in custody",
+          "subcategory": "Custody"
+        },
+        "10-19": {
+          "meaning": "Return to station",
+          "subcategory": "Unit Assignment"
+        },
+        "10-20": {
+          "meaning": "Location",
+          "subcategory": "Location"
+        },
+        "10-22": {
+          "meaning": "Disregard / Cancel",
+          "subcategory": "Dispatch"
+        },
+        "10-23": {
+          "meaning": "Arrived at scene",
+          "subcategory": "Response Status"
+        },
+        "10-27": {
+          "meaning": "Driver license check",
+          "subcategory": "Records"
+        },
+        "10-28": {
+          "meaning": "Vehicle registration check",
+          "subcategory": "Records"
+        },
+        "10-29": {
+          "meaning": "Wanted / Warrants check",
+          "subcategory": "Records"
+        },
+        "10-31": {
+          "meaning": "Crime in progress",
+          "subcategory": "Incident"
+        },
+        "10-32": {
+          "meaning": "Person with weapon",
+          "subcategory": "Threat"
+        },
+        "10-33": {
+          "meaning": "Emergency traffic",
+          "subcategory": "Officer Safety"
+        },
+        "10-38": {
+          "meaning": "Traffic stop",
+          "subcategory": "Traffic Enforcement"
+        },
+        "10-50": {
+          "meaning": "Traffic collision",
+          "subcategory": "Traffic Incident"
+        },
+        "10-52": {
+          "meaning": "Request ambulance",
+          "subcategory": "Medical"
+        },
+        "10-70": {
+          "meaning": "Fire reported",
+          "subcategory": "Fire"
+        },
+        "10-76": {
+          "meaning": "En route",
+          "subcategory": "Response Status"
+        },
+        "10-97": {
+          "meaning": "Arrived on scene",
+          "subcategory": "Response Status"
+        },
+        "10-99": {
+          "meaning": "Officer needs immediate assistance",
+          "subcategory": "Officer Safety"
+        }
+      }
+    },
+    {
+      "branch": "Police",
+      "category": "California_11_Codes",
+      "type": "CHP and Traffic Operations",
+      "type_details": {
+        "11-10": {
+          "meaning": "Take a report",
+          "subcategory": "Investigation"
+        },
+        "11-24": {
+          "meaning": "Abandoned vehicle",
+          "subcategory": "Traffic"
+        },
+        "11-25": {
+          "meaning": "Traffic hazard",
+          "subcategory": "Traffic"
+        },
+        "11-26": {
+          "meaning": "Driver or occupant in/by vehicle",
+          "subcategory": "Traffic Contact"
+        },
+        "11-41": {
+          "meaning": "Ambulance required",
+          "subcategory": "Medical Emergency"
+        },
+        "11-44": {
+          "meaning": "Deceased person",
+          "subcategory": "Coroner Notification"
+        }
+      }
+    },
+    {
+      "branch": "Police",
+      "category": "California_Penal_Code_Shorthand",
+      "type": "Crime Classification",
+      "type_details": {
+        "PC-187": {
+          "meaning": "Murder",
+          "subcategory": "Violent Crime"
+        },
+        "PC-211": {
+          "meaning": "Robbery",
+          "subcategory": "Property Crime"
+        },
+        "PC-242": {
+          "meaning": "Battery",
+          "subcategory": "Violent Crime"
+        },
+        "PC-245": {
+          "meaning": "Assault with deadly weapon",
+          "subcategory": "Violent Crime"
+        },
+        "PC-415": {
+          "meaning": "Disturbing the peace",
+          "subcategory": "Public Order"
+        },
+        "PC-459": {
+          "meaning": "Burglary",
+          "subcategory": "Property Crime"
+        },
+        "PC-487": {
+          "meaning": "Grand theft",
+          "subcategory": "Property Crime"
+        }
+      }
+    },
+    {
+      "branch": "Fire",
+      "category": "Fire_Service_Status",
+      "type": "Incident Operations",
+      "type_details": {
+        "Responding": {
+          "meaning": "Unit en route",
+          "subcategory": "Response Status"
+        },
+        "On Scene": {
+          "meaning": "Unit arrived",
+          "subcategory": "Response Status"
+        },
+        "Available": {
+          "meaning": "Ready for assignment",
+          "subcategory": "Unit Status"
+        },
+        "Out Of Service": {
+          "meaning": "Unavailable",
+          "subcategory": "Unit Status"
+        },
+        "Working Fire": {
+          "meaning": "Confirmed active fire",
+          "subcategory": "Fire Incident"
+        },
+        "Knockdown": {
+          "meaning": "Main fire controlled",
+          "subcategory": "Fire Suppression"
+        }
+      }
+    },
+    {
+      "branch": "EMS",
+      "category": "Medical_Response",
+      "type": "Emergency Medical Operations",
+      "type_details": {
+        "ALS": {
+          "meaning": "Advanced Life Support",
+          "subcategory": "Medical Capability"
+        },
+        "BLS": {
+          "meaning": "Basic Life Support",
+          "subcategory": "Medical Capability"
+        },
+        "Code 2": {
+          "meaning": "Routine response",
+          "subcategory": "Priority"
+        },
+        "Code 3": {
+          "meaning": "Lights and siren response",
+          "subcategory": "Priority"
+        },
+        "DOA": {
+          "meaning": "Dead on arrival",
+          "subcategory": "Patient Status"
+        },
+        "Transporting": {
+          "meaning": "Patient en route to hospital",
+          "subcategory": "Transport"
+        }
+      }
+    }
+  ]
+}

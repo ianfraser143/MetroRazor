@@ -1,0 +1,28 @@
+{
+  "resources": [
+    {
+      "_id": { "$oid": "D3495C9116504C499512EF44" },
+      "resourceId": { "$oid": "11B414A7D24544B2A507EC87" },
+      "areastatusId": [ { "$oid": "e36ae06s5h8a4793a9321108" } ],
+      "recordstatusId": [ { "$oid": "2BDCCA605B1046D4BADE0480" } ],
+      "createdAt": "ISODate('2023-02-18T05:35:00.000Z')",
+      "updatedAt": "ISODate('2023-02-18T05:35:00.000Z')"
+    },
+    {
+      "_id": { "$oid": "D3495C9116504C499512EF43" },
+      "resourceId": { "$oid": "11B414A7D24544B2A507EC87" },
+      "areastatusId": [ { "$oid": "e36ae06s5h8a4793a9321108" } ],
+      "recordstatusId": [ { "$oid": "2BDCCA605B1046D4BADE0480" } ],
+      "createdAt": "ISODate('2023-02-18T05:35:00.000Z')",
+      "updatedAt": "ISODate('2023-02-18T05:35:00.000Z')"
+    },
+    {
+      "_id": { "$oid": "D3495C9116504C499512EF42" },
+      "resourceId": { "$oid": "11B414A7D24544B2A507EC87" },
+      "areastatusId": [ { "$oid": "e36ae06s5h8a4793a9321108" } ],
+      "recordstatusId": [ { "$oid": "2BDCCA605B1046D4BADE0480" } ],
+      "createdAt": "ISODate('2023-02-18T05:35:00.000Z')",
+      "updatedAt": "ISODate('2023-02-18T05:35:00.000Z')"
+    }
+  ]
+}

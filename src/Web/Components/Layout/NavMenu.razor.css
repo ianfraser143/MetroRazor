@@ -101,6 +101,29 @@
     color: white;
 }
 
+.admintools-toggle {
+    display: none;
+}
+
+.admintools-header {
+    cursor: pointer;
+    user-select: none;
+}
+
+.admintools-menu {
+    display: none;
+}
+
+.admintools-toggle:checked ~ .admintools-menu {
+    display: flex !important;
+}
+
+.admintools-menu .nav-link {
+    height: 2.25rem !important;
+    line-height: 2.25rem !important;
+    font-size: 0.85rem;
+}
+
 .nav-scrollable {
     display: none;
 }

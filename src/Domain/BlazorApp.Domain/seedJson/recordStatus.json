@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "1.0.0",
+  "systemName": "RecordStatusColors",
+  "defaultStatus": "NEW",
+  "statuses": [
+    {
+      "_id": { "$oid": "e36ae0621baa4793a9321109" },
+      "label": "New",
+      "description": "Request has been submitted and is awaiting triage.",
+      "category": "OPEN",
+      "sortOrder": 1,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#E0F2FE"
+        },
+        "dark": {
+          "background": "#0C4A6E"
+        }
+      }
+    },
+    {
+      "_id": { "$oid": "e36ae0621baa4793a9321108" },
+      "label": "In Progress",
+      "description": "Assigned to an agent or technician and actively being worked on.",
+      "category": "ACTIVE",
+      "sortOrder": 2,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#FEF3C7"
+        },
+        "dark": {
+          "background": "#78350F"
+        }
+      }
+    },
+    {
+      "_id": { "$oid": "e36ae060508a4793a9321107" },
+      "label": "On Hold",
+      "description": "Paused pending customer response, parts, or third-party action.",
+      "category": "PENDING",
+      "sortOrder": 3,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#F3E8FF"
+        },
+        "dark": {
+          "background": "#581C87"
+        }
+      }
+    },
+    {
+      "_id": { "$oid": "e36ae0621baa4793a9321106" },
+      "label": "Escalated",
+      "description": "SLA breached or high-priority intervention required.",
+      "category": "ALERT",
+      "sortOrder": 4,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#FEE2E2"
+        },
+        "dark": {
+          "background": "#7F1D1D"
+        }
+      }
+    },
+    {
+      "_id": { "$oid": "e36ae0621baa4793a9321105" },
+      "label": "Resolved",
+      "description": "Work is complete and awaiting final confirmation.",
+      "category": "COMPLETED",
+      "sortOrder": 5,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#DCFCE7"
+        },
+        "dark": {
+          "background": "#14532D"
+        }
+      }
+    },
+    {
+      "_id": { "$oid": "e36ae0621baa4793a9321104" },
+      "label": "Closed",
+      "description": "Service request is finalized and archived.",
+      "category": "CLOSED",
+      "sortOrder": 6,
+      "isTerminal": true,
+      "theme": {
+        "light": {
+          "background": "#F1F5F9"
+        },
+        "dark": {
+          "background": "#1E293B"
+        }
+      }
+    },
+    {
+      "_id": { "$oid": "e36ae0621baa4793a9321103" },
+      "label": "Reopened",
+      "description": "Request has been submitted and is awaiting triage.",
+      "category": "OPEN",
+      "sortOrder": 1,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#E0F2FE"
+        },
+        "dark": {
+          "background": "#0C4A6E"
+        }
+      }
+    }
+  ]
+}

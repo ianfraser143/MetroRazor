@@ -1,0 +1,98 @@
+[
+  {
+    "_id": { "$oid": "CCFC21F867244B5A81602719" },
+    "username": "ifraser_admin",
+    "email": "ian.fraser@example.com",
+    "firstName": "Ian",
+    "lastName": "Fraser",
+    "role": "SUPER_ADMIN",
+    "isActive": true,
+    "isEmailVerified": true,
+    "mfaEnabled": true,
+    "agenciesId":  { "$oid": "41284D2D37B8483088CDC2AE"  },
+    "permissions": [
+      "users:read",
+      "users:write",
+      "users:delete",
+      "billing:manage",
+      "settings:update",
+      "audit_logs:view"
+    ],
+    "department": "IT Operations",
+    "lastLoginAt": { "$date": "2023-02-18T18:10:13.477Z" },
+    "createdAt": { "$date": "2023-02-18T18:10:13.477Z" },
+    "updatedAt": { "$date": "2023-02-18T18:10:13.477Z" }
+  },
+  {
+    "_id": { "$oid": "490B2F42F47742F5958D6316" },
+    "username": "ksul_admin",
+    "email": "k.sul@example.com",
+    "firstName": "Keith",
+    "lastName": "Sul",
+    "role": "SUPER_ADMIN",
+    "isActive": true,
+    "isEmailVerified": true,
+    "mfaEnabled": true,
+    "agenciesId":  { "$oid": "41284D2D37B8483088CDC2AE" } ,
+    "permissions": [
+      "users:read",
+      "users:write",
+      "users:delete",
+      "billing:manage",
+      "settings:update",
+      "audit_logs:view"
+    ],
+    "department": "IT Operations",
+    "lastLoginAt": { "$date": "2023-02-18T18:10:13.477Z" },
+    "createdAt": { "$date": "2023-02-18T18:10:13.477Z" },
+    "updatedAt": { "$date": "2023-02-18T18:10:13.477Z" }
+  },
+  {
+    "_id": { "$oid": "861CA25C813A4767A0393BA9" },
+    "username": "Nick_Slerm",
+    "email": "Nick.Slerm@example.com",
+    "firstName": "Nick",
+    "lastName": "Slerm",
+    "role": "AGENCY_USER",
+    "isActive": true,
+    "isEmailVerified": true,
+    "mfaEnabled": true,
+    "agenciesId":  { "$oid": "CCFC21F867244B5A81600100" } ,
+    "permissions": [
+      "users:read",
+      "users:write",
+      "users:delete",
+      "billing:manage",
+      "settings:update",
+      "audit_logs:view"
+    ],
+    "department": "IT Operations",
+    "lastLoginAt": { "$date": "2023-02-18T18:10:13.477Z" },
+    "createdAt": { "$date": "2023-02-18T18:10:13.477Z" },
+    "updatedAt": { "$date": "2023-02-18T18:10:13.477Z" }
+  },
+  {
+    "_id": { "$oid": "970A65DD1CA145E8A332430F" },
+    "username": "Natalie_Wilson",
+    "email": "Natalie.Wilson@example.com",
+    "firstName": "Natalie",
+    "lastName": "Wilson",
+    "role": "AGENCY_USER",
+    "isActive": true,
+    "isEmailVerified": true,
+    "mfaEnabled": true,
+    "agenciesId":  { "$oid": "CCFC21F867244B5A81600100" } ,
+    "permissions": [
+      "users:read",
+      "users:write",
+      "users:delete",
+      "billing:manage",
+      "settings:update",
+      "audit_logs:view"
+    ],
+    "department": "IT Operations",
+    "lastLoginAt": { "$date": "2023-02-18T18:10:13.477Z" },
+    "createdAt": { "$date": "2023-02-18T18:10:13.477Z" },
+    "updatedAt": { "$date": "2023-02-18T18:10:13.477Z" }
+  }
+]

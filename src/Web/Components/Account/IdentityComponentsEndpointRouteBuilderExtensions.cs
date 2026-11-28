@@ -1,6 +1,6 @@
+using BlazorApp.Domain.Models.v1;
 using BlazorApp.Web.Components.Account.Pages;
 using BlazorApp.Web.Components.Account.Pages.Manage;
-using BlazorApp.Web.Data.Models;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;

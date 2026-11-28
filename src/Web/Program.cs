@@ -1,9 +1,9 @@
 using BlazorApp.Application;
+using BlazorApp.Domain.Models.v1;
 using BlazorApp.Infrastructure;
 using BlazorApp.Web.Components;
 using BlazorApp.Web.Components.Account;
 using BlazorApp.Web.Data;
-using BlazorApp.Web.Data.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.Hosting;

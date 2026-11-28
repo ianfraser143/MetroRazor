@@ -1,4 +1,4 @@
-using BlazorApp.Application.Common.Interfaces;
+using BlazorApp.Application.Common.v1.Interfaces;
 using BlazorApp.Web.Data;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

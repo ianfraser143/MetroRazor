@@ -1,0 +1,310 @@
+{
+  "_id": {
+    "$oid": "CCFC21F867244B5A81600001"
+  },
+  "name": "San Francisco Emergency Agency Registry",
+  "city": "San Francisco",
+  "state": "California",
+  "agencyReferenceIds": [
+    "CCFC21F867244B5A81600100",
+    "CCFC21F867244B5A81600101",
+    "CCFC21F867244B5A81600102",
+    "CCFC21F867244B5A81600103",
+    "CCFC21F867244B5A81600104",
+    "CCFC21F867244B5A81600105",
+    "CCFC21F867244B5A81600106",
+    "CCFC21F867244B5A81600107",
+    "CCFC21F867244B5A81600108",
+    "CCFC21F867244B5A81600109"
+  ],
+  "agencies": [
+    {
+      "_id": {
+        "$oid": "41284D2D37B8483088CDC2AE"
+      },
+      "registryId": "CCFC21F867244B5A81600001",
+      "name": "Metro DMS",
+      "acronym": "MDMS",
+      "category": "",
+      "branchReferenceIds": []
+    },
+    {
+      "_id": {
+        "$oid": "CCFC21F867244B5A81600100"
+      },
+      "registryId": "CCFC21F867244B5A81600001",
+      "name": "San Francisco Fire Department",
+      "acronym": "SFFD",
+      "category": "Fire Rescue EMS",
+      "branchReferenceIds": [
+        "CCFC21F867244B5A81601000",
+        "CCFC21F867244B5A81601001",
+        "CCFC21F867244B5A81601002"
+      ],
+      "branches": [
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601000"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600100",
+          "name": "Fire Suppression"
+        },
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601001"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600100",
+          "name": "Emergency Medical Services"
+        },
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601002"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600100",
+          "name": "HazMat Response"
+        }
+      ]
+    },
+    {
+      "_id": {
+        "$oid": "CCFC21F867244B5A81600101"
+      },
+      "registryId": "CCFC21F867244B5A81600001",
+      "name": "Department of Emergency Management",
+      "acronym": "DEM",
+      "branchReferenceIds": [
+        "CCFC21F867244B5A81601010",
+        "CCFC21F867244B5A81601011"
+      ],
+      "branches": [
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601010"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600101",
+          "name": "911 Dispatch"
+        },
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601011"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600101",
+          "name": "Emergency Operations Center"
+        }
+      ]
+    },
+    {
+      "_id": {
+        "$oid": "CCFC21F867244B5A81600102"
+      },
+      "registryId": "CCFC21F867244B5A81600001",
+      "name": "Department of Building Inspection",
+      "acronym": "DBI",
+      "divisionReferenceIds": [
+        "CCFC21F867244B5A81601100",
+        "CCFC21F867244B5A81601101",
+        "CCFC21F867244B5A81601102",
+        "CCFC21F867244B5A81601103",
+        "CCFC21F867244B5A81601104"
+      ],
+      "divisions": [
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601100"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600102",
+          "name": "Building Inspection Division"
+        },
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601101"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600102",
+          "name": "Electrical Inspection Division"
+        },
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601102"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600102",
+          "name": "Plumbing Inspection Division"
+        },
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601103"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600102",
+          "name": "Housing Inspection Services"
+        },
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601104"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600102",
+          "name": "Code Enforcement"
+        }
+      ]
+    },
+    {
+      "_id": {
+        "$oid": "CCFC21F867244B5A81600103"
+      },
+      "registryId": "CCFC21F867244B5A81600001",
+      "name": "San Francisco Police Department",
+      "acronym": "SFPD",
+      "unitReferenceIds": [
+        "CCFC21F867244B5A81601200",
+        "CCFC21F867244B5A81601201"
+      ],
+      "units": [
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601200"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600103",
+          "name": "Patrol Operations"
+        },
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601201"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600103",
+          "name": "Emergency Services Unit"
+        }
+      ]
+    },
+    {
+      "_id": {
+        "$oid": "CCFC21F867244B5A81600104"
+      },
+      "registryId": "CCFC21F867244B5A81600001",
+      "name": "Federal Bureau of Investigation",
+      "acronym": "FBI",
+      "branchReferenceIds": [
+        "CCFC21F867244B5A81601300",
+        "CCFC21F867244B5A81601301",
+        "CCFC21F867244B5A81601302",
+        "CCFC21F867244B5A81601303",
+        "CCFC21F867244B5A81601304"
+      ],
+      "branches": [
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601300"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600104",
+          "name": "Counterterrorism Division"
+        },
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601301"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600104",
+          "name": "Criminal Investigative Division"
+        },
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601302"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600104",
+          "name": "Cyber Division"
+        },
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601303"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600104",
+          "name": "Intelligence Branch"
+        },
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601304"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600104",
+          "name": "Critical Incident Response Group"
+        }
+      ]
+    },
+    {
+      "_id": {
+        "$oid": "CCFC21F867244B5A81600105"
+      },
+      "registryId": "CCFC21F867244B5A81600001",
+      "name": "Department of Homeland Security",
+      "acronym": "DHS",
+      "componentReferenceIds": [
+        "CCFC21F867244B5A81601400",
+        "CCFC21F867244B5A81601401",
+        "CCFC21F867244B5A81601402",
+        "CCFC21F867244B5A81601403"
+      ],
+      "components": [
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601400"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600105",
+          "name": "FEMA"
+        },
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601401"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600105",
+          "name": "CISA"
+        },
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601402"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600105",
+          "name": "TSA"
+        },
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601403"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600105",
+          "name": "US Coast Guard"
+        }
+      ]
+    },
+    {
+      "_id": {
+        "$oid": "CCFC21F867244B5A81600106"
+      },
+      "registryId": "CCFC21F867244B5A81600001",
+      "name": "Central Intelligence Agency",
+      "acronym": "CIA",
+      "routineStructureEmergencyResponder": false,
+      "directorateReferenceIds": [
+        "CCFC21F867244B5A81601500",
+        "CCFC21F867244B5A81601501",
+        "CCFC21F867244B5A81601502"
+      ],
+      "directorates": [
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601500"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600106",
+          "name": "Directorate of Operations"
+        },
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601501"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600106",
+          "name": "Directorate of Analysis"
+        },
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81601502"
+          },
+          "parentAgencyId": "CCFC21F867244B5A81600106",
+          "name": "Directorate of Science and Technology"
+        }
+      ]
+    }
+  ]
+}

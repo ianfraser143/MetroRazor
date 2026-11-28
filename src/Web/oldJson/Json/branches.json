@@ -1,0 +1,17 @@
+[
+  {
+    "_id": "ObjectId('6674b614133de934fd16bd9f')",
+    "parentId": "ObjectId('4d0d4c238b4901a698857538')",
+    "isActive": false,
+    "createDate": "ISODate('0001-01-01T00:00:00.000Z')",
+    "modifiedDate": "ISODate('0001-01-01T00:00:00.000Z')"
+  },
+  {
+    "_id": "ObjectId('6674b610133de934fd16bafa')",
+    "parentId": "ObjectId('cbfdd5e04da4430b8689febf')",
+    "isActive": false,
+    "createDate": "ISODate('0001-01-01T00:00:00.000Z')",
+    "modifiedDate": "ISODate('0001-01-01T00:00:00.000Z')"
+  }
+]
+

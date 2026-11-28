@@ -1,0 +1,288 @@
+﻿[
+  {
+    "dispatch_id": "SFFD-2026-88401",
+    "timestamp": "2026-11-28T08:12:04Z",
+    "incident_type": "WORKING STRUCTURE FIRE - HIGH RISE",
+    "priority": "1",
+    "alarm_level": 1,
+    "location": {
+      "building_name": "One Embarcadero Center",
+      "address": "1 Embarcadero Center",
+      "city": "San Francisco",
+      "state": "CA",
+      "zip": "94111",
+      "cross_streets": "Battery St & Front St",
+      "floor": "14",
+      "suite": "1420"
+    },
+    "caller_details": {
+      "source": "911 Wireless",
+      "report": "Heavy black smoke coming from HVAC vents in suite 1420."
+    },
+    "dispatched_units": [ "E01", "E13", "E02", "T01", "T13", "B01", "B03", "R01", "M01" ]
+  },
+  {
+    "dispatch_id": "SFFD-2026-88402",
+    "timestamp": "2026-11-28T08:15:30Z",
+    "incident_type": "HIGH RISE COMMERCIAL FIRE",
+    "priority": "1",
+    "alarm_level": 2,
+    "location": {
+      "building_name": "One Embarcadero Center",
+      "address": "1 Embarcadero Center",
+      "city": "San Francisco",
+      "state": "CA",
+      "zip": "94111",
+      "cross_streets": "Battery St & Front St",
+      "floor": "22",
+      "suite": "2205"
+    },
+    "caller_details": {
+      "source": "Building Security",
+      "report": "Confirmed flames visible in server room; sprinklers activated."
+    },
+    "dispatched_units": [ "E01", "E13", "E02", "E03", "E35", "T01", "T13", "T03", "B01", "B03", "D02", "R01", "M01", "M03" ]
+  },
+  {
+    "dispatch_id": "SFFD-2026-88403",
+    "timestamp": "2026-11-28T08:21:19Z",
+    "incident_type": "ELECTRICAL VAULT FIRE",
+    "priority": "1",
+    "alarm_level": 1,
+    "location": {
+      "building_name": "One Embarcadero Center",
+      "address": "1 Embarcadero Center",
+      "city": "San Francisco",
+      "state": "CA",
+      "zip": "94111",
+      "cross_streets": "Battery St & Front St",
+      "floor": "B2",
+      "suite": "Sub-Basement Utility Room"
+    },
+    "caller_details": {
+      "source": "Central Station Alarm",
+      "report": "Transformer explosion reported by building engineer; power outage on lower levels."
+    },
+    "dispatched_units": [ "E01", "E13", "T01", "B01", "HM01", "R01", "M01" ]
+  },
+  {
+    "dispatch_id": "SFFD-2026-88404",
+    "timestamp": "2026-11-28T08:28:45Z",
+    "incident_type": "COMMERCIAL KITCHEN FIRE",
+    "priority": "1",
+    "alarm_level": 1,
+    "location": {
+      "building_name": "One Embarcadero Center",
+      "address": "1 Embarcadero Center",
+      "city": "San Francisco",
+      "state": "CA",
+      "zip": "94111",
+      "cross_streets": "Battery St & Front St",
+      "floor": "Lobby Level",
+      "suite": "Retail Unit 104"
+    },
+    "caller_details": {
+      "source": "911 Landline",
+      "report": "Grease fire extended into exhaust hood ductwork; employees evacuating."
+    },
+    "dispatched_units": [ "E01", "E13", "E02", "T01", "T13", "B01", "R01", "M01" ]
+  },
+  {
+    "dispatch_id": "SFFD-2026-88405",
+    "timestamp": "2026-11-28T08:34:11Z",
+    "incident_type": "SMOKE IN HIGH RISE",
+    "priority": "1",
+    "alarm_level": 1,
+    "location": {
+      "building_name": "One Embarcadero Center",
+      "address": "1 Embarcadero Center",
+      "city": "San Francisco",
+      "state": "CA",
+      "zip": "94111",
+      "cross_streets": "Battery St & Front St",
+      "floor": "35",
+      "suite": "3500"
+    },
+    "caller_details": {
+      "source": "911 Wireless",
+      "report": "Strong odor of burning plastic and light haze in east stairwell."
+    },
+    "dispatched_units": [ "E01", "E13", "T01", "B01", "M01" ]
+  },
+  {
+    "dispatch_id": "SFFD-2026-88406",
+    "timestamp": "2026-11-28T08:40:02Z",
+    "incident_type": "WORKING STRUCTURE FIRE - HIGH RISE",
+    "priority": "1",
+    "alarm_level": 3,
+    "location": {
+      "building_name": "One Embarcadero Center",
+      "address": "1 Embarcadero Center",
+      "city": "San Francisco",
+      "state": "CA",
+      "zip": "94111",
+      "cross_streets": "Battery St & Front St",
+      "floor": "28",
+      "suite": "Entire Floor"
+    },
+    "caller_details": {
+      "source": "Incident Command Upgrade",
+      "report": "3rd Alarm struck; fire blowing out north-facing windows on 28th floor, auto-exposure to 29."
+    },
+    "dispatched_units": [ "E01", "E13", "E02", "E03", "E35", "E06", "E07", "T01", "T13", "T03", "T02", "B01", "B03", "B02", "D02", "R01", "M01", "M03", "M06", "AIR01" ]
+  },
+  {
+    "dispatch_id": "SFFD-2026-88407",
+    "timestamp": "2026-11-28T08:47:55Z",
+    "incident_type": "ELEVATOR SHAFT FIRE",
+    "priority": "1",
+    "alarm_level": 1,
+    "location": {
+      "building_name": "One Embarcadero Center",
+      "address": "1 Embarcadero Center",
+      "city": "San Francisco",
+      "state": "CA",
+      "zip": "94111",
+      "cross_streets": "Battery St & Front St",
+      "floor": "19",
+      "suite": "High-Rise Bank B"
+    },
+    "caller_details": {
+      "source": "Elevator Intercom",
+      "report": "4 occupants trapped in stalled car 4; smoke entering cab from shaft."
+    },
+    "dispatched_units": [ "E01", "E13", "T01", "T13", "B01", "R01", "M01", "M03" ]
+  },
+  {
+    "dispatch_id": "SFFD-2026-88408",
+    "timestamp": "2026-11-28T08:53:18Z",
+    "incident_type": "PARKING GARAGE VEHICLE FIRE",
+    "priority": "1",
+    "alarm_level": 1,
+    "location": {
+      "building_name": "One Embarcadero Center",
+      "address": "1 Embarcadero Center",
+      "city": "San Francisco",
+      "state": "CA",
+      "zip": "94111",
+      "cross_streets": "Battery St & Front St",
+      "floor": "P1",
+      "suite": "Subterranean Garage Row C"
+    },
+    "caller_details": {
+      "source": "911 Wireless",
+      "report": "EV battery thermal runaway in parking level P1; heavy toxic smoke."
+    },
+    "dispatched_units": [ "E01", "E13", "E02", "T01", "T13", "B01", "HM01", "R01", "M01" ]
+  },
+  {
+    "dispatch_id": "SFFD-2026-88409",
+    "timestamp": "2026-11-28T09:01:40Z",
+    "incident_type": "ROOFTOP MECHANICAL FIRE",
+    "priority": "1",
+    "alarm_level": 1,
+    "location": {
+      "building_name": "One Embarcadero Center",
+      "address": "1 Embarcadero Center",
+      "city": "San Francisco",
+      "state": "CA",
+      "zip": "94111",
+      "cross_streets": "Battery St & Front St",
+      "floor": "Roof",
+      "suite": "Penthouse Chiller Plant"
+    },
+    "caller_details": {
+      "source": "911 Wireless",
+      "report": "Visible flames and dark smoke rising from rooftop cooling tower."
+    },
+    "dispatched_units": [ "E01", "E13", "E02", "T01", "T13", "B01", "B03", "R01", "M01" ]
+  },
+  {
+    "dispatch_id": "SFFD-2026-88410",
+    "timestamp": "2026-11-28T09:08:22Z",
+    "incident_type": "SPRINKLER WATERFLOW ALARM",
+    "priority": "1",
+    "alarm_level": 1,
+    "location": {
+      "building_name": "One Embarcadero Center",
+      "address": "1 Embarcadero Center",
+      "city": "San Francisco",
+      "state": "CA",
+      "zip": "94111",
+      "cross_streets": "Battery St & Front St",
+      "floor": "11",
+      "suite": "1150"
+    },
+    "caller_details": {
+      "source": "Central Station Alarm",
+      "report": "Zone 11 waterflow and smoke detector activation; unconfirmed fire."
+    },
+    "dispatched_units": [ "E01", "E13", "T01", "B01", "M01" ]
+  },
+  {
+    "dispatch_id": "SFFD-2026-88411",
+    "timestamp": "2026-11-28T09:14:09Z",
+    "incident_type": "WORKING STRUCTURE FIRE - HIGH RISE",
+    "priority": "1",
+    "alarm_level": 2,
+    "location": {
+      "building_name": "One Embarcadero Center",
+      "address": "1 Embarcadero Center",
+      "city": "San Francisco",
+      "state": "CA",
+      "zip": "94111",
+      "cross_streets": "Battery St & Front St",
+      "floor": "7",
+      "suite": "710"
+    },
+    "caller_details": {
+      "source": "911 Wireless",
+      "report": "Office breakroom microwave caught fire, spreading to cubicle partitions."
+    },
+    "dispatched_units": [ "E01", "E13", "E02", "E03", "T01", "T13", "T03", "B01", "B03", "D02", "R01", "M01" ]
+  },
+  {
+    "dispatch_id": "SFFD-2026-88412",
+    "timestamp": "2026-11-28T09:19:50Z",
+    "incident_type": "CONSTRUCTION WELDING FIRE",
+    "priority": "1",
+    "alarm_level": 1,
+    "location": {
+      "building_name": "One Embarcadero Center",
+      "address": "1 Embarcadero Center",
+      "city": "San Francisco",
+      "state": "CA",
+      "zip": "94111",
+      "cross_streets": "Battery St & Front St",
+      "floor": "31",
+      "suite": "3100"
+    },
+    "caller_details": {
+      "source": "911 Wireless",
+      "report": "Sparks from torch ignited insulation inside wall cavity during tenant remodel."
+    },
+    "dispatched_units": [ "E01", "E13", "E02", "T01", "T13", "B01", "R01", "M01" ]
+  },
+  {
+    "dispatch_id": "SFFD-2026-88413",
+    "timestamp": "2026-11-28T09:25:33Z",
+    "incident_type": "HIGH RISE FIRE WITH RESCUE",
+    "priority": "1",
+    "alarm_level": 2,
+    "location": {
+      "building_name": "One Embarcadero Center",
+      "address": "1 Embarcadero Center",
+      "city": "San Francisco",
+      "state": "CA",
+      "zip": "94111",
+      "cross_streets": "Battery St & Front St",
+      "floor": "18",
+      "suite": "1880"
+    },
+    "caller_details": {
+      "source": "911 Wireless",
+      "report": "Two mobility-impaired employees sheltering in place in room 1882; hallway banked down with smoke."
+    },
+    "dispatched_units": [ "E01", "E13", "E02", "E03", "T01", "T13", "T03", "B01", "B03", "D02", "R01", "M01", "M03" ]
+  }
+]

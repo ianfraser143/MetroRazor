@@ -19,3 +19,7 @@ Suites
 
 
 check other files for case issues
+
+need color anagemnt system
+
+what are the systems that emergency dispatch stores data in

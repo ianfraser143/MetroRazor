@@ -1,5 +1,5 @@
 #nullable enable
-using BlazorApp.Application.Common.Interfaces;
+using BlazorApp.Application.Common.v1.Interfaces;
 using MongoDB.Driver;
 
 namespace BlazorApp.Web.Data

@@ -1,0 +1,6 @@
+﻿namespace BlazorApp.Web.seedJson
+{
+    public class recordStatus
+    {
+    }
+}

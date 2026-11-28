@@ -1,0 +1,61 @@
+{
+  "_id": {
+    "$oid": "67452a8f9b1e8c001f4d9101"
+  },
+  "allocationId": "67452a8f9b1e8c001f4d9106",
+  "sku": "Ladder truck",
+  "productName": "Ladder truck",
+  "status": "IN_TRANSIT",
+  "priority": "HIGH",
+  "sourceFacility": {
+    "_id": {
+      "$oid": "CCFC21F867244B5A81600100"
+    },
+    "parentId": {
+      "$oid": "67452a8f9b1e8c001f4d9101"
+    }
+  },
+  "destinationStore": {
+    "_id": {
+      "$oid": "88781a3a85d34eed8e90a7d7"
+    },
+    "parentId": {
+      "$oid": "67452a8f9b1e8c001f4d9101"
+    }
+  },
+  "quantities": {
+    "_id": {
+      "$oid": "67452a8f9b1e8c001f4d9104"
+    },
+    "parentId": {
+      "$oid": "67452a8f9b1e8c001f4d9101"
+    },
+    "requested": 1,
+    "allocated": 1,
+    "picked": 1,
+    "inTransit": 1,
+    "received": 0,
+    "backordered": 50
+  },
+  "timestamps": {
+    "_id": {
+      "$oid": "67452a8f9b1e8c001f4d9106"
+    },
+    "parentId": {
+      "$oid": "67452a8f9b1e8c001f4d9101"
+    },
+    "createdAt": {
+      "$date": "2026-11-24T14:30:00.000Z"
+    },
+    "allocatedAt": {
+      "$date": "2026-11-24T16:15:22.410Z"
+    },
+    "returnedAt": {
+      "$date": "2026-11-25T08:45:00.000Z"
+    },
+    "lastUpdated": {
+      "$date": "2026-11-25T19:21:00.000Z"
+    }
+  }
+
+}

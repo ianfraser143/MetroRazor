@@ -1,4 +1,4 @@
-using BlazorApp.Web.Data.Models;
+using BlazorApp.Domain.Models.v1;
 using Microsoft.AspNetCore.Components;
 
 namespace BlazorApp.Web.Components.Account

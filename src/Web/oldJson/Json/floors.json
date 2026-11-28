@@ -1,0 +1,17 @@
+[
+  {
+    "_id": "ObjectId('1ba3821cb93c4352b3a0149f')",
+    "parentId": "ObjectId('88781a3a85d34eed8e90a7d7')",
+    "name": "1",
+    "isActive": true,
+    "createDate": "ISODate('2023-02-18T18:32:58.690Z')",
+    "modifiedDate": "ISODate('2023-02-18T18:32:58.690Z')",
+    "buildingId": "88781a3a85d34eed8e90a7d7",
+    "floorNumber": "NumberInt('1')",
+    "room": [
+      {
+        "_id": "ObjectId('e36ae0621baa4793a9321105')"
+      }
+    ]
+  }
+]

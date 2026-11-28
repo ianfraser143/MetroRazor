@@ -1,5 +1,5 @@
 #nullable enable
-using BlazorApp.Web.Data.Models;
+using BlazorApp.Domain.Models.v1;
 using MongoDB.Driver;
 
 namespace BlazorApp.Web.Data
@@ -28,7 +28,7 @@ namespace BlazorApp.Web.Data
         }
         public async Task<List<Agencys>> GetAgencysRecordsAsync(CancellationToken cancellationToken = default)
         {
-            return await Agencies.Find(FilterDefinition<Agencys>.Empty).ToListAsync(cancellationToken);
+            return await Agencys.Find(FilterDefinition<Agencys>.Empty).ToListAsync(cancellationToken);
         }
         public async Task<List<Branchs>> GetBranchsRecordsAsync(CancellationToken cancellationToken = default)
         {

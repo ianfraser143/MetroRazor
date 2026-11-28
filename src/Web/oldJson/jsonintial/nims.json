@@ -1,0 +1,22 @@
+[
+  {
+    "_id": "ObjectId('4d0d4c238b4901a698857538')",
+    "parentId": "ObjectId('7ugd4c238b4901a698857583')",
+    "isActive": true,
+    "createDate": "ISODate('2023-02-18T03:09:07.000Z')",
+    "modifiedDate": "ISODate('2023-02-18T03:09:07.000Z')",
+    "code": "1151",
+    "description": "Escort",
+    "col0": null,
+    "priority": "NumberInt('5')",
+    "nimsCategories": {
+      "_id": "ObjectId('4cfca07411d8457298082f46')"
+    },
+    "nimsTypes": {
+      "_id": "ObjectId('d3ae4cf8a8b0796d4bbe96e1')"
+    },
+    "branches": {
+      "_id": "ObjectId('6674b614133de934fd16bd9f')"
+    }
+  }
+]

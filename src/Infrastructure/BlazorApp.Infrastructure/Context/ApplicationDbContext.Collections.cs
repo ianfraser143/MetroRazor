@@ -1,4 +1,4 @@
-using BlazorApp.Web.Data.Models;
+using BlazorApp.Domain.Models.v1;
 using MongoDB.Driver;
 
 namespace BlazorApp.Web.Data
@@ -17,11 +17,11 @@ namespace BlazorApp.Web.Data
 
         // Mongo Direct collection
         public IMongoCollection<Activitys> Activities => _database.GetCollection<Activitys>("Activity");
-        public IMongoCollection<ActivityTracks> ActivityTracks => _database.GetCollection<ActivityTracks>("ActivityTracks");
-        public IMongoCollection<Agencys> Agencies => _database.GetCollection<Agencys>("Agency");
+        public IMongoCollection<ActivityTracks> ActivityTracks => _database.GetCollection<ActivityTracks>("ActivityTrack");
+        public IMongoCollection<Agencys> Agencys => _database.GetCollection<Agencys>("Agency");
         public IMongoCollection<Branchs> Branches => _database.GetCollection<Branchs>("Branch");
         public IMongoCollection<Buildings> Buildings => _database.GetCollection<Buildings>("Building");
-        public IMongoCollection<BuildingTypes> BuildingTypes => _database.GetCollection<BuildingTypes>("BuildingTypes");
+        public IMongoCollection<BuildingTypes> BuildingTypes => _database.GetCollection<BuildingTypes>("BuildingType");
         public IMongoCollection<Events> Events => _database.GetCollection<Events>("Event");
         public IMongoCollection<Floors> Floors => _database.GetCollection<Floors>("Floor");
         public IMongoCollection<Notes> Notes => _database.GetCollection<Notes>("Note");

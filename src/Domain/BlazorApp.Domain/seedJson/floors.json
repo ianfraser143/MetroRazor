@@ -1,0 +1,1270 @@
+[
+  {
+    "_id":  { "$oid":  "1ba3821cb93c4352b3a0149f"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 1
+  },
+  {
+    "_id": { "$oid": "d65c3e0773a940fa93ca5b3d" },
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 17
+  },
+  {
+    "_id":  { "$oid":  "2a3dee4ebd3b41eda4817eb0"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 22
+  },
+  {
+    "_id":  { "$oid":  "6fe9502dbec6401d8ed3995c"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 28
+  },
+  {
+    "_id":  { "$oid":  "7e02795b011f4371a8e8a48c"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 33
+  },
+  {
+    "_id":  { "$oid":  "3649e649d1684491bd59cd7e"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 11
+  },
+  {
+    "_id":  { "$oid":  "462e2db49a0c41e78988d4d7"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 35
+  },
+  {
+    "_id":  { "$oid":  "3c4e074355204c4fae3aad8d"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 40
+  },
+  {
+    "_id":  { "$oid":  "1964781d679e4f30ab48a9e9"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 5
+  },
+  {
+    "_id":  { "$oid":  "3893f84bdc7d4cdf9e099293"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 22
+  },
+  {
+    "_id":  { "$oid":  "f8490103730b4513a0ed5b5e"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 16
+  },
+  {
+    "_id":  { "$oid":  "9ba15c4f5fa140a3ba7d5b70"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 11
+  },
+  {
+    "_id":  { "$oid":  "ddab3b5d4a7e44efa9f81eb2"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 31
+  },
+  {
+    "_id":  { "$oid":  "87f8cabecef24901828e181b"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 4
+  },
+  {
+    "_id":  { "$oid":  "35f82972a63b4ee2af4c1e03"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 16
+  },
+  {
+    "_id":  { "$oid":  "8ad4778188b34b66be392054"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 14
+  },
+  {
+    "_id":  { "$oid":  "be6f9455f0af45e5a5ae2f3a"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 19
+  },
+  {
+    "_id":  { "$oid":  "55b71849ad2f41ae90fb312b"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 18
+  },
+  {
+    "_id":  { "$oid":  "09f52976ba1843ccbe4535e9"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 25
+  },
+  {
+    "_id":  { "$oid":  "3c8eeb2e204746cfbff54c14"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 24
+  },
+  {
+    "_id":  { "$oid":  "d0eeb00cb26c43f8913a60b5"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 2
+  },
+  {
+    "_id":  { "$oid":  "af5c715b3ef44498b74d8210"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 15
+  },
+  {
+    "_id":  { "$oid":  "f64c3a9728264c8c92608311"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 20
+  },
+  {
+    "_id":  { "$oid": "c4105e7679954b059dd28cc9" },
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 23
+  },
+  {
+    "_id":  { "$oid":  "9fc3fa52eca64e07b89da8ac"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 6
+  },
+  {
+    "_id":  { "$oid":  "6f48aa2c533d4b4ab5cead5e"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 13
+  },
+  {
+    "_id":  { "$oid":  "7a07962329c449d9b5fae2dc"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 10
+  },
+  {
+    "_id":  { "$oid":  "24e73356f298489280a2e07c"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 2
+  },
+  {
+    "_id":  { "$oid":  "9eec14c20a95438086f3e18b"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 26
+  },
+  {
+    "_id":  { "$oid":  "dcd87ee7acf04ed3a589a1d3"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 6
+  },
+  {
+    "_id":  { "$oid":  "77a9000e01154d61bbb58fd3"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 39
+  },
+  {
+    "_id":  { "$oid":  "67cd9954fcbb4a938d9683fd"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 15
+  },
+  {
+    "_id":  { "$oid":  "3e85ebe082104c95afd3855d"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 30
+  },
+  {
+    "_id":  { "$oid":  "5f4dd15f79c148eeb119897c" },
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 37
+  },
+  {
+    "_id":  { "$oid":  "62d89ce98f9643dea62f570c"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 34
+  },
+  {
+    "_id":  { "$oid":  "5a20a226ac594336881d3d09"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 36
+  },
+  {
+    "_id":  { "$oid":  "06ecc04009964bf6bcfe315c"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 21
+  },
+  {
+    "_id":  { "$oid":  "844d4febcde2452b9ef20f99"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 8
+  },
+  {
+    "_id":  { "$oid":  "e24b2b7b20044250a6812f11"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 3
+  },
+  {
+    "_id":  { "$oid":  "1c2d21bb73e348d294c6378e"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 7
+  },
+  {
+    "_id":  { "$oid":  "3c2ec6d5e4d546a3ac2f3bc5"},
+    "id": "3c2ec6d5e4d546a3ac2f3bc5",
+    "name": "34",
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 34
+  },
+  {
+    "_id":  { "$oid":  "db5c82e39554417fba58a58e"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 35
+  },
+  {
+    "_id":  { "$oid":  "a4e96a23cada4be98e9fa606"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 5
+  },
+  {
+    "_id":  { "$oid":  "96689a03562d49598b24ccac"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 26
+  },
+  {
+    "_id":  { "$oid":  "d3b3e1eb7f824b48b02dd3d4"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 27
+  },
+  {
+    "_id":  { "$oid":  "39fcc56f650b44f0b5ecd8b3"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 31
+  },
+  {
+    "_id":  { "$oid":  "c490225c5ac9499eb34b8cb9"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 38
+  },
+  {
+    "_id":  { "$oid":  "c91bd25f9d834eedae31afc5"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 14
+  },
+  {
+    "_id":  { "$oid":  "ae0fbd09fb914599b5329cc8"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 23
+  },
+  {
+    "_id":  { "$oid":  "9efa8560f66448d0a22565c6"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 20
+  },
+  {
+    "_id":  { "$oid":  "d088392c8055435da51b0029"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 29
+  },
+  {
+    "_id":  { "$oid":  "2c60a18632244887981c04ab"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 32
+  },
+  {
+    "_id":  { "$oid":  "a8c4b4386abc49f7879c4eb4"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 30
+  },
+  {
+    "_id":  { "$oid":  "c73e624bee7b4d3b826555f4"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 21
+  },
+  {
+    "_id":  { "$oid":  "4f70d6b3e951495b88f8668c"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 9
+  },
+  {
+    "_id":  { "$oid":  "2ef4f7f199df4a298ecb82c5"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "2BDCCA605B1046D4BADE0480" },
+    "floorNumber": 12
+  },
+  {
+    "_id":  { "$oid":  "ae4da14b0cce4352b42fcd39"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 12
+  },
+  {
+    "_id":  { "$oid":  "e10027a3f19a45b2bb52c596"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 17
+  },
+  {
+    "_id":  { "$oid":  "2f63a8714885412eb698aa35"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 8
+  },
+  {
+    "_id":  { "$oid":  "0644c6a7252641f1b845b35c"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 4
+  },
+  {
+    "_id":  { "$oid":  "9942e33fee564f7aab537963"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 18
+  },
+  {
+    "_id":  { "$oid":  "71d139a685e243f1826b38e4"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 25
+  },
+  {
+    "_id":  { "$oid":  "2e182e8538f34a479d6e2f3a"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 1
+  },
+  {
+    "_id":  { "$oid":  "2c6f651fc1bd48a78d8e1591"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 28
+  },
+  {
+    "_id":  { "$oid":  "8afddce5cf7740ba96f515b4"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 9
+  },
+  {
+    "_id":  { "$oid":  "129e396fc9da4df1bae2ebab"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 3
+  },
+  {
+    "_id":  { "$oid":  "7aa64376b02b44afa5a11764"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 29
+  },
+  {
+    "_id":  { "$oid":  "4ed0aa4a4cd2409989a2338a"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 43
+  },
+  {
+    "_id":  { "$oid":  "f7d0c091aa9e41e699663bff"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 9
+  },
+  {
+    "_id":  { "$oid":  "be4da0066d3c4ff39750474b"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 28
+  },
+  {
+    "_id":  { "$oid":  "9b69c647f6064122b8485c74"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 21
+  },
+  {
+    "_id":  { "$oid":  "967729da0d584f2798845491"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 26
+  },
+  {
+    "_id":  { "$oid":  "d97b0778bdb64906b8204c9a"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 42
+  },
+  {
+    "_id":  { "$oid":  "d44733f1ec4547408ed784fa"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 45
+  },
+  {
+    "_id":  { "$oid":  "8b51a6ec07954107ad43aefb"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 12
+  },
+  {
+    "_id":  { "$oid":  "959222634286470380afbb65"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 40
+  },
+  {
+    "_id":  { "$oid":  "3817b68e307345eab539c32e"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 18
+  },
+  {
+    "_id":  { "$oid":  "10ca979faee147f3bf97c332"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 6
+  },
+  {
+    "_id":  { "$oid":  "d2debe797517430e8589d4c2"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 33
+  },
+  {
+    "_id":  { "$oid":  "92dd1aa609284134ba5ecd8d"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 31
+  },
+  {
+    "_id":  { "$oid":  "82ad2ce7345d4c099986df09"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 15
+  },
+  {
+    "_id":  { "$oid":  "9febb06ab4e342d28013cea5"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 21
+  },
+  {
+    "_id":  { "$oid":  "0d37e18eee1b4092ac4aa061"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 7
+  },
+  {
+    "_id":  { "$oid":  "e3057f941ff54a0992ce7e1d"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 14
+  },
+  {
+    "_id":  { "$oid":  "7f96c02a3beb467a982c69aa"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 5
+  },
+  {
+    "_id":  { "$oid":  "f9c4c4403ece4d068ed75227"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 30
+  },
+  {
+    "_id":  { "$oid":  "3d2935090d3f4249a3aa3dda"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 4
+  },
+  {
+    "_id":  { "$oid":  "13cb79c75b7a44d0a81f246d"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 10
+  },
+  {
+    "_id":  { "$oid":  "ae6990da0f624d459ba91fd8"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 22
+  },
+  {
+    "_id":  { "$oid":  "7c55f0d922b14c298b9a0f94"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 1
+  },
+  {
+    "_id":  { "$oid":  "104fe7c81a2744b48797f648"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 19
+  },
+  {
+    "_id":  { "$oid":  "e5b87dd13d1445389d2eaa2d"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "8CC09E2FF33F4B69AD63C6A2" },
+    "floorNumber": 8
+  },
+  {
+    "_id":  { "$oid":  "ea8b6bb420024a3bb7bcecca"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 7
+  },
+  {
+    "_id":  { "$oid":  "0fff9f4881244b1898d4f966"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 13
+  },
+  {
+    "_id":  { "$oid":  "d3ada8ede7144688a3db1553"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 1
+  },
+  {
+    "_id":  { "$oid":  "8cf19adda7f540e6ae2b106f"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 19
+  },
+  {
+    "_id":  { "$oid":  "c5674822abec4a49a7d01295"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 35
+  },
+  {
+    "_id":  { "$oid":  "85544809bf33417c93b413d4"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 14
+  },
+  {
+    "_id":  { "$oid":  "1791ab7413844593b41319fe"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 38
+  },
+  {
+    "_id":  { "$oid":  "bfef56dc12d54ba584d81c53"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 39
+  },
+  {
+    "_id":  { "$oid":  "0936982182844143a48429c8"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 5
+  },
+  {
+    "_id":  { "$oid":  "4ec65db2f50f4de087c134af"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 44
+  },
+  {
+    "_id":  { "$oid":  "89a653ff6b604d328f1d5c9c"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 3
+  },
+  {
+    "_id":  { "$oid":  "ae4e0cf9091741c18e31a449"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 37
+  },
+  {
+    "_id":  { "$oid":  "1bc5e6a3c3b849639b92e1bc"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 2
+  },
+  {
+    "_id":  { "$oid":  "6e536198e90a4eaeb71e8a56"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 6
+  },
+  {
+    "_id":  { "$oid":  "e1a363348cc24128b1b475cf"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 28
+  },
+  {
+    "_id":  { "$oid":  "e5a6e3698dfb4de3a776569f"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 25
+  },
+  {
+    "_id":  { "$oid":  "d3b1fd26dd4a463ca3a15a0b"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 20
+  },
+  {
+    "_id":  { "$oid":  "ef3b9d5be6a64644b2ab39e9"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 29
+  },
+  {
+    "_id":  { "$oid":  "37b5608d7f4d4a65968b26c3"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 12
+  },
+  {
+    "_id":  { "$oid":  "0339146ab9724d179d70e6e6"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 18
+  },
+  {
+    "_id":  { "$oid":  "501e7ae0e8c444068dd5f3e8"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 17
+  },
+  {
+    "_id":  { "$oid":  "e9b637f3f4e241ad94a99bbe"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "8CC09E2FF33F4B69AD63C6A2" },
+    "floorNumber": 5
+  },
+  {
+    "_id":  { "$oid":  "125f38a4a70e4e66ae5c0262"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 13
+  },
+  {
+    "_id":  { "$oid":  "220bfb7560dd4b8faf2e0373"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 27
+  },
+  {
+    "_id":  { "$oid":  "3fe899dd4ad647128b090be4"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 33
+  },
+  {
+    "_id":  { "$oid":  "68ab9bc94e5a4c8fa8bb0d16"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 19
+  },
+  {
+    "_id":  { "$oid":  "f2c92dcddfdf44709298ea7d"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 10
+  },
+  {
+    "_id":  { "$oid":  "fc70c73a7b6b4b4c92f827fd"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 27
+  },
+  {
+    "_id":  { "$oid":  "652b23f1fa6c46948b3456fe"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 34
+  },
+  {
+    "_id":  { "$oid":  "4374acd9d15f427480ad7c19"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 25
+  },
+  {
+    "_id":  { "$oid":  "b4d590a58ddf45b583557d5f"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 32
+  },
+  {
+    "_id":  { "$oid":  "126950e684174519ac62779d"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 16
+  },
+  {
+    "_id":  { "$oid":  "fe1c92bb1f09415c82a59823"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 17
+  },
+  {
+    "_id":  { "$oid":  "a68d1d2ab3ed4a03a248a7c7"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 13
+  },
+  {
+    "_id":  { "$oid":  "f09123b196dd4180b197556e"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 9
+  },
+  {
+    "_id":  { "$oid":  "be7f1435def74b289abffe36"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 8
+  },
+  {
+    "_id":  { "$oid":  "cb600ebd34434cddbe2bf630"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "8CC09E2FF33F4B69AD63C6A2" },
+    "floorNumber": 4
+  },
+  {
+    "_id":  { "$oid":  "74dee571fcc94883b4d72992"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "8CC09E2FF33F4B69AD63C6A2" },
+    "floorNumber": 2
+  },
+  {
+    "_id":  { "$oid":  "7a6835bec146499380c83ed8"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "8CC09E2FF33F4B69AD63C6A2" },
+    "floorNumber": 3
+  },
+  {
+    "_id":  { "$oid":  "e4121c3bcaf946e9b56bb8a1"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "8CC09E2FF33F4B69AD63C6A2" },
+    "floorNumber": 6
+  },
+  {
+    "_id":  { "$oid":  "13791d2d69be46bab8a7d923"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "8CC09E2FF33F4B69AD63C6A2" },
+    "floorNumber": 7
+  },
+  {
+    "_id":  { "$oid":  "11ccf0330da541a39a4e15fb"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 10
+  },
+  {
+    "_id":  { "$oid":  "29f58edcbad54d5a99ea1745"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 32
+  },
+  {
+    "_id":  { "$oid":  "4c4f6a8feb1c4ddd94090ca7"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "88781A3A85D34EED8E90A7D7" },
+    "floorNumber": 24
+  },
+  {
+    "_id":  { "$oid":  "409469fbfc844d1e8914ec4d"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 36
+  },
+  {
+    "_id":  { "$oid":  "158f575ab8514e1e8e34e638"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 29
+  },
+  {
+    "_id":  { "$oid":  "8d36da69aaf0441e9f5ffb86"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 23
+  },
+  {
+    "_id":  { "$oid":  "764dc557614c43228a93055e"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 20
+  },
+  {
+    "_id":  { "$oid":  "f4043e49eb8140f78faa106f"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 22
+  },
+  {
+    "_id":  { "$oid":  "217ee3c2231e44acb68d1237"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 24
+  },
+  {
+    "_id":  { "$oid":  "89925f6662d743d88cd71f8c"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 8
+  },
+  {
+    "_id":  { "$oid":  "24388be865ed4b3fa1292a15"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 11
+  },
+  {
+    "_id":  { "$oid":  "797592c877324dd396cf9292"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 30
+  },
+  {
+    "_id":  { "$oid":  "bf13ff973ea94926b871b635"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 41
+  },
+  {
+    "_id":  { "$oid":  "ec015a3a4ae0474daf16ac16"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 15
+  },
+  {
+    "_id":  { "$oid":  "0e057874a7364cd78cb5c5a7"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 4
+  },
+  {
+    "_id":  { "$oid":  "e8b3e158b19b4a508e20d86e"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "471A9C3E1AD54715825EB089" },
+    "floorNumber": 7
+  },
+  {
+    "_id":  { "$oid":  "c18d5c1ca50f4049bd04e271"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 24
+  },
+  {
+    "_id":  { "$oid":  "7d73327a05ff4660aa88e437"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 2
+  },
+  {
+    "_id":  { "$oid":  "eb3e5f5bc9904788b24fbc27"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 16
+  },
+  {
+    "_id":  { "$oid":  "5cf57a546c954396a11fc696"},
+    "id": "5cf57a546c954396a11fc696",
+    "name": "26",
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 26
+  },
+  {
+    "_id":  { "$oid":  "17758e27815c4dc7842b9e14"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 11
+  },
+  {
+    "_id":  { "$oid":  "709b7fdb8eb0479c86f463e0"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 3
+  },
+  {
+    "_id":  { "$oid":  "9c9ef7c9192440e4a5550422"},
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 27
+  },
+  {
+    "_id":  { "$oid":  "c1186bd6ae1a42f3b864f3f1" },
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "E889D8F09E914AEF849DB8CB" },
+    "floorNumber": 23
+  },
+  {
+    "_id":  { "$oid":  "e440d044f5a941e096861916" },
+    "isActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "buildingId": { "$oid": "8CC09E2FF33F4B69AD63C6A2" },
+    "floorNumber": 1
+  }
+]

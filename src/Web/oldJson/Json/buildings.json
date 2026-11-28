@@ -1,0 +1,26 @@
+[
+  {
+    "_id": "ObjectId('88781a3a85d34eed8e90a7d7')",
+    "parentId": "ObjectId('7ugd4c238b4901a698857583')",
+    "isActive": true,
+    "createDate": "ISODate('2023-02-18T05:35:00.000Z')",
+    "modifiedDate": "ISODate('2023-02-18T05:35:00.000Z')",
+    "address": "4 Embarcadero Center",
+    "city": "San Francisco",
+    "street": "CA",
+    "zip": "94111",
+    "height": "569' CTBUH",
+    "owner": "",
+    "phone": "",
+    "description": "A",
+    "squareFeet": "865420",
+    "buildingTypes": {
+      "_id": "ObjectId('6674b613133de934fd16bcf8')"
+    },
+    "floors": [
+      {
+        "_id": "ObjectId('1ba3821cb93c4352b3a0149f')"
+      }
+    ]
+  }
+]

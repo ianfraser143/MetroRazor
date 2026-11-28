@@ -7,6 +7,17 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="oldJson\**" />
+    <Compile Remove="Scripts\**" />
+    <Content Remove="oldJson\**" />
+    <Content Remove="Scripts\**" />
+    <EmbeddedResource Remove="oldJson\**" />
+    <EmbeddedResource Remove="Scripts\**" />
+    <None Remove="oldJson\**" />
+    <None Remove="Scripts\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Application\BlazorApp.Application\BlazorApp.Application.csproj" />
     <ProjectReference Include="..\Infrastructure\BlazorApp.Infrastructure\BlazorApp.Infrastructure.csproj" />
   </ItemGroup>
