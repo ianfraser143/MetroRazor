@@ -18,7 +18,7 @@ namespace BlazorApp.Domain.Models.v2
         public string? source { get; set; }
 
         public string? report { get; set; }
-
+        public bool? isActive { get; set; }
 
         [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
         public DateTime? createdAt { get; set; }

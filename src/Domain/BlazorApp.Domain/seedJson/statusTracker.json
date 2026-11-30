@@ -1,28 +1,64 @@
 {
   "resources": [
     {
-      "_id": { "$oid": "D3495C9116504C499512EF44" },
-      "resourceId": { "$oid": "11B414A7D24544B2A507EC87" },
-      "areastatusId": [ { "$oid": "e36ae06s5h8a4793a9321108" } ],
-      "recordstatusId": [ { "$oid": "2BDCCA605B1046D4BADE0480" } ],
-      "createdAt": "ISODate('2023-02-18T05:35:00.000Z')",
-      "updatedAt": "ISODate('2023-02-18T05:35:00.000Z')"
+      "_id": {
+        "$oid": "6c85e91d3bd20328a86e0636"
+      },
+      "resourceId": {
+        "$oid": "0ce15a527424a9665401e022"
+      },
+      "areastatusId": [
+        {
+          "$oid": "c23111615c62d40a3daf21fc"
+        }
+      ],
+      "recordstatusId": [
+        {
+          "$oid": "b28279acd5d9b51ddb30a293"
+        }
+      ],
+      "createdAt": "ISODate(\u00272023-02-18T05:35:00.000Z\u0027)",
+      "updatedAt": "ISODate(\u00272023-02-18T05:35:00.000Z\u0027)"
     },
     {
-      "_id": { "$oid": "D3495C9116504C499512EF43" },
-      "resourceId": { "$oid": "11B414A7D24544B2A507EC87" },
-      "areastatusId": [ { "$oid": "e36ae06s5h8a4793a9321108" } ],
-      "recordstatusId": [ { "$oid": "2BDCCA605B1046D4BADE0480" } ],
-      "createdAt": "ISODate('2023-02-18T05:35:00.000Z')",
-      "updatedAt": "ISODate('2023-02-18T05:35:00.000Z')"
+      "_id": {
+        "$oid": "3aa4526ae332bc051960c6b6"
+      },
+      "resourceId": {
+        "$oid": "0ce15a527424a9665401e022"
+      },
+      "areastatusId": [
+        {
+          "$oid": "c23111615c62d40a3daf21fc"
+        }
+      ],
+      "recordstatusId": [
+        {
+          "$oid": "b28279acd5d9b51ddb30a293"
+        }
+      ],
+      "createdAt": "ISODate(\u00272023-02-18T05:35:00.000Z\u0027)",
+      "updatedAt": "ISODate(\u00272023-02-18T05:35:00.000Z\u0027)"
     },
     {
-      "_id": { "$oid": "D3495C9116504C499512EF42" },
-      "resourceId": { "$oid": "11B414A7D24544B2A507EC87" },
-      "areastatusId": [ { "$oid": "e36ae06s5h8a4793a9321108" } ],
-      "recordstatusId": [ { "$oid": "2BDCCA605B1046D4BADE0480" } ],
-      "createdAt": "ISODate('2023-02-18T05:35:00.000Z')",
-      "updatedAt": "ISODate('2023-02-18T05:35:00.000Z')"
+      "_id": {
+        "$oid": "4594dee3aec33d20ec72e1fa"
+      },
+      "resourceId": {
+        "$oid": "0ce15a527424a9665401e022"
+      },
+      "areastatusId": [
+        {
+          "$oid": "c23111615c62d40a3daf21fc"
+        }
+      ],
+      "recordstatusId": [
+        {
+          "$oid": "b28279acd5d9b51ddb30a293"
+        }
+      ],
+      "createdAt": "ISODate(\u00272023-02-18T05:35:00.000Z\u0027)",
+      "updatedAt": "ISODate(\u00272023-02-18T05:35:00.000Z\u0027)"
     }
   ]
 }

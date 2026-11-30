@@ -1,6 +1,8 @@
 [
   {
-    "_id": { "$oid": "CCFC21F867244B5A81602719" },
+    "_id": {
+      "$oid": "1a31d240e17551d8f5ca613f"
+    },
     "username": "ifraser_admin",
     "email": "ian.fraser@example.com",
     "firstName": "Ian",
@@ -9,7 +11,9 @@
     "isActive": true,
     "isEmailVerified": true,
     "mfaEnabled": true,
-    "agenciesId":  { "$oid": "41284D2D37B8483088CDC2AE"  },
+    "agenciesId": {
+      "$oid": "bafe351af996e8a91d4e9cfe"
+    },
     "permissions": [
       "users:read",
       "users:write",
@@ -19,12 +23,20 @@
       "audit_logs:view"
     ],
     "department": "IT Operations",
-    "lastLoginAt": { "$date": "2023-02-18T18:10:13.477Z" },
-    "createdAt": { "$date": "2023-02-18T18:10:13.477Z" },
-    "updatedAt": { "$date": "2023-02-18T18:10:13.477Z" }
+    "lastLoginAt": {
+      "$date": "2023-02-18T18:10:13.477Z"
+    },
+    "createdAt": {
+      "$date": "2023-02-18T18:10:13.477Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T18:10:13.477Z"
+    }
   },
   {
-    "_id": { "$oid": "490B2F42F47742F5958D6316" },
+    "_id": {
+      "$oid": "b255c5b7ee08458ed090abc3"
+    },
     "username": "ksul_admin",
     "email": "k.sul@example.com",
     "firstName": "Keith",
@@ -33,7 +45,9 @@
     "isActive": true,
     "isEmailVerified": true,
     "mfaEnabled": true,
-    "agenciesId":  { "$oid": "41284D2D37B8483088CDC2AE" } ,
+    "agenciesId": {
+      "$oid": "bafe351af996e8a91d4e9cfe"
+    },
     "permissions": [
       "users:read",
       "users:write",
@@ -43,12 +57,20 @@
       "audit_logs:view"
     ],
     "department": "IT Operations",
-    "lastLoginAt": { "$date": "2023-02-18T18:10:13.477Z" },
-    "createdAt": { "$date": "2023-02-18T18:10:13.477Z" },
-    "updatedAt": { "$date": "2023-02-18T18:10:13.477Z" }
+    "lastLoginAt": {
+      "$date": "2023-02-18T18:10:13.477Z"
+    },
+    "createdAt": {
+      "$date": "2023-02-18T18:10:13.477Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T18:10:13.477Z"
+    }
   },
   {
-    "_id": { "$oid": "861CA25C813A4767A0393BA9" },
+    "_id": {
+      "$oid": "e093144aaff7fadb92d28936"
+    },
     "username": "Nick_Slerm",
     "email": "Nick.Slerm@example.com",
     "firstName": "Nick",
@@ -57,7 +79,9 @@
     "isActive": true,
     "isEmailVerified": true,
     "mfaEnabled": true,
-    "agenciesId":  { "$oid": "CCFC21F867244B5A81600100" } ,
+    "agenciesId": {
+      "$oid": "fb43cf8abef2f9eb010fcfb1"
+    },
     "permissions": [
       "users:read",
       "users:write",
@@ -67,12 +91,20 @@
       "audit_logs:view"
     ],
     "department": "IT Operations",
-    "lastLoginAt": { "$date": "2023-02-18T18:10:13.477Z" },
-    "createdAt": { "$date": "2023-02-18T18:10:13.477Z" },
-    "updatedAt": { "$date": "2023-02-18T18:10:13.477Z" }
+    "lastLoginAt": {
+      "$date": "2023-02-18T18:10:13.477Z"
+    },
+    "createdAt": {
+      "$date": "2023-02-18T18:10:13.477Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T18:10:13.477Z"
+    }
   },
   {
-    "_id": { "$oid": "970A65DD1CA145E8A332430F" },
+    "_id": {
+      "$oid": "817b6abae6a24e91fbdbceb8"
+    },
     "username": "Natalie_Wilson",
     "email": "Natalie.Wilson@example.com",
     "firstName": "Natalie",
@@ -81,7 +113,9 @@
     "isActive": true,
     "isEmailVerified": true,
     "mfaEnabled": true,
-    "agenciesId":  { "$oid": "CCFC21F867244B5A81600100" } ,
+    "agenciesId": {
+      "$oid": "fb43cf8abef2f9eb010fcfb1"
+    },
     "permissions": [
       "users:read",
       "users:write",
@@ -91,8 +125,14 @@
       "audit_logs:view"
     ],
     "department": "IT Operations",
-    "lastLoginAt": { "$date": "2023-02-18T18:10:13.477Z" },
-    "createdAt": { "$date": "2023-02-18T18:10:13.477Z" },
-    "updatedAt": { "$date": "2023-02-18T18:10:13.477Z" }
+    "lastLoginAt": {
+      "$date": "2023-02-18T18:10:13.477Z"
+    },
+    "createdAt": {
+      "$date": "2023-02-18T18:10:13.477Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T18:10:13.477Z"
+    }
   }
 ]

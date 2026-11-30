@@ -1,5 +1,4 @@
 using BlazorApp.Domain.Models.v2;
-using BlazorApp.Domain.Models.v2;
 using MongoDB.Driver;
 
 namespace BlazorApp.Application.Common.v2.Interfaces
@@ -18,7 +17,7 @@ namespace BlazorApp.Application.Common.v2.Interfaces
 
         // Mongo Direct collection
         IMongoCollection<CallerDetails> CallerDetails { get; }
-        IMongoCollection<CallerDetails> CallerDetailsJson { get; }
+        //IMongoCollection<CallerDetails> CallerDetailsJson { get; }
 
         Task<List<CallerDetails>> GetCallerDetailsRecordsAsync(CancellationToken cancellationToken = default);
 

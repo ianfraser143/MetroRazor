@@ -68,7 +68,7 @@ namespace BlazorApp.Domain.Models.v2
         public string? codeRange { get; set; }
     }
 
- 
+
 
     public class NFIRSTypedetails
     {

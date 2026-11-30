@@ -1,9 +1,9 @@
 {
-  "_id": { "$oid": "8j9d4c238b4901a698857253" },
+  "_id": {
+    "$oid": "b6df553a2c11e252da92e4bd"
+  },
   "source": "911 Wireless",
   "report": "Heavy black smoke coming from HVAC vents in suite 1420.",
-
-
-  "createdAt": "ISODate('2023-02-18T05:35:00.000Z')",
-  "updatedAt": "ISODate('2023-02-18T05:35:00.000Z')"
+  "createdAt": "ISODate(\u00272023-02-18T05:35:00.000Z\u0027)",
+  "updatedAt": "ISODate(\u00272023-02-18T05:35:00.000Z\u0027)"
 }

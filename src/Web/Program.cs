@@ -1,14 +1,24 @@
 using BlazorApp.Application;
 using BlazorApp.Domain.Models.v1;
 using BlazorApp.Infrastructure;
+using BlazorApp.Infrastructure.Services;
+using BlazorApp.Web;
 using BlazorApp.Web.Components;
 using BlazorApp.Web.Components.Account;
 using BlazorApp.Web.Data;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.Hosting;
+using System.IO;
+
+
+
+
 
 var builder = WebApplication.CreateBuilder(args);
+
+
+
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -42,6 +52,34 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
 var app = builder.Build();
+
+var seedFolder = Path.GetFullPath(
+    Path.Combine(
+        app.Environment.ContentRootPath,
+        "..",
+        "Domain",
+        "BlazorApp.Domain",
+        "seedJson"));
+
+// Set to true to drop the DMS database (if it exists) and repopulate it from seedJson
+bool resetAndSeedDmsDatabase = false;
+if (resetAndSeedDmsDatabase)
+{
+    //var seedJsonPath = System.IO.Path.GetFullPath(
+    //    System.IO.Path.Combine(app.Environment.ContentRootPath, "..", "Domain", "BlazorApp.Domain", "seedJson"));
+    await DmsDatabaseSeeder.DropAndRepopulateAsync(app.Services, seedFolder);
+}
+
+bool prepjsonseed = false;
+if (prepjsonseed)
+{
+    var converter = new SeedIdConverter(app.Environment);
+
+    await converter.ProcessAsync();
+
+    Console.WriteLine("Done.");
+}
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

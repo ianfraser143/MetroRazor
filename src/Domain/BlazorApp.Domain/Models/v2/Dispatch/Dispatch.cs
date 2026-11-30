@@ -1,6 +1,3 @@
-using BlazorApp.Web.Data.Serializers;
-using MongoDB.Bson.Serialization.Attributes;
-
 namespace BlazorApp.Domain.Models.v2
 {
     public class Dispatch

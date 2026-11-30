@@ -79,12 +79,4 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Commands\v2\" />
-    <Folder Include="Handlers\v2\" />
-    <Folder Include="MappingProfiles\v2\" />
-    <Folder Include="Models\v2\" />
-    <Folder Include="Queries\v2\" />
-  </ItemGroup>
-
 </Project>

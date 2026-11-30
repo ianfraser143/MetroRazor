@@ -1,0 +1,103 @@
+{
+  "_id": {
+    "$oid": "CCFC21F867244B5A81600100"
+  },
+  "inventoryItems": [
+    {
+      "_id": {
+        "$oid": "CCFC21F867244B5A81602720"
+      },
+      "parentId": {
+        "$oid": "CCFC21F867244B5A81600100"
+      },
+      "sku": "Ladder truck",
+      "name": "Ladder truck",
+      "category": "grid_equipment",
+      "location": {
+        "_id": {
+          "$oid": "CCFC21F867244B5A81602721"
+        },
+        "parentItemId": {
+          "$oid": "CCFC21F867244B5A81602720"
+        },
+        "warehouseId": "WH-NORTH-02",
+        "aisle": "B4",
+        "bin": "12",
+        "coordinates": {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81602722"
+          },
+          "parentLocationId": {
+            "$oid": "CCFC21F867244B5A81602721"
+          },
+          "lat": 38.0049,
+          "lng": -121.8058
+        }
+      },
+      "stock": {
+        "_id": {
+          "$oid": "CCFC21F867244B5A81602723"
+        },
+        "parentItemId": {
+          "$oid": "CCFC21F867244B5A81602720"
+        },
+        "onHand": 6,
+        "reserved": 4,
+        "available": 2,
+        "reorderThreshold": 10,
+        "unit": "each"
+      },
+      "status": "active",
+      "lastAuditDate": "2026-11-10"
+    }
+  ],
+  "fieldResources": [
+    {
+      "_id": {
+        "$oid": "CCFC21F867244B5A81602800"
+      },
+      "parentId": {
+        "$oid": "CCFC21F867244B5A81600100"
+      },
+      "resourceId": "CREW-EL-07",
+      "type": "line_crew",
+      "status": "dispatched",
+      "assignedWorkOrder": "WO-2026-8841",
+      "vehicleId": "TRK-409",
+      "equipmentOnboard": [
+        {
+          "_id": {
+            "$oid": "CCFC21F867244B5A81602801"
+          },
+          "parentResourceId": {
+            "$oid": "CCFC21F867244B5A81602800"
+          },
+          "sku": "XFMR-25KVA-7200",
+          "quantity": 1
+        }
+      ],
+      "stock": {
+        "_id": {
+          "$oid": "CCFC21F867244B5A81602802"
+        },
+        "parentResourceId": {
+          "$oid": "CCFC21F867244B5A81602800"
+        },
+        "onHand": 21,
+        "reserved": 4,
+        "available": 17,
+        "unit": "each"
+      },
+      "currentLocation": {
+        "_id": {
+          "$oid": "CCFC21F867244B5A81602803"
+        },
+        "parentResourceId": {
+          "$oid": "CCFC21F867244B5A81602800"
+        },
+        "lat": 38.0112,
+        "lng": -121.7980
+      }
+    }
+  ]
+}

@@ -1,9 +1,21 @@
 {
-  "_id": { "$oid": "7f9d4c238b4901a698857583" },
+  "_id": {
+    "$oid": "0e16cb3d9f2c3483530585bd"
+  },
   "status": "In Progress",
   "statusFlag": "incident_record",
-  "detectedAt": { "$date": "2023-02-18T18:10:13.477Z" },
-  "resolvedAt": { "$date": "2023-02-18T18:10:13.477Z" },
-  "reportedBy": { "$oid": "41284D2D37B8483088CDC2AE" },
-  "buildingIds": [ { "$oid": "471a9c3e1ad54715825eb089" } ]
+  "detectedAt": {
+    "$date": "2023-02-18T18:10:13.477Z"
+  },
+  "resolvedAt": {
+    "$date": "2023-02-18T18:10:13.477Z"
+  },
+  "reportedBy": {
+    "$oid": "33bf1226661a70afed4ab3d7"
+  },
+  "buildingIds": [
+    {
+      "$oid": "e39a8fedf23dbcfd7f80a20f"
+    }
+  ]
 }

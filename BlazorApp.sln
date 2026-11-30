@@ -14,6 +14,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlazorApp.Tests", "src\Test
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "application", "application", "{8CC71CDE-BD87-41DC-B425-838674A4C255}"
 	ProjectSection(SolutionItems) = preProject
+		hexstrings.txt = hexstrings.txt
 		readme.txt = readme.txt
 	EndProjectSection
 EndProject

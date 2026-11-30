@@ -1,0 +1,94 @@
+[
+  {
+    "_id": { "$oid": "88781a3a85d34eed8e90a7d7" },
+    "IsActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "Address": "4 Embarcadero Center",
+    "City": "San Francisco",
+    "Street": "CA",
+    "Zip": "94111",
+    "Height": "569' CTBUH",
+    "Owner": "",
+    "Phone": "",
+    "Description": "A",
+    "SquareFeet": "865420",
+    "BuildingTypes": [
+      { "$oid": "c838f1244a3e413d853b2a9a" },
+      { "$oid": "c838f1244a3e413d855b2a9a" }
+    ]
+  },
+  {
+    "_id": { "$oid": "000000000000000000000004" },
+    "IsActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "Address": "2 Embarcadero Center",
+    "City": "San Francisco",
+    "Street": "CA",
+    "Zip": "94111",
+    "Height": "569' CTBUH",
+    "Owner": "Embarcedero Center Associates",
+    "Phone": "415-828-5130",
+    "Description": "A",
+    "SquareFeet": "725,000 Sq. Ft.",
+    "BuildingTypes": [
+      { "$oid": "c838f1244a3e413d853b2a9a" },
+      { "$oid": "c838f1244a3e413d855b2a9a" }
+    ]
+  },
+  {
+    "_id": { "$oid": "e889d8f09e914aef849db8cb" },
+    "IsActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "Address": "3 Embarcadero Center",
+    "City": "San Francisco",
+    "Street": "CA",
+    "Zip": "94111",
+    "Height": "569' CTBUH",
+    "Owner": "",
+    "Phone": "",
+    "Description": "A",
+    "SquareFeet": "708887",
+    "BuildingTypes": [
+      { "$oid": "c838f1244a3e413d853b2a9a" }
+    ]
+  },
+  {
+    "_id": { "$oid": "8cc09e2ff33f4b69ad63c6a2" },
+    "IsActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "Address": "188 Embarcadero",
+    "City": "San Francisco",
+    "Street": "CA",
+    "Zip": "94105",
+    "Height": "569' CTBUH",
+    "Owner": "",
+    "Phone": "",
+    "Description": "A",
+    "SquareFeet": "85432",
+    "BuildingTypes": [
+      {"$oid": "c838f1244a3e413d853b2a9a" }
+    ]
+  },
+  {
+    "_id": { "$oid": "471a9c3e1ad54715825eb089" },
+    "IsActive": true,
+    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" },
+    "Address": "1 Embarcadero Center",
+    "City": "San Francisco",
+    "Street": "CA",
+    "Zip": "94111",
+    "Height": "569' CTBUH",
+    "Owner": "One Embarcedero Center Venture/Boston Properties",
+    "Phone": "415-961-1965",
+    "Description": "A",
+    "SquareFeet": "914,264 Sq. Ft.",
+    "BuildingTypes": [
+      {"$oid": "c838f1244a3e413d853b2a9a" }
+    ]
+  }
+]

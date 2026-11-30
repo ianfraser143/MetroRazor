@@ -1,44 +1,80 @@
 [
   {
-    "_id": { "$oid": "c838f1244a3e413d852b2a9a" },
+    "_id": {
+      "$oid": "c1b0037dafef9b169d86ddb8"
+    },
     "name": "Garage",
     "isActive": true,
-    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
-    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" }
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    }
   },
   {
-    "_id": { "$oid": "c838f1244a3e413d851b2a9a" },
+    "_id": {
+      "$oid": "376b2588413f7b3e9cbab96f"
+    },
     "name": "Hotel",
     "isActive": true,
-    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
-    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" }
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    }
   },
   {
-    "_id": { "$oid": "c838f1244a3e413d853b2a9a" },
+    "_id": {
+      "$oid": "ab943a87961888516b10e55e"
+    },
     "name": "Office",
     "isActive": true,
-    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
-    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" }
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    }
   },
   {
-    "_id": { "$oid": "c838f1244a3e413d855b2a9a" },
+    "_id": {
+      "$oid": "c9d1aeaf7fcb93360f74dab5"
+    },
     "name": "Retail",
     "isActive": true,
-    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
-    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" }
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    }
   },
   {
-    "_id": { "$oid": "c838f1244a3e413d854b2a9a" },
+    "_id": {
+      "$oid": "d0b67f5f2c0e3c3571560e09"
+    },
     "name": "Restaurant",
     "isActive": true,
-    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
-    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" }
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    }
   },
   {
-    "_id": { "$oid": "c838f1244a3e413d856b2a9a" },
+    "_id": {
+      "$oid": "7e819ca16148c18da9473a40"
+    },
     "name": "Service Commercial",
     "isActive": true,
-    "createdAt": { "$date": "2023-02-18T05:35:00.000Z" },
-    "updatedAt": { "$date": "2023-02-18T05:35:00.000Z" }
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    }
   }
 ]

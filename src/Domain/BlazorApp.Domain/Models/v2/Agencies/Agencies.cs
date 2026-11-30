@@ -44,7 +44,7 @@ namespace BlazorApp.Domain.Models.v2
             get => _id;
             set => _id = value;
         }
-        public string?   registryId { get; set; }
+        public string? registryId { get; set; }
         public string? name { get; set; }
         public string? acronym { get; set; }
         public string? category { get; set; }
@@ -76,7 +76,7 @@ namespace BlazorApp.Domain.Models.v2
             set => _id = value;
         }
         public string? parentAgencyId { get; set; }
-        public string?    name { get; set; }
+        public string? name { get; set; }
     }
 
 
@@ -94,7 +94,7 @@ namespace BlazorApp.Domain.Models.v2
             set => _id = value;
         }
         public string? parentAgencyId { get; set; }
-        public string?    name { get; set; }
+        public string? name { get; set; }
     }
 
 
@@ -112,7 +112,7 @@ namespace BlazorApp.Domain.Models.v2
             set => _id = value;
         }
         public string? parentAgencyId { get; set; }
-        public string?    name { get; set; }
+        public string? name { get; set; }
     }
 
 
@@ -130,10 +130,10 @@ namespace BlazorApp.Domain.Models.v2
             set => _id = value;
         }
         public string? parentAgencyId { get; set; }
-        public string?    name { get; set; }
+        public string? name { get; set; }
     }
 
- 
+
     public class Directorate
     {
         [BsonId]
@@ -147,7 +147,7 @@ namespace BlazorApp.Domain.Models.v2
             set => _id = value;
         }
         public string? parentAgencyId { get; set; }
-        public string?    name { get; set; }
+        public string? name { get; set; }
     }
 
 

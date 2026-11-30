@@ -1,17 +1,46 @@
 {
-
-  "_id": { "$oid": "67451a100000000000000001" },
+  "_id": {
+    "$oid": "4709f2f910f20bea24f79391"
+  },
   "dispatch_id": "SFFD-2026-88401",
-  "parentId": { "$oid": "7f9d4c238b4901a698857583" },
-  "nfirsIds": [ { "$oid": "67f1a3b2c4d5e6f7a8b9c002" } ],
-  "reportedBy": { "$oid": "41284D2D37B8483088CDC2AE" },
+  "parentId": {
+    "$oid": "febd88d566cbf5ea1e12fc66"
+  },
+  "nfirsIds": [
+    {
+      "$oid": "a81486319fd8eced3d0ae2ed"
+    }
+  ],
+  "reportedBy": {
+    "$oid": "58809834f9ff6f6fb1f450ef"
+  },
   "alarm_level": 1,
   "status": "In Progress",
-  "caller_details": { "$oid": "8j9d4c238b4901a698857253" },
-  "dispatched_units": [ "E01", "E13", "E02", "T01", "T13", "B01", "B03", "R01", "M01" ],
+  "caller_details": {
+    "$oid": "5e8ef32333e4b6dc496a8c51"
+  },
+  "dispatched_units": [
+    "E01",
+    "E13",
+    "E02",
+    "T01",
+    "T13",
+    "B01",
+    "B03",
+    "R01",
+    "M01"
+  ],
   "statusFlag": "incident_record",
-  "detectedAt": { "$date": "2023-02-18T18:10:13.477Z" },
-  "resolvedAt": { "$date": "2023-02-18T18:10:13.477Z" },
-  "createdAt": { "$date": "2023-02-18T18:10:13.477Z" },
-  "updatedAt": { "$date": "2023-02-18T18:10:13.477Z" }
+  "detectedAt": {
+    "$date": "2023-02-18T18:10:13.477Z"
+  },
+  "resolvedAt": {
+    "$date": "2023-02-18T18:10:13.477Z"
+  },
+  "createdAt": {
+    "$date": "2023-02-18T18:10:13.477Z"
+  },
+  "updatedAt": {
+    "$date": "2023-02-18T18:10:13.477Z"
+  }
 }

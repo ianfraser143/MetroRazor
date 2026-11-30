@@ -4,7 +4,9 @@
   "defaultStatus": "NEW",
   "statuses": [
     {
-      "_id": { "$oid": "e36ae060508a4793a9321108" },
+      "_id": {
+        "$oid": "a1dd5a55863f68f2c4c12782"
+      },
       "label": "New",
       "description": "Request has been submitted and is awaiting triage.",
       "category": "OPEN",
@@ -20,7 +22,9 @@
       }
     },
     {
-      "_id": { "$oid": "e36ae060508a4793a9321195" },
+      "_id": {
+        "$oid": "e7d8a34d1744e164130d73a0"
+      },
       "label": "In Progress",
       "description": "Assigned to an agent or technician and actively being worked on.",
       "category": "ACTIVE",
@@ -36,7 +40,9 @@
       }
     },
     {
-      "_id": { "$oid": "e36ae060508a4793a9321101" },
+      "_id": {
+        "$oid": "9cee18fdf81b373548ee8105"
+      },
       "label": "On Hold",
       "description": "Paused pending customer response, parts, or third-party action.",
       "category": "PENDING",
@@ -52,7 +58,9 @@
       }
     },
     {
-      "_id": { "$oid": "e36ae060508a4793a9321102" },
+      "_id": {
+        "$oid": "381e0b2585e024c946150e46"
+      },
       "label": "Escalated",
       "description": "SLA breached or high-priority intervention required.",
       "category": "ALERT",
@@ -68,7 +76,9 @@
       }
     },
     {
-      "_id": { "$oid": "e36ae060508a4793a9321103" },
+      "_id": {
+        "$oid": "0689586bfbc622b4fd59023e"
+      },
       "label": "Resolved",
       "description": "Work is complete and awaiting final confirmation.",
       "category": "COMPLETED",
@@ -84,7 +94,9 @@
       }
     },
     {
-      "_id": { "$oid": "e36ae060508a4793a9321104" },
+      "_id": {
+        "$oid": "bc1f1bbcc2080dbc13df9248"
+      },
       "label": "Closed",
       "description": "Service request is finalized and archived.",
       "category": "CLOSED",
@@ -100,7 +112,9 @@
       }
     },
     {
-      "_id": { "$oid": "e36ae060508a4793a9321105" },
+      "_id": {
+        "$oid": "cf166957eb9d9739aae38634"
+      },
       "label": "Reopened",
       "description": "Request has been submitted and is awaiting triage.",
       "category": "OPEN",

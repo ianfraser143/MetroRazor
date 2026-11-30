@@ -1,4 +1,3 @@
-using BlazorApp.Application.Common.v1.Interfaces;
 using BlazorApp.Web.Data;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,12 +13,24 @@ namespace BlazorApp.Infrastructure
                 ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
             var databaseName = configuration["MongoDB:DatabaseName"] ?? "Incidents";
 
+            var dmsConnectionString = configuration.GetConnectionString("DMSConnection")
+                ?? throw new InvalidOperationException("Connection string 'DMSConnection' not found.");
+            var dmsDatabaseName = MongoUrl.Create(dmsConnectionString).DatabaseName ?? "DMS";
+
             services.AddSingleton<IMongoClient>(_ => new MongoClient(connectionString));
             services.AddSingleton<IMongoDatabase>(sp =>
                 sp.GetRequiredService<IMongoClient>().GetDatabase(databaseName));
 
+            services.AddKeyedSingleton<IMongoClient>("DMS", (_, _) => new MongoClient(dmsConnectionString));
+            services.AddKeyedSingleton<IMongoDatabase>("DMS", (sp, _) =>
+                sp.GetRequiredKeyedService<IMongoClient>("DMS").GetDatabase(dmsDatabaseName));
+
             services.AddScoped<ApplicationDbContext>();
-            services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
+            services.AddScoped<BlazorApp.Application.Common.v1.Interfaces.IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
+
+
+
+            services.AddScoped<BlazorApp.Application.Common.v2.Interfaces.IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
 
             return services;
         }

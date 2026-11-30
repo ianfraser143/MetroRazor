@@ -1,7 +1,7 @@
 #nullable enable
-using BlazorApp;
 using BlazorApp.Application.Common.v2.Interfaces;
 using BlazorApp.Application.Common.v2.Interfaces.Services;
+using BlazorApp.Domain.Models.v1;
 using BlazorApp.Domain.Models.v2;
 using MongoDB.Driver;
 using System.Text.Json;
@@ -18,27 +18,7 @@ namespace BlazorApp.Application.Services.v2
             _context = context;
         }
 
-        
-        public async Task<List<CallerDetails>> GetAllCallerDetailsAsync()
-        {
-            if (!File.Exists(_filePath))
-            {
-                return new List<CallerDetails>();
-            }
 
-            var json = await File.ReadAllTextAsync(_filePath);
-
-            return JsonSerializer.Deserialize<List<CallerDetails>>(json)
-                   ?? new List<CallerDetails>();
-
-            return _context.CallerDetailsJson.Find(FilterDefinition<CallerDetails>.Empty).ToList();
-
-
-        }
-        public CallerDetails? GetCallerDetailsAsync(string id)
-        {
-            return _context.CallerDetailsJson.Find(x => x._id == id).FirstOrDefault();
-        }
         public List<CallerDetails> Get()
         {
             return _context.CallerDetails.Find(FilterDefinition<CallerDetails>.Empty).ToList();
@@ -48,6 +28,8 @@ namespace BlazorApp.Application.Services.v2
         {
             return _context.CallerDetails.Find(x => x._id == id).FirstOrDefault();
         }
+
+
 
         public CallerDetails Create(CallerDetails callerDetails)
         {

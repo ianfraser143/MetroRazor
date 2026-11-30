@@ -1,34 +1,34 @@
 {
   "_id": {
-    "$oid": "CCFC21F867244B5A81600100"
+    "$oid": "fb43cf8abef2f9eb010fcfb1"
   },
   "inventoryItems": [
     {
       "_id": {
-        "$oid": "CCFC21F867244B5A81602720"
+        "$oid": "78d7a2253f5e3f66157083dd"
       },
       "parentId": {
-        "$oid": "CCFC21F867244B5A81600100"
+        "$oid": "fb43cf8abef2f9eb010fcfb1"
       },
       "sku": "Ladder truck",
       "name": "Ladder truck",
       "category": "grid_equipment",
       "location": {
         "_id": {
-          "$oid": "CCFC21F867244B5A81602721"
+          "$oid": "d738bfd043db6b68f5cc403a"
         },
         "parentItemId": {
-          "$oid": "CCFC21F867244B5A81602720"
+          "$oid": "78d7a2253f5e3f66157083dd"
         },
         "warehouseId": "WH-NORTH-02",
         "aisle": "B4",
         "bin": "12",
         "coordinates": {
           "_id": {
-            "$oid": "CCFC21F867244B5A81602722"
+            "$oid": "3996dcf8419b8cea71431551"
           },
           "parentLocationId": {
-            "$oid": "CCFC21F867244B5A81602721"
+            "$oid": "d738bfd043db6b68f5cc403a"
           },
           "lat": 38.0049,
           "lng": -121.8058
@@ -36,10 +36,10 @@
       },
       "stock": {
         "_id": {
-          "$oid": "CCFC21F867244B5A81602723"
+          "$oid": "6635bd226f2e8ebcb9da797d"
         },
         "parentItemId": {
-          "$oid": "CCFC21F867244B5A81602720"
+          "$oid": "78d7a2253f5e3f66157083dd"
         },
         "onHand": 6,
         "reserved": 4,
@@ -54,23 +54,23 @@
   "fieldResources": [
     {
       "_id": {
-        "$oid": "CCFC21F867244B5A81602800"
+        "$oid": "33340611c01ea2a229fa518f"
       },
       "parentId": {
-        "$oid": "CCFC21F867244B5A81600100"
+        "$oid": "fb43cf8abef2f9eb010fcfb1"
       },
-      "resourceId": "CREW-EL-07",
+      "resourceId": "03a34c567ce251326787923e",
       "type": "line_crew",
       "status": "dispatched",
       "assignedWorkOrder": "WO-2026-8841",
-      "vehicleId": "TRK-409",
+      "vehicleId": "240d0effc161f41a9bf48c86",
       "equipmentOnboard": [
         {
           "_id": {
-            "$oid": "CCFC21F867244B5A81602801"
+            "$oid": "9744e4fc76263ed873340917"
           },
           "parentResourceId": {
-            "$oid": "CCFC21F867244B5A81602800"
+            "$oid": "33340611c01ea2a229fa518f"
           },
           "sku": "XFMR-25KVA-7200",
           "quantity": 1
@@ -78,10 +78,10 @@
       ],
       "stock": {
         "_id": {
-          "$oid": "CCFC21F867244B5A81602802"
+          "$oid": "9c7dc510900cc191fc492043"
         },
         "parentResourceId": {
-          "$oid": "CCFC21F867244B5A81602800"
+          "$oid": "33340611c01ea2a229fa518f"
         },
         "onHand": 21,
         "reserved": 4,
@@ -90,10 +90,10 @@
       },
       "currentLocation": {
         "_id": {
-          "$oid": "CCFC21F867244B5A81602803"
+          "$oid": "fe4f6e5aa74ad786dc9938da"
         },
         "parentResourceId": {
-          "$oid": "CCFC21F867244B5A81602800"
+          "$oid": "33340611c01ea2a229fa518f"
         },
         "lat": 38.0112,
         "lng": -121.7980

@@ -1,8 +1,9 @@
+
 using BlazorApp.Application.Models.v1;
 using BlazorApp.Domain.Models.v1;
 using Mapster;
 
-namespace BlazorApp.Application.MappingProfiles.v1
+namespace BlazorApp.Application.MappingProfiles.v2
 {
     public class EventsMappingConfig : IRegister
     {

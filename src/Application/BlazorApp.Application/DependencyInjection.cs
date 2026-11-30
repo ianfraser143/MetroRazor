@@ -1,12 +1,18 @@
 using BlazorApp.Api.Bus;
 using BlazorApp.Application.Commands.v1;
+using BlazorApp.Application.Commands.v2;
 using BlazorApp.Application.Common.v1.Interfaces.Services;
+using BlazorApp.Application.Common.v2.Interfaces.Services;
 using BlazorApp.Application.Handlers.v1;
+using BlazorApp.Application.Handlers.v2;
 using BlazorApp.Application.MappingProfiles.v1;
+using BlazorApp.Application.MappingProfiles.v2;
 using BlazorApp.Application.Queries.v1;
+using BlazorApp.Application.Queries.v2;
 using BlazorApp.Application.Services.v1;
 using BlazorApp.Application.Services.v2;
 using BlazorApp.Domain.Models.v1;
+using BlazorApp.Domain.Models.v2;
 using LiteBus;
 using Mapster;
 using MapsterMapper;
@@ -44,6 +50,9 @@ namespace BlazorApp.Application
             services.AddScoped<IRoomsService, RoomsService>();
             services.AddScoped<IStatusOptionsService, StatusOptionsService>();
             services.AddScoped<ISuitesService, SuitesService>();
+
+            //V2
+            services.AddScoped<ICallerDetailsService, CallerDetailsService>();
 
 
 
@@ -169,6 +178,15 @@ namespace BlazorApp.Application
             services.AddTransient<ICommandHandler<CreateNoteCommand>, CreateNoteCommandHandler>();
             services.AddTransient<ICommandHandler<UpdateNoteCommand>, UpdateNoteCommandHandler>();
             services.AddTransient<ICommandHandler<DeleteNoteCommand>, DeleteNoteCommandHandler>();
+
+            //V2
+            // Note CallerDetails Handlers
+            services.AddTransient<IQueryHandler<GetAllCallerDetailsQuery, List<CallerDetails>>, GetAllCallerDetailsQueryHandler>();
+            services.AddTransient<IQueryHandler<GetCallerDetailsByIdQuery, CallerDetails?>, GetCallerDetailsByIdQueryHandler>();
+            services.AddTransient<ICommandHandler<CreateCallerDetailsCommand>, CreateCallerDetailsCommandHandler>();
+            services.AddTransient<ICommandHandler<UpdateCallerDetailsCommand>, UpdateCallerDetailsCommandHandler>();
+            services.AddTransient<ICommandHandler<DeleteCallerDetailsCommand>, DeleteCallerDetailsCommandHandler>();
+
 
             return services;
         }

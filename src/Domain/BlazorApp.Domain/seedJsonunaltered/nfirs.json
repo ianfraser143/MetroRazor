@@ -1,0 +1,135 @@
+{
+  "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c001"},
+  "system": "NFIRS 5.0",
+  "field": "Incident Type",
+  "series": [
+    {
+      "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c002"},
+      "seriesCode": "100",
+      "seriesName": "Fire",
+      "description": "Includes fires, fires out on arrival, and gas-vapor explosions with combustion.",
+      "types": [
+        {
+          "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c003"},
+          "code": "111",
+          "type": "Building Fire",
+          "typeDetails": {
+            "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c004"},
+            "category": "Structure Fire",
+            "description": "Building fire excluding confined fires."
+          }
+        },
+        {
+          "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c005"},
+          "code": "112",
+          "type": "Fire in Structure Other Than Building",
+          "typeDetails": {
+            "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c006"},
+            "category": "Structure Fire",
+            "description": "Fire in bridges, tunnels, tents, utility vaults, fences, etc."
+          }
+        },
+        {
+          "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c007"},
+          "code": "113",
+          "type": "Cooking Fire, Confined to Container",
+          "typeDetails": {
+            "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c008"},
+            "category": "Confined Fire"
+          }
+        },
+        {
+          "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c009"},
+          "code": "114",
+          "type": "Chimney or Flue Fire, Confined",
+          "typeDetails": {
+            "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c00a"},
+            "category": "Confined Fire"
+          }
+        },
+        {
+          "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c00b"},
+          "code": "115",
+          "type": "Incinerator Overfire, Confined",
+          "typeDetails": {
+            "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c00c"},
+            "category": "Confined Fire"
+          }
+        },
+        {
+          "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c00d"},
+          "code": "116",
+          "type": "Fuel Burner/Boiler Malfunction, Confined",
+          "typeDetails": {
+            "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c00e"},
+            "category": "Confined Fire"
+          }
+        },
+        {
+          "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c00f"},
+          "code": "117",
+          "type": "Commercial Compactor Fire, Confined",
+          "typeDetails": {
+            "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c010"},
+            "category": "Confined Fire"
+          }
+        },
+        {
+          "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c011"},
+          "code": "118",
+          "type": "Trash/Rubbish Fire, Confined",
+          "typeDetails": {
+            "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c012"},
+            "category": "Confined Fire"
+          }
+        },
+        {
+          "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c013"},
+          "codeRange": "120-123",
+          "type": "Fire in Mobile Property Used as Fixed Structure"
+        },
+        {
+          "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c014"},
+          "codeRange": "130-138",
+          "type": "Mobile Property/Vehicle Fire"
+        },
+        {
+          "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c015"},
+          "codeRange": "140-143",
+          "type": "Natural Vegetation Fire"
+        },
+        {
+          "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c016"},
+          "codeRange": "150-155",
+          "type": "Outside Rubbish Fire"
+        },
+        {
+          "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c017"},
+          "codeRange": "160-173",
+          "type": "Outside Special Property Fire"
+        }
+      ]
+    },
+    {
+      "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c018"},
+      "seriesCode": "200",
+      "seriesName": "Overpressure Rupture, Explosion, Overheat (No Fire)",
+      "types": [
+        {
+          "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c019"},
+          "codeRange": "210-251",
+          "type": "Explosion / Overpressure Events",
+          "typeDetails": {
+            "_id":  { "$oid":   "67f1a3b2c4d5e6f7a8b9c01a"},
+            "examples": [
+              "Steam rupture",
+              "Chemical explosion",
+              "Pressure vessel failure",
+              "Overheated equipment"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
