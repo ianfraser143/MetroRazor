@@ -1,47 +1,23 @@
-using BlazorApp.Web.Data.Serializers;
-using MongoDB.Bson.Serialization.Attributes;
+using BlazorApp.Domain.Entities;
 
 namespace BlazorApp.Domain.Models.v2
 {
-    public class NFIRS
+    public class NFIRS : BaseEntity
     {
-        [BsonId]
-        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
-        public string? _id { get; set; }
 
-        [BsonIgnore]
-        public string? Id
-        {
-            get => _id;
-            set => _id = value;
-        }
 
         public string? system { get; set; }
         public string? field { get; set; }
 
         public NFIRSSeries[] series { get; set; }
 
-        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
-        public DateTime? createdAt { get; set; }
 
-
-        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
-        public DateTime? updatedAt { get; set; }
 
     }
 
-    public class NFIRSSeries
+    public class NFIRSSeries : BaseEntity
     {
-        [BsonId]
-        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
-        public string? _id { get; set; }
 
-        [BsonIgnore]
-        public string? Id
-        {
-            get => _id;
-            set => _id = value;
-        }
         public string? seriesCode { get; set; }
         public string? seriesName { get; set; }
         public string description { get; set; }
@@ -50,18 +26,9 @@ namespace BlazorApp.Domain.Models.v2
 
 
 
-    public class NFIRSType
+    public class NFIRSType : BaseEntity
     {
-        [BsonId]
-        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
-        public string? _id { get; set; }
 
-        [BsonIgnore]
-        public string? Id
-        {
-            get => _id;
-            set => _id = value;
-        }
         public string? code { get; set; }
         public string? type { get; set; }
         public NFIRSTypedetails typeDetails { get; set; }
@@ -70,18 +37,9 @@ namespace BlazorApp.Domain.Models.v2
 
 
 
-    public class NFIRSTypedetails
+    public class NFIRSTypedetails : BaseEntity
     {
-        [BsonId]
-        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
-        public string? _id { get; set; }
 
-        [BsonIgnore]
-        public string? Id
-        {
-            get => _id;
-            set => _id = value;
-        }
         public string? category { get; set; }
         public string? description { get; set; }
         public string[] examples { get; set; }

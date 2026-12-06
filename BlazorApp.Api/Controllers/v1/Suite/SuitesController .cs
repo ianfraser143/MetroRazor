@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using BlazorApp.Application.Commands.v1;
 using BlazorApp.Application.Queries.v1;
 using BlazorApp.Domain.Models.v1;
@@ -7,7 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace BlazorApp.Api.Controllers.v1.Suite
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     public class SuitesController : ControllerBase
     {
         private readonly ILiteBus _bus;

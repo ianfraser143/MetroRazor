@@ -1,20 +1,10 @@
-using BlazorApp.Web.Data.Serializers;
-using MongoDB.Bson.Serialization.Attributes;
+using BlazorApp.Domain.Entities;
 
 namespace BlazorApp.Domain.Models.v2
 {
-    public class Agencies
+    public class Agencies : BaseEntity
     {
-        [BsonId]
-        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
-        public string? _id { get; set; }
 
-        [BsonIgnore]
-        public string? Id
-        {
-            get => _id;
-            set => _id = value;
-        }
         public string? name { get; set; }
         public string? city { get; set; }
         public string? state { get; set; }
@@ -22,28 +12,11 @@ namespace BlazorApp.Domain.Models.v2
         public Agency[]? agencies { get; set; }
 
 
-        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
-        public DateTime? createdAt { get; set; }
-
-
-        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
-        public DateTime? updatedAt { get; set; }
-
     }
 
-
-    public class Agency
+    public class Agency : BaseEntity
     {
-        [BsonId]
-        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
-        public string? _id { get; set; }
 
-        [BsonIgnore]
-        public string? Id
-        {
-            get => _id;
-            set => _id = value;
-        }
         public string? registryId { get; set; }
         public string? name { get; set; }
         public string? acronym { get; set; }
@@ -61,91 +34,37 @@ namespace BlazorApp.Domain.Models.v2
         public Directorate[]? directorates { get; set; }
     }
 
-
-
-    public class Branch
+    public class Branch : BaseEntity
     {
-        [BsonId]
-        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
-        public string? _id { get; set; }
 
-        [BsonIgnore]
-        public string? Id
-        {
-            get => _id;
-            set => _id = value;
-        }
         public string? parentAgencyId { get; set; }
         public string? name { get; set; }
     }
 
-
-
-    public class Division
+    public class Division : BaseEntity
     {
-        [BsonId]
-        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
-        public string? _id { get; set; }
 
-        [BsonIgnore]
-        public string? Id
-        {
-            get => _id;
-            set => _id = value;
-        }
         public string? parentAgencyId { get; set; }
         public string? name { get; set; }
     }
 
-
-
-    public class Unit
+    public class Unit : BaseEntity
     {
-        [BsonId]
-        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
-        public string? _id { get; set; }
 
-        [BsonIgnore]
-        public string? Id
-        {
-            get => _id;
-            set => _id = value;
-        }
         public string? parentAgencyId { get; set; }
         public string? name { get; set; }
     }
 
-
-
-    public class Component
+    public class Component : BaseEntity
     {
-        [BsonId]
-        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
-        public string? _id { get; set; }
 
-        [BsonIgnore]
-        public string? Id
-        {
-            get => _id;
-            set => _id = value;
-        }
         public string? parentAgencyId { get; set; }
         public string? name { get; set; }
     }
 
-
-    public class Directorate
+    public class Directorate : BaseEntity
     {
-        [BsonId]
-        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
-        public string? _id { get; set; }
 
-        [BsonIgnore]
-        public string? Id
-        {
-            get => _id;
-            set => _id = value;
-        }
         public string? parentAgencyId { get; set; }
         public string? name { get; set; }
     }

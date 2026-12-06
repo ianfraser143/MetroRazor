@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using BlazorApp.Application.Commands.v1;
 using BlazorApp.Application.Queries.v1;
 using BlazorApp.Domain.Models.v1;
@@ -7,7 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace BlazorApp.Api.Controllers.v1.ActivityTrack
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     public class ActivityTracksController : ControllerBase
     {
         private readonly ILiteBus _bus;
@@ -17,7 +19,7 @@ namespace BlazorApp.Api.Controllers.v1.ActivityTrack
             _bus = bus;
         }
 
-        // GET: api/activityTracks
+        // GET: api/v1/activityTracks
         [HttpGet]
         public async Task<ActionResult<List<ActivityTracks>>> GetAll()
         {
@@ -25,7 +27,7 @@ namespace BlazorApp.Api.Controllers.v1.ActivityTrack
             return Ok(result);
         }
 
-        // GET: api/activityTracks/{id}
+        // GET: api/v1/activityTracks/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult<ActivityTracks>> GetById(string id)
         {
@@ -35,7 +37,7 @@ namespace BlazorApp.Api.Controllers.v1.ActivityTrack
             return Ok(result);
         }
 
-        // POST: api/activityTracks
+        // POST: api/v1/activityTracks
         [HttpPost]
         public async Task<ActionResult> Create([FromBody] ActivityTracks activityTracks)
         {
@@ -43,7 +45,7 @@ namespace BlazorApp.Api.Controllers.v1.ActivityTrack
             return CreatedAtAction(nameof(GetById), new { id = activityTracks._id }, null);
         }
 
-        // PUT: api/activityTracks/{id}
+        // PUT: api/v1/activityTracks/{id}
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(string id, [FromBody] ActivityTracks activityTracks)
         {
@@ -53,7 +55,7 @@ namespace BlazorApp.Api.Controllers.v1.ActivityTrack
             return NoContent();
         }
 
-        // DELETE: api/activityTracks/{id}
+        // DELETE: api/v1/activityTracks/{id}
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(string id)
         {

@@ -1,0 +1,1060 @@
+
+generate a new verbosely detailed repository named DMSRepository based on existing Reference objects:. 
+
+Core Features:
+1. Incident Catalog: View all incidents in the system with details, status, and location information.
+2. Building Catalog: View all buildings in the system with details, status, and location information.
+3. Resource tracker Catalog: View all resources in the system with details, status, and location information.
+4. Search & Filter: Search incidents by active status type, location, or keyword.
+5. Search & Filter: Search building for incidents by active status type, location, or keyword.
+6. Activity Management: 
+    - Allow AppAccounts users to create and submit incident and Activity.  
+        - create new incident if current building has no active activity and all activities are completed. if building already exist save detail as activity.
+    - Allow AppAccounts users to assign single building to incidents intake.
+    - Allow AppAccounts users to create and submit child activities with reference to parent incidents.
+    - Allow AppAccounts users to assign Comment to incidents and activities.
+    - Allow AppAccounts users to assign NFIRS to initial incidents and allactivities.
+    - Allow inventory management using AgenciesResources and Resource tracker to assign building to incidents.
+    - Allow AppAccounts users to assign building to incidents.
+    - Connect building to floors and rooms for incidents and activities.
+    - Initial incident details is default details in activity.
+
+
+
+7. Status Tracking: Automatically track and update incident statuses via RecordStatus and StatusTracker, plus an admin view to manage statuses.
+8. Incident Comments: Allow users to leave, view, and manage comments/reviews on individual incident pages, and activities.
+
+
+
+Requirements:
+- Create all necessary directories and subdirectories.
+- Create all configuration files.
+- Create all source code files.
+- Create all dependency files and package references.
+- Create any build scripts, Docker files, environment files, and documentation needed for the project to run.
+- Do not leave placeholders, TODOs, or incomplete implementations.
+- Ensure all files are written to disk in the project directory.
+
+After creating all files:
+1. Verify that all required files and folders exist.
+2. Install or restore dependencies if required.
+3. Run a successful build/compile validation.
+4. Generate a directory tree of the final project structure.
+5. Compress the entire project directory into a file named:
+   project-output.zip
+6. Verify the ZIP file was successfully created.
+7. Display:
+   - Full path of the ZIP file
+   - ZIP file size
+   - Directory contents of the ZIP
+   - Result of the verification
+
+Do not stop after generating code. Execute the necessary file creation, build, validation, and compression steps.
+
+
+
+Reference objects:
+using BlazorApp.Domain.Entities;
+using BlazorApp.Web.Data.Serializers;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+namespace BlazorApp.Domain.Models.v2
+
+    public class Activites : BaseEntity
+    {
+        public string? dispatch_id { get; set; }
+
+        // Stored as JSON string in Mongo
+        public string? parentId { get; set; }
+
+        // Stored as array of ObjectIds
+        [BsonElement("nfirsIds")]
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string[]? NFIRSIds { get; set; }
+
+        // Stored as ObjectId
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? reportedBy { get; set; }
+
+        public int? alarm_level { get; set; }
+
+        public string? status { get; set; }
+
+        // Stored as ObjectId
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? caller_details { get; set; }
+
+        public string[]? dispatched_units { get; set; }
+
+        public string? statusFlag { get; set; }
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        public DateTime? detectedAt { get; set; }
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        public DateTime? resolvedAt { get; set; }
+    }
+    public class Agencies : BaseEntity
+    {
+        public string? name { get; set; }
+        public string? city { get; set; }
+        public string? state { get; set; }
+        public string[]? agencyReferenceIds { get; set; }
+        public Agency[]? agencies { get; set; }
+    }
+
+    public class Agency : BaseEntity
+    {
+        public string? registryId { get; set; }
+        public string? name { get; set; }
+        public string? acronym { get; set; }
+        public string? category { get; set; }
+        public string[]? branchReferenceIds { get; set; }
+        public Branch[]? branches { get; set; }
+        public string[]? divisionReferenceIds { get; set; }
+        public Division[]? divisions { get; set; }
+        public string[]? unitReferenceIds { get; set; }
+        public Unit[]? units { get; set; }
+        public string[]? componentReferenceIds { get; set; }
+        public Component[]? components { get; set; }
+        public bool? routineStructureEmergencyResponder { get; set; }
+        public string[]? directorateReferenceIds { get; set; }
+        public Directorate[]? directorates { get; set; }
+    }
+
+    public class Branch : BaseEntity
+    {
+        public string? parentAgencyId { get; set; }
+        public string? name { get; set; }
+    }
+
+    public class Division : BaseEntity
+    {
+        public string? parentAgencyId { get; set; }
+        public string? name { get; set; }
+    }
+
+    public class Unit : BaseEntity
+    {
+        public string? parentAgencyId { get; set; }
+        public string? name { get; set; }
+    }
+
+    public class Component : BaseEntity
+    {
+        public string? parentAgencyId { get; set; }
+        public string? name { get; set; }
+    }
+
+    public class Directorate : BaseEntity
+    {
+        public string? parentAgencyId { get; set; }
+        public string? name { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+public class AgenciesResources : BaseEntity
+{
+
+
+    [BsonElement("inventoryItems")]
+    public List<InventoryItem>? InventoryItems { get; set; }
+
+    [BsonElement("fieldResources")]
+    public List<FieldResource>? FieldResources { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public class InventoryItem : BaseEntity
+{
+
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("parentId")]
+    public string? ParentId { get; set; }
+
+    [BsonElement("sku")]
+    public string? Sku { get; set; }
+
+    [BsonElement("name")]
+    public string? Name { get; set; }
+
+    [BsonElement("category")]
+    public string? Category { get; set; }
+
+    [BsonElement("location")]
+    public InventoryLocation? Location { get; set; }
+
+    [BsonElement("stock")]
+    public InventoryStock? Stock { get; set; }
+
+    [BsonElement("status")]
+    public string? Status { get; set; }
+
+    [BsonElement("lastAuditDate")]
+    public string? LastAuditDate { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public class InventoryLocation : BaseEntity
+{
+
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("parentItemId")]
+    public string? ParentItemId { get; set; }
+
+    [BsonElement("warehouseId")]
+    public string? WarehouseId { get; set; }
+
+    [BsonElement("aisle")]
+    public string? Aisle { get; set; }
+
+    [BsonElement("bin")]
+    public string? Bin { get; set; }
+
+    [BsonElement("coordinates")]
+    public Coordinates? Coordinates { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public class Coordinates : BaseEntity
+{
+
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("parentLocationId")]
+    public string? ParentLocationId { get; set; }
+
+    [BsonElement("lat")]
+    public double Lat { get; set; }
+
+    [BsonElement("lng")]
+    public double Lng { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public class InventoryStock : BaseEntity
+{
+
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("parentItemId")]
+    public string? ParentItemId { get; set; }
+
+    [BsonElement("onHand")]
+    public int OnHand { get; set; }
+
+    [BsonElement("reserved")]
+    public int Reserved { get; set; }
+
+    [BsonElement("available")]
+    public int Available { get; set; }
+
+    [BsonElement("reorderThreshold")]
+    public int ReorderThreshold { get; set; }
+
+    [BsonElement("unit")]
+    public string? Unit { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public class FieldResource : BaseEntity
+{
+
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("parentId")]
+    public string? ParentId { get; set; }
+
+    [BsonElement("resourceId")]
+    public string? ResourceId { get; set; }
+
+    [BsonElement("type")]
+    public string? Type { get; set; }
+
+    [BsonElement("status")]
+    public string? Status { get; set; }
+
+    [BsonElement("assignedWorkOrder")]
+    public string? AssignedWorkOrder { get; set; }
+
+    [BsonElement("vehicleId")]
+    public string? VehicleId { get; set; }
+
+    [BsonElement("equipmentOnboard")]
+    public List<EquipmentOnboard>? EquipmentOnboard { get; set; }
+
+    [BsonElement("stock")]
+    public FieldResourceStock? Stock { get; set; }
+
+    [BsonElement("currentLocation")]
+    public ResourceLocation? CurrentLocation { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public class EquipmentOnboard : BaseEntity
+{
+
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("parentResourceId")]
+    public string? ParentResourceId { get; set; }
+
+    [BsonElement("sku")]
+    public string? Sku { get; set; }
+
+    [BsonElement("quantity")]
+    public int Quantity { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public class FieldResourceStock
+{
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("_id")]
+    public string? Id { get; set; }
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("parentResourceId")]
+    public string? ParentResourceId { get; set; }
+
+    [BsonElement("onHand")]
+    public int OnHand { get; set; }
+
+    [BsonElement("reserved")]
+    public int Reserved { get; set; }
+
+    [BsonElement("available")]
+    public int Available { get; set; }
+
+    [BsonElement("unit")]
+    public string? Unit { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public class ResourceLocation : BaseEntity
+{
+
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("parentResourceId")]
+    public string? ParentResourceId { get; set; }
+
+    [BsonElement("lat")]
+    public double Lat { get; set; }
+
+    [BsonElement("lng")]
+    public double Lng { get; set; }
+}
+    public class AppAccounts : BaseEntity
+    {
+
+        public string? username { get; set; }
+        public string? email { get; set; }
+        public string? firstName { get; set; }
+        public string? lastName { get; set; }
+        public string? role { get; set; }
+        public bool? isEmailVerified { get; set; }
+        public bool? mfaEnabled { get; set; }
+
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public Agencies Agencies { get; set; }
+        public string[] permissions { get; set; }
+        public string? department { get; set; }
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        public DateTime? lastLoginAt { get; set; }
+
+    }
+public class AreaStatus : BaseEntity
+{
+
+
+
+    [BsonElement("label")]
+    public string? Label { get; set; }
+
+    [BsonElement("description")]
+    public string? Description { get; set; }
+
+    [BsonElement("category")]
+    public string? Category { get; set; }
+
+    [BsonElement("sortOrder")]
+    public int SortOrder { get; set; }
+
+    [BsonElement("isTerminal")]
+    public bool IsTerminal { get; set; }
+
+    [BsonElement("theme")]
+    public Theme? Theme { get; set; }
+
+}
+
+[BsonIgnoreExtraElements]
+public class Theme
+{
+    [BsonElement("light")]
+    public ThemeColor? Light { get; set; }
+
+    [BsonElement("dark")]
+    public ThemeColor? Dark { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public class ThemeColor
+{
+    [BsonElement("background")]
+    public string? Background { get; set; }
+}
+
+public class Buildings : BaseEntity
+{
+
+
+
+
+    [BsonElement("Address")]
+    public string? Address { get; set; }
+
+    [BsonElement("City")]
+    public string? City { get; set; }
+
+    [BsonElement("Street")]
+    public string? Street { get; set; }
+
+    [BsonElement("Zip")]
+    public string? Zip { get; set; }
+
+    [BsonElement("Height")]
+    public string? Height { get; set; }
+
+    [BsonElement("Owner")]
+    public string? Owner { get; set; }
+
+    [BsonElement("Phone")]
+    public string? Phone { get; set; }
+
+    [BsonElement("Description")]
+    public string? Description { get; set; }
+
+    [BsonElement("SquareFeet")]
+    public string? SquareFeet { get; set; }
+
+    [BsonElement("BuildingTypes")]
+    public List<string>? BuildingTypes { get; set; }
+}
+public class BuildingTypes : BaseEntity
+{
+    [BsonElement("name")]
+    public string? Name { get; set; }
+}
+
+    public class CallerDetails : BaseEntity
+    {
+
+        public string? source { get; set; }
+
+        public string? report { get; set; }
+
+
+    }
+
+
+[BsonIgnoreExtraElements]
+public class Comments : BaseEntity
+{
+
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("resource_id")]
+    public string? ResourceId { get; set; }
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("user_id")]
+    public string? UserId { get; set; }
+
+    [BsonElement("content")]
+    public List<CommentContent>? Content { get; set; }
+
+
+
+
+
+}
+
+[BsonIgnoreExtraElements]
+public class CommentContent
+{
+    [BsonElement("type")]
+    public string? Type { get; set; }
+
+    [BsonElement("content")]
+    public List<CommentText>? Content { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public class CommentText
+{
+    [BsonElement("type")]
+    public string? Type { get; set; }
+
+    [BsonElement("text")]
+    public string? Text { get; set; }
+}
+
+  public class Dispatch : BaseEntity
+    {
+
+
+        public string dispatch_id { get; set; }
+        public DateTime timestamp { get; set; }
+        public string incident_type { get; set; }
+        public string priority { get; set; }
+        public int alarm_level { get; set; }
+        public Location location { get; set; }
+        public Caller_Details caller_details { get; set; }
+        public string[] dispatched_units { get; set; }
+
+    }
+
+    public class Location : BaseEntity
+    {
+
+
+        public string building_name { get; set; }
+        public string address { get; set; }
+        public string city { get; set; }
+        public string state { get; set; }
+        public string zip { get; set; }
+        public string cross_streets { get; set; }
+        public string floor { get; set; }
+        public string suite { get; set; }
+    }
+
+    public class Caller_Details : BaseEntity
+    {
+
+
+        public string source { get; set; }
+        public string report { get; set; }
+    }
+
+public class Floors : BaseEntity
+{
+
+
+    [BsonElement("id")]
+    public string? FloorId { get; set; }
+
+    [BsonElement("name")]
+    public string? Name { get; set; }
+
+
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("buildingId")]
+    public string? BuildingId { get; set; }
+
+    [BsonElement("floorNumber")]
+    public int FloorNumber { get; set; }
+}
+
+public class Incidents : BaseEntity
+{
+    [BsonElement("status")]
+    public string? Status { get; set; }
+
+    [BsonElement("statusFlag")]
+    public string? StatusFlag { get; set; }
+
+    [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+    [BsonElement("detectedAt")]
+    public DateTime? DetectedAt { get; set; }
+
+    [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+    [BsonElement("resolvedAt")]
+    public DateTime? ResolvedAt { get; set; }
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("reportedBy")]
+    public string? ReportedBy { get; set; }
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("buildingIds")]
+    public List<string>? BuildingIds { get; set; }
+}
+   public class NFIRS : BaseEntity
+    {
+
+
+        public string? system { get; set; }
+        public string? field { get; set; }
+
+        public NFIRSSeries[] series { get; set; }
+
+ 
+
+    }
+
+    public class NFIRSSeries : BaseEntity
+    {
+
+        public string? seriesCode { get; set; }
+        public string? seriesName { get; set; }
+        public string description { get; set; }
+        public NFIRSType[] types { get; set; }
+    }
+
+
+
+    public class NFIRSType : BaseEntity
+    {
+
+        public string? code { get; set; }
+        public string? type { get; set; }
+        public NFIRSTypedetails typeDetails { get; set; }
+        public string? codeRange { get; set; }
+    }
+
+
+
+    public class NFIRSTypedetails : BaseEntity
+    {
+
+        public string? category { get; set; }
+        public string? description { get; set; }
+        public string[] examples { get; set; }
+    }
+
+
+public class RecordStatus : BaseEntity
+{
+
+
+    [BsonElement("label")]
+    public string? Label { get; set; }
+
+    [BsonElement("description")]
+    public string? Description { get; set; }
+
+    [BsonElement("category")]
+    public string? Category { get; set; }
+
+    [BsonElement("sortOrder")]
+    public int SortOrder { get; set; }
+
+    [BsonElement("isTerminal")]
+    public bool IsTerminal { get; set; }
+
+    [BsonElement("theme")]
+    public RecordStatusTheme? Theme { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public class RecordStatusTheme
+{
+    [BsonElement("light")]
+    public RecordStatusThemeColor? Light { get; set; }
+
+    [BsonElement("dark")]
+    public RecordStatusThemeColor? Dark { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public class RecordStatusThemeColor
+{
+    [BsonElement("background")]
+    public string? Background { get; set; }
+}
+
+    [BsonIgnoreExtraElements]
+    public class ResourceTracker : BaseEntity
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("allocationId")]
+        public string? AllocationId { get; set; }
+
+        [BsonElement("sku")]
+        public string? Sku { get; set; }
+
+        [BsonElement("productName")]
+        public string? ProductName { get; set; }
+
+        [BsonElement("status")]
+        public string? Status { get; set; }
+
+        [BsonElement("priority")]
+        public string? Priority { get; set; }
+
+        [BsonElement("sourceFacility")]
+        public ResourceTrackerReference? SourceFacility { get; set; }
+
+        [BsonElement("destinationStore")]
+        public ResourceTrackerReference? DestinationStore { get; set; }
+
+        [BsonElement("quantities")]
+        public ResourceTrackerQuantities? Quantities { get; set; }
+
+        [BsonElement("timestamps")]
+        public ResourceTrackerTimestamps? Timestamps { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class ResourceTrackerReference : BaseEntity
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("parentId")]
+        public string? ParentId { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class ResourceTrackerQuantities : BaseEntity
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("parentId")]
+        public string? ParentId { get; set; }
+
+        [BsonElement("requested")]
+        public int? Requested { get; set; }
+
+        [BsonElement("allocated")]
+        public int? Allocated { get; set; }
+
+        [BsonElement("picked")]
+        public int? Picked { get; set; }
+
+        [BsonElement("inTransit")]
+        public int? InTransit { get; set; }
+
+        [BsonElement("received")]
+        public int? Received { get; set; }
+
+        [BsonElement("backordered")]
+        public int? Backordered { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class ResourceTrackerTimestamps //: BaseEntity
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("parentId")]
+        public string? ParentId { get; set; }
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        [BsonElement("createdAt")]
+        public DateTime? CreatedAt { get; set; }
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        [BsonElement("allocatedAt")]
+        public DateTime? AllocatedAt { get; set; }
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        [BsonElement("returnedAt")]
+        public DateTime? ReturnedAt { get; set; }
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        [BsonElement("lastUpdated")]
+        public DateTime? LastUpdated { get; set; }
+    }
+
+public class Rooms : BaseEntity
+{
+
+
+
+
+    [BsonElement("name")]
+    public string? Name { get; set; }
+
+    [BsonElement("description")]
+    public string? Description { get; set; }
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("buildingId")]
+    public string? BuildingId { get; set; }
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("floorId")]
+    public string? FloorId { get; set; }
+}
+public class StatusTracker : BaseEntity
+{
+
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("resourceId")]
+    public string? ResourceId { get; set; }
+
+    [BsonElement("areastatusId")]
+    public List<string>? AreaStatusIds { get; set; }
+
+    [BsonElement("recordstatusId")]
+    public List<string>? RecordStatusIds { get; set; }
+
+
+}
+
+        // Mongo Direct collection
+
+        //Activites
+        IMongoCollection<Activites> Activites { get; }
+        Task<List<Activites>> GetActivitesRecordsAsync(CancellationToken cancellationToken = default);
+
+        //Agencies
+        IMongoCollection<Agencies> Agencies { get; }
+        Task<List<Agencies>> GetAgenciesRecordsAsync(CancellationToken cancellationToken = default);
+
+        //AgenciesResources
+        IMongoCollection<AgenciesResources> AgenciesResources { get; }
+        Task<List<AgenciesResources>> GetAgenciesResourcesRecordsAsync(CancellationToken cancellationToken = default);
+
+        //AppAccounts
+        IMongoCollection<AppAccounts> AppAccounts { get; }
+        Task<List<AppAccounts>> GetAppAccountsRecordsAsync(CancellationToken cancellationToken = default);
+
+        //AreaStatus
+        IMongoCollection<AreaStatus> AreaStatus { get; }
+        Task<List<AreaStatus>> GetAreaStatusRecordsAsync(CancellationToken cancellationToken = default);
+
+        //Buildings
+        IMongoCollection<Buildings> Buildings { get; }
+        Task<List<Buildings>> GetBuildingsRecordsAsync(CancellationToken cancellationToken = default);
+
+        //BuildingTypes
+        IMongoCollection<BuildingTypes> BuildingTypes { get; }
+        Task<List<BuildingTypes>> GetBuildingTypesRecordsAsync(CancellationToken cancellationToken = default);
+
+        //CallerDetails
+        IMongoCollection<CallerDetails> CallerDetails { get; }
+        Task<List<CallerDetails>> GetCallerDetailsRecordsAsync(CancellationToken cancellationToken = default);
+
+        //Comments
+        IMongoCollection<Comments> Comments { get; }
+        Task<List<Comments>> GetCommentsRecordsAsync(CancellationToken cancellationToken = default);
+
+        //Dispatch
+        IMongoCollection<Dispatch> Dispatch { get; }
+        Task<List<Dispatch>> GetDispatchRecordsAsync(CancellationToken cancellationToken = default);
+
+        //Floors
+        IMongoCollection<Floors> Floors { get; }
+        Task<List<Floors>> GetFloorsRecordsAsync(CancellationToken cancellationToken = default);
+
+        //Incidents
+        IMongoCollection<Incidents> Incidents { get; }
+        Task<List<Incidents>> GetIncidentsRecordsAsync(CancellationToken cancellationToken = default);
+
+        //NFIRS
+        IMongoCollection<NFIRS> NFIRS { get; }
+        Task<List<NFIRS>> GetNFIRSRecordsAsync(CancellationToken cancellationToken = default);
+
+        //RecordStatus
+        IMongoCollection<RecordStatus> RecordStatus { get; }
+        Task<List<RecordStatus>> GetRecordStatusRecordsAsync(CancellationToken cancellationToken = default);
+
+        //ResourceTracker
+        IMongoCollection<ResourceTracker> ResourceTracker { get; }
+        Task<List<ResourceTracker>> GetResourceTrackerRecordsAsync(CancellationToken cancellationToken = default);
+
+        //Rooms
+        IMongoCollection<Rooms> Rooms { get; }
+        Task<List<Rooms>> GetRoomsRecordsAsync(CancellationToken cancellationToken = default);
+
+        //StatusTracker
+        IMongoCollection<StatusTracker> StatusTracker { get; }
+        Task<List<StatusTracker>> GetStatusTrackerRecordsAsync(CancellationToken cancellationToken = default);
+
+
+    public interface IActivitesService
+    {
+        List<Activites> Get();
+        Activites? Get(string id);
+        Activites Create(Activites activites);
+        void Update(string id, Activites updatedActivites);
+        void Delete(Activites activitesForDeletion);
+        void Delete(string id);
+    }
+    public interface IAgenciesResourcesService
+    {
+        List<AgenciesResources> Get();
+        AgenciesResources? Get(string id);
+        AgenciesResources Create(AgenciesResources agenciesResources);
+        void Update(string id, AgenciesResources updatedAgenciesResources);
+        void Delete(AgenciesResources agenciesResourcesForDeletion);
+        void Delete(string id);
+    }
+
+    public interface IAgenciesService
+    {
+        List<Agencies> Get();
+        Agencies? Get(string id);
+        Agencies Create(Agencies agencies);
+        void Update(string id, Agencies updatedAgencies);
+        void Delete(Agencies agenciesForDeletion);
+        void Delete(string id);
+    }
+
+    public interface IAppAccountsService
+    {
+        List<AppAccounts> Get();
+        AppAccounts? Get(string id);
+        AppAccounts Create(AppAccounts appAccounts);
+        void Update(string id, AppAccounts updatedAppAccounts);
+        void Delete(AppAccounts appAccountsForDeletion);
+        void Delete(string id);
+    }
+
+    public interface IAreaStatusService
+    {
+        List<AreaStatus> Get();
+        AreaStatus? Get(string id);
+        AreaStatus Create(AreaStatus areaStatus);
+        void Update(string id, AreaStatus updatedAreaStatus);
+        void Delete(AreaStatus areaStatusForDeletion);
+        void Delete(string id);
+    }
+
+    public interface IBuildingsService
+    {
+        List<Buildings> Get();
+        Buildings? Get(string id);
+        Buildings Create(Buildings buildings);
+        void Update(string id, Buildings updatedBuildings);
+        void Delete(Buildings buildingsForDeletion);
+        void Delete(string id);
+    }
+    public interface IBuildingTypesService
+    {
+        List<BuildingTypes> Get();
+        BuildingTypes? Get(string id);
+        BuildingTypes Create(BuildingTypes buildingTypes);
+        void Update(string id, BuildingTypes updatedBuildingTypes);
+        void Delete(BuildingTypes buildingTypesForDeletion);
+        void Delete(string id);
+    }
+
+    public interface ICallerDetailsService
+    {
+        List<CallerDetails> Get();
+        CallerDetails? Get(string id);
+        CallerDetails Create(CallerDetails callerDetails);
+        void Update(string id, CallerDetails updatedCallerDetails);
+        void Delete(CallerDetails callerDetailsForDeletion);
+        void Delete(string id);
+    }
+
+    public interface ICommentsService
+    {
+        List<Comments> Get();
+        Comments? Get(string id);
+        Comments Create(Comments comments);
+        void Update(string id, Comments updatedComments);
+        void Delete(Comments commentsForDeletion);
+        void Delete(string id);
+    }
+
+    public interface IDispatchService
+    {
+        List<Dispatch> Get();
+        Dispatch? Get(string id);
+        Dispatch Create(Dispatch dispatch);
+        void Update(string id, Dispatch updatedDispatch);
+        void Delete(Dispatch dispatchForDeletion);
+        void Delete(string id);
+    }
+
+        public interface IFloorsService
+    {
+        List<Floors> Get();
+        Floors? Get(string id);
+        Floors Create(Floors floors);
+        void Update(string id, Floors updatedFloors);
+        void Delete(Floors floorsForDeletion);
+        void Delete(string id);
+    }
+
+    public interface IIncidentsService
+    {
+        List<Incidents> Get();
+        Incidents? Get(string id);
+        Incidents Create(Incidents incidents);
+        void Update(string id, Incidents updatedIncidents);
+        void Delete(Incidents incidentsForDeletion);
+        void Delete(string id);
+    }
+    public interface INFIRSService
+    {
+        List<NFIRS> Get();
+        NFIRS? Get(string id);
+        NFIRS Create(NFIRS nfirs);
+        void Update(string id, NFIRS updatedNFIRS);
+        void Delete(NFIRS nfirsForDeletion);
+        void Delete(string id);
+    }
+    public interface IRecordStatusService
+    {
+        List<RecordStatus> Get();
+        RecordStatus? Get(string id);
+        RecordStatus Create(RecordStatus recordStatus);
+        void Update(string id, RecordStatus updatedRecordStatus);
+        void Delete(RecordStatus recordStatusForDeletion);
+        void Delete(string id);
+    }
+
+    public interface IResourceTrackerService
+    {
+        List<ResourceTracker> Get();
+        ResourceTracker? Get(string id);
+        ResourceTracker Create(ResourceTracker resourceTracker);
+        void Update(string id, ResourceTracker updatedResourceTracker);
+        void Delete(ResourceTracker resourceTrackerForDeletion);
+        void Delete(string id);
+    }
+        public interface IRoomsService
+    {
+        List<Rooms> Get();
+        Rooms? Get(string id);
+        Rooms Create(Rooms rooms);
+        void Update(string id, Rooms updatedRooms);
+        void Delete(Rooms roomsForDeletion);
+        void Delete(string id);
+    }
+
+    public interface IStatusTrackerService
+    {
+        List<StatusTracker> Get();
+        StatusTracker? Get(string id);
+        StatusTracker Create(StatusTracker statusTracker);
+        void Update(string id, StatusTracker updatedStatusTracker);
+        void Delete(StatusTracker statusTrackerForDeletion);
+        void Delete(string id);
+    }
+
+    using BlazorApp.Application.Common.v2.Interfaces;
+using BlazorApp.Application.Queries.v2;
+using BlazorApp.Domain.Models.v2;
+using LiteBus;
+
+namespace BlazorApp.Application.Handlers.v2
+{
+    public class GetAllAgenciesResourcesQueryHandler : IQueryHandler<GetAllAgenciesResourcesQuery, List<AgenciesResources>>
+    {
+        private readonly IApplicationDbContext _context;
+        public GetAllAgenciesResourcesQueryHandler(IApplicationDbContext context) => _context = context;
+
+        public async Task<List<AgenciesResources>> HandleAsync(GetAllAgenciesResourcesQuery query)
+        {
+            // Reuse the existing method on the context
+            return await _context.GetAgenciesResourcesRecordsAsync();
+        }
+    }
+}
+
+
+
+
+
+

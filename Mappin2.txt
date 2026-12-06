@@ -1,0 +1,1145 @@
+
+Generate new mapster compatible Mapster.IRegister ActivitesMappingConfig files for each file in File List: like Sample File:.
+Name each using example: <FileName>MappingConfig.cs.
+include nested members. 
+    Ex: public AppAccounts? reportedBy { get; set; } 
+    // Map from domain model to DTO
+    .Map(dst => dst.reportedBy, src => src.reportedBy); 
+
+    // Map from DTO to domain model (for create/update)
+    .Ignore(dst => dst.Agencys!)
+
+use the following Reference objects: for generating each ActivitesMappingConfig file:
+replace each instance of "CallerDetails" within Sample File with the corresponding File List name in PascalCase. For example, for "activites", replace "CallerDetails" with "Activites".
+
+save all results in zip file named "MappingConfigs.zip".
+
+File List:
+    Activites
+    Agencies
+    AgenciesResources
+    AppAccounts
+    AreaStatus
+    Buildings
+    BuildingTypes
+    CallerDetails
+    Comments
+    Dispatch
+    Floors
+    Incidents
+    NFIRS
+    RecordStatus
+    ResourceTracker
+    Rooms
+    StatusTracker
+
+
+Sample File: 
+using BlazorApp.Application.Models.v2;
+using BlazorApp.Domain.Models.v2;
+using Mapster;
+
+namespace BlazorApp.Application.MappingProfiles.v2
+{
+    public class ActivitesMappingConfig : IRegister
+    {
+        public void Register(TypeAdapterConfig config)
+        {
+            config.NewConfig<Activites, ActivitesDto>()
+                .Map(dst => dst.Id, src => src._id);
+
+            config.NewConfig<ActivitesDto, Activites>()
+                .Map(dst => dst._id, src => src.Id);
+        }
+    }
+}
+
+Reference objects:
+using BlazorApp.Web.Data.Serializers;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace BlazorApp.Domain.Models.v2.StatusTracker
+{
+    public class Activites
+    {
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public string? _id { get; set; }
+
+        [BsonIgnore]
+        public string? Id
+        {
+            get => _id;
+            set => _id = value;
+        }
+
+        public string? dispatch_id { get; set; }
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public Parentid? parentId { get; set; }
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public NFIRS[] nfirs { get; set; }
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public AppAccounts? reportedBy { get; set; }
+        public int? alarm_level { get; set; }
+        public string? status { get; set; }
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public CallerDetails? caller_details { get; set; }
+        public string[] dispatched_units { get; set; }
+        public string? statusFlag { get; set; }
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+
+        public DateTime? detectedAt { get; set; }
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+
+        public DateTime? resolvedAt { get; set; }
+
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        public DateTime? createdAt { get; set; }
+
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        public DateTime? updatedAt { get; set; }
+
+    }
+
+
+    public class Parentid
+    {
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public string? _id { get; set; }
+
+        [BsonIgnore]
+        public string? Id
+        {
+            get => _id;
+            set => _id = value;
+        }
+    }
+
+    public class Agencies
+    {
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public string? _id { get; set; }
+
+        [BsonIgnore]
+        public string? Id
+        {
+            get => _id;
+            set => _id = value;
+        }
+        public string? name { get; set; }
+        public string? city { get; set; }
+        public string? state { get; set; }
+        public string[]? agencyReferenceIds { get; set; }
+        public Agency[]? agencies { get; set; }
+
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        public DateTime? createdAt { get; set; }
+
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        public DateTime? updatedAt { get; set; }
+
+    }
+
+
+    public class Agency
+    {
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public string? _id { get; set; }
+
+        [BsonIgnore]
+        public string? Id
+        {
+            get => _id;
+            set => _id = value;
+        }
+        public string? registryId { get; set; }
+        public string? name { get; set; }
+        public string? acronym { get; set; }
+        public string? category { get; set; }
+        public string[]? branchReferenceIds { get; set; }
+        public Branch[]? branches { get; set; }
+        public string[]? divisionReferenceIds { get; set; }
+        public Division[]? divisions { get; set; }
+        public string[]? unitReferenceIds { get; set; }
+        public Unit[]? units { get; set; }
+        public string[]? componentReferenceIds { get; set; }
+        public Component[]? components { get; set; }
+        public bool? routineStructureEmergencyResponder { get; set; }
+        public string[]? directorateReferenceIds { get; set; }
+        public Directorate[]? directorates { get; set; }
+    }
+
+
+
+    public class Branch
+    {
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public string? _id { get; set; }
+
+        [BsonIgnore]
+        public string? Id
+        {
+            get => _id;
+            set => _id = value;
+        }
+        public string? parentAgencyId { get; set; }
+        public string? name { get; set; }
+    }
+
+
+
+    public class Division
+    {
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public string? _id { get; set; }
+
+        [BsonIgnore]
+        public string? Id
+        {
+            get => _id;
+            set => _id = value;
+        }
+        public string? parentAgencyId { get; set; }
+        public string? name { get; set; }
+    }
+
+
+
+    public class Unit
+    {
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public string? _id { get; set; }
+
+        [BsonIgnore]
+        public string? Id
+        {
+            get => _id;
+            set => _id = value;
+        }
+        public string? parentAgencyId { get; set; }
+        public string? name { get; set; }
+    }
+
+
+
+    public class Component
+    {
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public string? _id { get; set; }
+
+        [BsonIgnore]
+        public string? Id
+        {
+            get => _id;
+            set => _id = value;
+        }
+        public string? parentAgencyId { get; set; }
+        public string? name { get; set; }
+    }
+
+
+    public class Directorate
+    {
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public string? _id { get; set; }
+
+        [BsonIgnore]
+        public string? Id
+        {
+            get => _id;
+            set => _id = value;
+        }
+        public string? parentAgencyId { get; set; }
+        public string? name { get; set; }
+    }
+
+    public class AgenciesResources
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonElement("inventoryItems")]
+        public List<InventoryItem>? InventoryItems { get; set; }
+
+        [BsonElement("fieldResources")]
+        public List<FieldResource>? FieldResources { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class InventoryItem
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("parentId")]
+        public string? ParentId { get; set; }
+
+        [BsonElement("sku")]
+        public string? Sku { get; set; }
+
+        [BsonElement("name")]
+        public string? Name { get; set; }
+
+        [BsonElement("category")]
+        public string? Category { get; set; }
+
+        [BsonElement("location")]
+        public InventoryLocation? Location { get; set; }
+
+        [BsonElement("stock")]
+        public InventoryStock? Stock { get; set; }
+
+        [BsonElement("status")]
+        public string? Status { get; set; }
+
+        [BsonElement("lastAuditDate")]
+        public string? LastAuditDate { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class InventoryLocation
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("parentItemId")]
+        public string? ParentItemId { get; set; }
+
+        [BsonElement("warehouseId")]
+        public string? WarehouseId { get; set; }
+
+        [BsonElement("aisle")]
+        public string? Aisle { get; set; }
+
+        [BsonElement("bin")]
+        public string? Bin { get; set; }
+
+        [BsonElement("coordinates")]
+        public Coordinates? Coordinates { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class Coordinates
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("parentLocationId")]
+        public string? ParentLocationId { get; set; }
+
+        [BsonElement("lat")]
+        public double Lat { get; set; }
+
+        [BsonElement("lng")]
+        public double Lng { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class InventoryStock
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("parentItemId")]
+        public string? ParentItemId { get; set; }
+
+        [BsonElement("onHand")]
+        public int OnHand { get; set; }
+
+        [BsonElement("reserved")]
+        public int Reserved { get; set; }
+
+        [BsonElement("available")]
+        public int Available { get; set; }
+
+        [BsonElement("reorderThreshold")]
+        public int ReorderThreshold { get; set; }
+
+        [BsonElement("unit")]
+        public string? Unit { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class FieldResource
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("parentId")]
+        public string? ParentId { get; set; }
+
+        [BsonElement("resourceId")]
+        public string? ResourceId { get; set; }
+
+        [BsonElement("type")]
+        public string? Type { get; set; }
+
+        [BsonElement("status")]
+        public string? Status { get; set; }
+
+        [BsonElement("assignedWorkOrder")]
+        public string? AssignedWorkOrder { get; set; }
+
+        [BsonElement("vehicleId")]
+        public string? VehicleId { get; set; }
+
+        [BsonElement("equipmentOnboard")]
+        public List<EquipmentOnboard>? EquipmentOnboard { get; set; }
+
+        [BsonElement("stock")]
+        public FieldResourceStock? Stock { get; set; }
+
+        [BsonElement("currentLocation")]
+        public ResourceLocation? CurrentLocation { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class EquipmentOnboard
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("parentResourceId")]
+        public string? ParentResourceId { get; set; }
+
+        [BsonElement("sku")]
+        public string? Sku { get; set; }
+
+        [BsonElement("quantity")]
+        public int Quantity { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class FieldResourceStock
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("parentResourceId")]
+        public string? ParentResourceId { get; set; }
+
+        [BsonElement("onHand")]
+        public int OnHand { get; set; }
+
+        [BsonElement("reserved")]
+        public int Reserved { get; set; }
+
+        [BsonElement("available")]
+        public int Available { get; set; }
+
+        [BsonElement("unit")]
+        public string? Unit { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class ResourceLocation
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("parentResourceId")]
+        public string? ParentResourceId { get; set; }
+
+        [BsonElement("lat")]
+        public double Lat { get; set; }
+
+        [BsonElement("lng")]
+        public double Lng { get; set; }
+    }
+
+    public class AppAccounts
+    {
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public string? _id { get; set; }
+
+        [BsonIgnore]
+        public string? Id
+        {
+            get => _id;
+            set => _id = value;
+        }
+        public string? username { get; set; }
+        public string? email { get; set; }
+        public string? firstName { get; set; }
+        public string? lastName { get; set; }
+        public string? role { get; set; }
+        public bool? isActive { get; set; }
+        public bool? isEmailVerified { get; set; }
+        public bool? mfaEnabled { get; set; }
+
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public Agencies agenciesId { get; set; }
+        public string[] permissions { get; set; }
+        public string? department { get; set; }
+
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        public DateTime? lastLoginAt { get; set; }
+
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        public DateTime? createdAt { get; set; }
+
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        public DateTime? updatedAt { get; set; }
+
+    }
+
+    public class AreaStatus
+    {
+        [BsonElement("schemaVersion")]
+        public string? SchemaVersion { get; set; }
+
+        [BsonElement("systemName")]
+        public string? SystemName { get; set; }
+
+        [BsonElement("defaultStatus")]
+        public string? DefaultStatus { get; set; }
+
+        [BsonElement("statuses")]
+        public List<AreaStatusItem>? Statuses { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class AreaStatusItem
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonElement("label")]
+        public string? Label { get; set; }
+
+        [BsonElement("description")]
+        public string? Description { get; set; }
+
+        [BsonElement("category")]
+        public string? Category { get; set; }
+
+        [BsonElement("sortOrder")]
+        public int SortOrder { get; set; }
+
+        [BsonElement("isTerminal")]
+        public bool IsTerminal { get; set; }
+
+        [BsonElement("theme")]
+        public Theme? Theme { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class Theme
+    {
+        [BsonElement("light")]
+        public ThemeColor? Light { get; set; }
+
+        [BsonElement("dark")]
+        public ThemeColor? Dark { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class ThemeColor
+    {
+        [BsonElement("background")]
+        public string? Background { get; set; }
+    }
+
+    public class Buildings
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonElement("IsActive")]
+        public bool IsActive { get; set; }
+
+        [BsonElement("createdAt")]
+        public DateTime CreatedAt { get; set; }
+
+        [BsonElement("updatedAt")]
+        public DateTime UpdatedAt { get; set; }
+
+        [BsonElement("Address")]
+        public string? Address { get; set; }
+
+        [BsonElement("City")]
+        public string? City { get; set; }
+
+        [BsonElement("Street")]
+        public string? Street { get; set; }
+
+        [BsonElement("Zip")]
+        public string? Zip { get; set; }
+
+        [BsonElement("Height")]
+        public string? Height { get; set; }
+
+        [BsonElement("Owner")]
+        public string? Owner { get; set; }
+
+        [BsonElement("Phone")]
+        public string? Phone { get; set; }
+
+        [BsonElement("Description")]
+        public string? Description { get; set; }
+
+        [BsonElement("SquareFeet")]
+        public string? SquareFeet { get; set; }
+
+        [BsonElement("BuildingTypes")]
+        public List<string>? BuildingTypes { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class BuildingTypes
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonElement("name")]
+        public string? Name { get; set; }
+
+        [BsonElement("isActive")]
+        public bool IsActive { get; set; }
+
+        [BsonElement("createdAt")]
+        public DateTime CreatedAt { get; set; }
+
+        [BsonElement("updatedAt")]
+        public DateTime UpdatedAt { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class Comments
+    {
+        [BsonElement("comments")]
+        public List<Comment>? Items { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class Comment
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("resource_id")]
+        public string? ResourceId { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("user_id")]
+        public string? UserId { get; set; }
+
+        [BsonElement("content")]
+        public List<CommentContent>? Content { get; set; }
+
+        [BsonElement("createdAt")]
+        public DateTime CreatedAt { get; set; }
+
+        [BsonElement("updatedAt")]
+        public DateTime UpdatedAt { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class CommentContent
+    {
+        [BsonElement("type")]
+        public string? Type { get; set; }
+
+        [BsonElement("content")]
+        public List<CommentText>? Content { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class CommentText
+    {
+        [BsonElement("type")]
+        public string? Type { get; set; }
+
+        [BsonElement("text")]
+        public string? Text { get; set; }
+    }
+
+
+    public class Dispatch
+    {
+        public string dispatch_id { get; set; }
+        public DateTime timestamp { get; set; }
+        public string incident_type { get; set; }
+        public string priority { get; set; }
+        public int alarm_level { get; set; }
+        public Location location { get; set; }
+        public Caller_Details caller_details { get; set; }
+        public string[] dispatched_units { get; set; }
+
+    }
+
+    public class Location
+    {
+        public string building_name { get; set; }
+        public string address { get; set; }
+        public string city { get; set; }
+        public string state { get; set; }
+        public string zip { get; set; }
+        public string cross_streets { get; set; }
+        public string floor { get; set; }
+        public string suite { get; set; }
+    }
+
+    public class Caller_Details
+    {
+        public string source { get; set; }
+        public string report { get; set; }
+    }
+
+
+    [BsonIgnoreExtraElements]
+    public class Floors
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonElement("id")]
+        public string? FloorId { get; set; }
+
+        [BsonElement("name")]
+        public string? Name { get; set; }
+
+        [BsonElement("isActive")]
+        public bool IsActive { get; set; }
+
+        [BsonElement("createdAt")]
+        public DateTime CreatedAt { get; set; }
+
+        [BsonElement("updatedAt")]
+        public DateTime UpdatedAt { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("buildingId")]
+        public string? BuildingId { get; set; }
+
+        [BsonElement("floorNumber")]
+        public int FloorNumber { get; set; }
+    }
+
+
+    [BsonIgnoreExtraElements]
+    public class Incidents
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonElement("status")]
+        public string? Status { get; set; }
+
+        [BsonElement("statusFlag")]
+        public string? StatusFlag { get; set; }
+
+        [BsonElement("detectedAt")]
+        public DateTime? DetectedAt { get; set; }
+
+        [BsonElement("resolvedAt")]
+        public DateTime? ResolvedAt { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("reportedBy")]
+        public string? ReportedBy { get; set; }
+
+        [BsonElement("buildingIds")]
+        public List<string>? BuildingIds { get; set; }
+    }
+
+    public class NFIRS
+    {
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public string? _id { get; set; }
+
+        [BsonIgnore]
+        public string? Id
+        {
+            get => _id;
+            set => _id = value;
+        }
+
+        public string? system { get; set; }
+        public string? field { get; set; }
+
+        public NFIRSSeries[] series { get; set; }
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        public DateTime? createdAt { get; set; }
+
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        public DateTime? updatedAt { get; set; }
+
+    }
+
+    public class NFIRSSeries
+    {
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public string? _id { get; set; }
+
+        [BsonIgnore]
+        public string? Id
+        {
+            get => _id;
+            set => _id = value;
+        }
+        public string? seriesCode { get; set; }
+        public string? seriesName { get; set; }
+        public string description { get; set; }
+        public NFIRSType[] types { get; set; }
+    }
+
+
+
+    public class NFIRSType
+    {
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public string? _id { get; set; }
+
+        [BsonIgnore]
+        public string? Id
+        {
+            get => _id;
+            set => _id = value;
+        }
+        public string? code { get; set; }
+        public string? type { get; set; }
+        public NFIRSTypedetails typeDetails { get; set; }
+        public string? codeRange { get; set; }
+    }
+
+
+
+    public class NFIRSTypedetails
+    {
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public string? _id { get; set; }
+
+        [BsonIgnore]
+        public string? Id
+        {
+            get => _id;
+            set => _id = value;
+        }
+        public string? category { get; set; }
+        public string? description { get; set; }
+        public string[] examples { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class RecordStatus
+    {
+        [BsonElement("schemaVersion")]
+        public string? SchemaVersion { get; set; }
+
+        [BsonElement("systemName")]
+        public string? SystemName { get; set; }
+
+        [BsonElement("defaultStatus")]
+        public string? DefaultStatus { get; set; }
+
+        [BsonElement("statuses")]
+        public List<RecordStatusItem>? Statuses { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class RecordStatusItem
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonElement("label")]
+        public string? Label { get; set; }
+
+        [BsonElement("description")]
+        public string? Description { get; set; }
+
+        [BsonElement("category")]
+        public string? Category { get; set; }
+
+        [BsonElement("sortOrder")]
+        public int SortOrder { get; set; }
+
+        [BsonElement("isTerminal")]
+        public bool IsTerminal { get; set; }
+
+        [BsonElement("theme")]
+        public RecordStatusTheme? Theme { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class RecordStatusTheme
+    {
+        [BsonElement("light")]
+        public RecordStatusThemeColor? Light { get; set; }
+
+        [BsonElement("dark")]
+        public RecordStatusThemeColor? Dark { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class RecordStatusThemeColor
+    {
+        [BsonElement("background")]
+        public string? Background { get; set; }
+    }
+
+
+    [BsonIgnoreExtraElements]
+    public class ResourceTracker
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonElement("allocationId")]
+        public string? AllocationId { get; set; }
+
+        [BsonElement("sku")]
+        public string? Sku { get; set; }
+
+        [BsonElement("productName")]
+        public string? ProductName { get; set; }
+
+        [BsonElement("status")]
+        public string? Status { get; set; }
+
+        [BsonElement("priority")]
+        public string? Priority { get; set; }
+
+        [BsonElement("sourceFacility")]
+        public ResourceTrackerReference? SourceFacility { get; set; }
+
+        [BsonElement("destinationStore")]
+        public ResourceTrackerReference? DestinationStore { get; set; }
+
+        [BsonElement("quantities")]
+        public ResourceTrackerQuantities? Quantities { get; set; }
+
+        [BsonElement("timestamps")]
+        public ResourceTrackerTimestamps? Timestamps { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class ResourceTrackerReference
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("parentId")]
+        public string? ParentId { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class ResourceTrackerQuantities
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("parentId")]
+        public string? ParentId { get; set; }
+
+        [BsonElement("requested")]
+        public int Requested { get; set; }
+
+        [BsonElement("allocated")]
+        public int Allocated { get; set; }
+
+        [BsonElement("picked")]
+        public int Picked { get; set; }
+
+        [BsonElement("inTransit")]
+        public int InTransit { get; set; }
+
+        [BsonElement("received")]
+        public int Received { get; set; }
+
+        [BsonElement("backordered")]
+        public int Backordered { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class ResourceTrackerTimestamps
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("parentId")]
+        public string? ParentId { get; set; }
+
+        [BsonElement("createdAt")]
+        public DateTime CreatedAt { get; set; }
+
+        [BsonElement("allocatedAt")]
+        public DateTime? AllocatedAt { get; set; }
+
+        [BsonElement("returnedAt")]
+        public DateTime? ReturnedAt { get; set; }
+
+        [BsonElement("lastUpdated")]
+        public DateTime? LastUpdated { get; set; }
+    }
+
+
+    [BsonIgnoreExtraElements]
+    public class Rooms
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonElement("isActive")]
+        public bool IsActive { get; set; }
+
+        [BsonElement("createdAt")]
+        public DateTime CreatedAt { get; set; }
+
+        [BsonElement("updatedAt")]
+        public DateTime UpdatedAt { get; set; }
+
+        [BsonElement("name")]
+        public string? Name { get; set; }
+
+        [BsonElement("description")]
+        public string? Description { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("buildingId")]
+        public string? BuildingId { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("floorId")]
+        public string? FloorId { get; set; }
+    }
+
+
+    [BsonIgnoreExtraElements]
+    public class StatusTracker
+    {
+        [BsonElement("resources")]
+        public List<StatusTrackerResource>? Resources { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class StatusTrackerResource
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("resourceId")]
+        public string? ResourceId { get; set; }
+
+        [BsonElement("areastatusId")]
+        public List<string>? AreaStatusIds { get; set; }
+
+        [BsonElement("recordstatusId")]
+        public List<string>? RecordStatusIds { get; set; }
+
+        [BsonElement("createdAt")]
+        public DateTime? CreatedAt { get; set; }
+
+        [BsonElement("updatedAt")]
+        public DateTime? UpdatedAt { get; set; }
+    }
+
+
+
+
+    public class CallerDetails
+    {
+        [BsonId]
+        [BsonSerializer(typeof(FlexibleObjectIdSerializer))]
+        public string? _id { get; set; }
+
+        [BsonIgnore]
+        public string? Id
+        {
+            get => _id;
+            set => _id = value;
+        }
+        public string? source { get; set; }
+
+        public string? report { get; set; }
+        public bool? isActive { get; set; }
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        public DateTime? createdAt { get; set; }
+
+
+        [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+        public DateTime? updatedAt { get; set; }
+
+    }
+}
+
+
+
+
+
+

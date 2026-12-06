@@ -1,0 +1,61 @@
+@inject IncidentManagementService IncidentService
+@inject IDMSRepository Repository
+@inject IncidentValidator Validator
+@inject ISnackbar Snackbar
+
+<MudPaper Class="pa-4">
+    <MudText Typo="Typo.h5">Open incident</MudText>
+    <MudText Typo="Typo.caption">Step @_step of 9</MudText>
+    @if (_step == 1)
+    {
+        <MudTextField @bind-Value="_duplicateSearch" Label="Search active incidents" /><MudButton OnClick="SearchActiveAsync" Variant="Variant.Outlined">Search</MudButton>
+        @foreach (var incident in _duplicates) { <MudAlert Severity="Severity.Warning">Potential duplicate: @incident.Id (@incident.Status)</MudAlert> }
+        <MudText Class="mt-3">Review active incidents before continuing. You may continue when the duplicate check is complete.</MudText>
+    }
+    else if (_step == 2)
+    {
+        <MudGrid><MudItem xs="12" sm="6"><MudTextField @bind-Value="_model.Incident.Status" Label="Initial status" Required="true" /></MudItem><MudItem xs="12" sm="6"><MudDatePicker @bind-Date="_reportedDate" Label="Reported date" /></MudItem><MudItem xs="12"><MudTextField @bind-Value="_model.IncidentType" Label="Incident type" /></MudItem><MudItem xs="12"><MudTextField @bind-Value="_model.Description" Label="Description" Lines="3" /></MudItem><MudItem xs="12" sm="6"><MudTextField @bind-Value="_model.Priority" Label="Priority" /></MudItem><MudItem xs="12" sm="6"><MudTextField @bind-Value="_model.Severity" Label="Severity" /></MudItem><MudItem xs="12" sm="6"><MudTextField @bind-Value="_model.Agency" Label="Agency" /></MudItem><MudItem xs="12" sm="6"><MudTextField @bind-Value="_model.CallerInformation" Label="Caller information" /></MudItem><MudItem xs="12"><MudTextField @bind-Value="_model.ContactInformation" Label="Contact information" Lines="3" /></MudItem></MudGrid>
+    }
+    else if (_step == 3)
+    {
+        <MudTextField @bind-Value="_model.BuildingId" Label="Building id" Required="true" /><MudText Typo="Typo.caption">Use the building catalog identifier; building details are resolved by the repository.</MudText>
+    }
+    else if (_step == 4)
+    {
+        <MudTextField @bind-Value="_model.FloorId" Label="Floor id" /><MudTextField @bind-Value="_model.RoomId" Label="Room id" />
+    }
+    else if (_step == 5)
+    {
+        <NFIRSSelector SelectedIds="_model.NfirsIds" />
+    }
+    else if (_step == 6)
+    {
+        <MudTextField @bind-Value="_model.InitialComments" Label="Initial comments" Lines="5" /><MudTextField @bind-Value="_model.CommentCategory" Label="Category" /><MudSelect T="string" @bind-Value="_model.CommentVisibility" Label="Visibility"><MudSelectItem Value="@("Internal")">Internal</MudSelectItem><MudSelectItem Value="@("Public")">Public</MudSelectItem></MudSelect>
+    }
+    else if (_step == 7)
+    {
+        <MudTextField @bind-Value="_resourceId" Label="Resource id" /><MudButton OnClick="AddResource" Variant="Variant.Outlined">Allocate resource</MudButton><MudList T="string">@foreach (var id in _model.ResourceIds) { <MudListItem T="string">@id</MudListItem> }</MudList>
+    }
+    else if (_step == 8)
+    {
+        <MudTextField @bind-Value="_userId" Label="User id" /><MudTextField @bind-Value="_model.UserRole" Label="Responsibility" /><MudButton OnClick="AddUser" Variant="Variant.Outlined">Assign user</MudButton><MudList T="string">@foreach (var id in _model.UserIds) { <MudListItem T="string">@id (@_model.UserRole)</MudListItem> }</MudList>
+    }
+    else
+    {
+        <MudText Typo="Typo.h6">Review and submit</MudText><MudText>Building: @_model.BuildingId</MudText><MudText>Status: @_model.Incident.Status</MudText><MudText>NFIRS codes: @_model.NfirsIds.Count</MudText><MudText>Resources: @_model.ResourceIds.Count</MudText><MudText>Users: @_model.UserIds.Count</MudText>
+        @foreach (var error in _errors) { <MudAlert Severity="Severity.Error">@error</MudAlert> }
+    }
+    <MudStack Row Justify="Justify.SpaceBetween" Class="mt-4"><MudButton OnClick="Previous" Disabled="@(_step == 1)">Back</MudButton>@if (_step < 9) { <MudButton Variant="Variant.Filled" OnClick="NextAsync">Continue</MudButton> } else { <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="SubmitAsync" Disabled="@_submitting">Submit</MudButton> }<MudButton OnClick="() => OnCancelled.InvokeAsync()">Cancel</MudButton></MudStack>
+</MudPaper>
+@code {
+    [Parameter] public EventCallback<IncidentWizardResult> OnSubmitted { get; set; }
+    [Parameter] public EventCallback OnCancelled { get; set; }
+    private readonly IncidentWizardViewModel _model = new(); private readonly List<Incidents> _duplicates = []; private readonly List<string> _errors = [];
+    private int _step = 1; private bool _duplicateChecked; private bool _submitting; private string? _duplicateSearch; private string? _resourceId; private string? _userId; private DateTime? _reportedDate = DateTime.Today;
+    private async Task SearchActiveAsync() { _duplicates.Clear(); var results = await Repository.SearchIncidentsAsync(new IncidentSearchFilter { IncidentNumber = _duplicateSearch, IsOpen = true }); _duplicates.AddRange(results); _duplicateChecked = true; }
+    private async Task NextAsync() { _errors.Clear(); if (_step == 1 && !_duplicateChecked) { Snackbar.Add("Search active incidents before continuing.", Severity.Warning); return; } if (_step == 3 && string.IsNullOrWhiteSpace(_model.BuildingId)) { _errors.Add("A building is required."); return; } _step++; await Task.CompletedTask; }
+    private void Previous() { if (_step > 1) _step--; }
+    private void AddResource() { if (!string.IsNullOrWhiteSpace(_resourceId) && !_model.ResourceIds.Contains(_resourceId)) _model.ResourceIds.Add(_resourceId); _resourceId = null; }
+    private void AddUser() { if (!string.IsNullOrWhiteSpace(_userId) && !_model.UserIds.Contains(_userId)) _model.UserIds.Add(_userId); _userId = null; }
+    private async Task SubmitAsync() { _errors.Clear(); _model.Incident.DetectedAt = _reportedDate; _errors.AddRange(Validator.Validate(_model)); if (_errors.Count > 0) return; _submitting = true; try { var result = await IncidentService.CreateAsync(_model); await OnSubmitted.InvokeAsync(result); } catch (Exception ex) { _errors.Add(ex.Message); } finally { _submitting = false; } }
+}

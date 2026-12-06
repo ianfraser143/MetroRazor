@@ -1,0 +1,16 @@
+@page "/incident-management/admin/statuses"
+@rendermode InteractiveServer
+@inject StatusTrackingService StatusService
+@using DomainRecordStatus = BlazorApp.Domain.Models.v2.RecordStatus
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="pa-4"><MudText Typo="Typo.h4" Class="mb-4">Incident status administration</MudText><MudStack Row Spacing="2" Class="mb-4"><MudTextField @bind-Value="_draft.Label" Label="Status" Required /><MudNumericField @bind-Value="_draft.SortOrder" Label="Order" /><MudSwitch @bind-Value="_draft.IsTerminal" Color="Color.Primary">Terminal</MudSwitch><MudButton Variant="Variant.Filled" OnClick="SaveAsync">Add status</MudButton></MudStack>
+    @if (_loading) { <MudProgressLinear Indeterminate /> }
+    <MudTable Items="_statuses" Hover><HeaderContent><MudTh>Order</MudTh><MudTh>Label</MudTh><MudTh>Category</MudTh><MudTh>Terminal</MudTh></HeaderContent><RowTemplate><MudTd>@context.SortOrder</MudTd><MudTd>@context.Label</MudTd><MudTd>@context.Category</MudTd><MudTd>@context.IsTerminal</MudTd></RowTemplate></MudTable>
+</MudContainer>
+@code {
+    private List<DomainRecordStatus> _statuses = [];
+    private DomainRecordStatus _draft = new(); private bool _loading;
+    protected override async Task OnInitializedAsync() { await LoadAsync(); }
+    private async Task LoadAsync() { _loading = true; _statuses = await StatusService.GetStatusesAsync(); _statuses = _statuses.OrderBy(x => x.SortOrder).ToList(); _loading = false; }
+    private async Task SaveAsync() { if (string.IsNullOrWhiteSpace(_draft.Label)) return; await StatusService.CreateAsync(_draft); _draft = new(); await LoadAsync(); }
+}

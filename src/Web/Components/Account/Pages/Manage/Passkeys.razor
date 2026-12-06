@@ -18,13 +18,11 @@
 
 @if (currentPasskeys is { Count: > 0 })
 {
-    <table class="table">
-        <tbody>
-            @foreach (var passkey in currentPasskeys)
-            {
-                <tr>
-                    <td>@(passkey.Name ?? "Unnamed passkey")</td>
-                    <td>
+    <MudTable Items="currentPasskeys" Hover="true" Dense="true">
+        <HeaderContent><MudTh>Passkey</MudTh><MudTh>Actions</MudTh></HeaderContent>
+        <RowTemplate Context="passkey">
+                    <MudTd DataLabel="Passkey">@(passkey.Name ?? "Unnamed passkey")</MudTd>
+                    <MudTd DataLabel="Actions">
                         @{
                             var credentialId = Base64Url.EncodeToString(passkey.CredentialId);
                         }
@@ -32,15 +30,13 @@
                             <AntiforgeryToken />
                             <div>
                                 <input type="hidden" name="CredentialId" value="@credentialId" />
-                                <button type="submit" name="Action" value="rename" class="btn btn-primary" title="Rename this passkey">Rename</button>
-                                <button type="submit" name="Action" value="delete" class="btn btn-danger" title="Remove this passkey from your account">Delete</button>
+                                <MudButton type="submit" name="Action" value="rename" title="Rename this passkey">Rename</MudButton>
+                                <MudButton type="submit" name="Action" value="delete" title="Remove this passkey from your account">Delete</MudButton>
                             </div>
                         </form>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+                    </MudTd>
+        </RowTemplate>
+    </MudTable>
 }
 else
 {
@@ -55,7 +51,7 @@ else
     }
     else
     {
-        <PasskeySubmit Operation="PasskeyOperation.Create" Name="Input" class="btn btn-primary">Add a new passkey</PasskeySubmit>
+        <PasskeySubmit Operation="PasskeyOperation.Create" Name="Input">Add a new passkey</PasskeySubmit>
     }
 
 </form>

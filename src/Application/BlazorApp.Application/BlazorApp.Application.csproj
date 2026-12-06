@@ -79,4 +79,23 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Models\v2\Activites\" />
+    <Folder Include="Models\v2\AgenciesResources\" />
+    <Folder Include="Models\v2\Agencies\" />
+    <Folder Include="Models\v2\AppAccounts\" />
+    <Folder Include="Models\v2\AreaStatus\" />
+    <Folder Include="Models\v2\Buildings\" />
+    <Folder Include="Models\v2\BuildingTypes\" />
+    <Folder Include="Models\v2\Comments\" />
+    <Folder Include="Models\v2\Dispatch\" />
+    <Folder Include="Models\v2\Floors\" />
+    <Folder Include="Models\v2\Incidents\" />
+    <Folder Include="Models\v2\NFIRS\" />
+    <Folder Include="Models\v2\RecordStatus\" />
+    <Folder Include="Models\v2\ResourceTracker\" />
+    <Folder Include="Models\v2\Rooms\" />
+    <Folder Include="Models\v2\StatusTracker\" />
+  </ItemGroup>
+
 </Project>

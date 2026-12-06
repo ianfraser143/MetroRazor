@@ -18,7 +18,28 @@
 
   <ItemGroup>
     <!-- Essential packages -->
+    <PackageReference Include="Asp.Versioning.Mvc" Version="10.2.1" />
+    <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" Version="10.2.1" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Controllers\v2\Activites\" />
+    <Folder Include="Controllers\v2\AgenciesResources\" />
+    <Folder Include="Controllers\v2\Agencies\" />
+    <Folder Include="Controllers\v2\AppAccounts\" />
+    <Folder Include="Controllers\v2\Buildings\" />
+    <Folder Include="Controllers\v2\BuildingTypes\" />
+    <Folder Include="Controllers\v2\Comments\" />
+    <Folder Include="Controllers\v2\Dispatch\" />
+    <Folder Include="Controllers\v2\Floors\" />
+    <Folder Include="Controllers\v2\Incidents\" />
+    <Folder Include="Controllers\v2\AreaStatus\" />
+    <Folder Include="Controllers\v2\NFIRS\" />
+    <Folder Include="Controllers\v2\RecordStatus\" />
+    <Folder Include="Controllers\v2\ResourceTracker\" />
+    <Folder Include="Controllers\v2\Rooms\" />
+    <Folder Include="Controllers\v2\StatusTracker\" />
   </ItemGroup>
 
 </Project>

@@ -7,7 +7,13 @@ var builder = WebApplication.CreateBuilder(args);
 // Add framework services
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo { Title = "BlazorApp.Api", Version = "v1" });
+    options.SwaggerDoc("v2", new Microsoft.OpenApi.OpenApiInfo { Title = "BlazorApp.Api", Version = "v2" });
+    options.DocInclusionPredicate((docName, apiDesc) =>
+        string.Equals(apiDesc.GroupName, docName, StringComparison.OrdinalIgnoreCase));
+});
 
 // Clean Architecture services
 builder.Services.AddApplicationServices();
@@ -22,11 +28,32 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod());
 });
 
+// Registers the 'apiVersion' route constraint automatically
+builder.Services.AddApiVersioning(options =>
+{
+    options.DefaultApiVersion = new Asp.Versioning.ApiVersion(1, 0);
+    options.AssumeDefaultVersionWhenUnspecified = true;
+    options.ReportApiVersions = true;
+})
+
+.AddApiExplorer(options =>
+ {
+     // Formats the version as "'v'major[.minor][-status]" (e.g., v1, v2)
+     options.GroupNameFormat = "'v'VVV";
+
+     // Crucial: Replaces {version} in the route template with the actual version
+     options.SubstituteApiVersionInUrl = true;
+ });
+
 var app = builder.Build();
 
 // Always enable Swagger (restrict to Dev only before going to production)
 app.UseSwagger();
-app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "BlazorApp.Api v1"));
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "BlazorApp.Api v1");
+    c.SwaggerEndpoint("/swagger/v2/swagger.json", "BlazorApp.Api v2");
+});
 
 if (app.Environment.IsDevelopment())
 {

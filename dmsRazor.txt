@@ -1,0 +1,377 @@
+Create a complete production-ready Blazor Server (.NET 9) page and supporting architecture for an Incident Management Portal.
+
+Requirements:
+
+## General
+- Follow existing solution architecture.
+- Use Repository Pattern.
+- Repository interface: IDMSRepository.
+- Use dependency injection.
+- Use Blazor components, pages, services, DTOs, validators, and view models where appropriate.
+- Use existing BlazorApp.Domain.Models.v2 models.
+- Use MudBlazor components for UI.
+- Use async/await throughout.
+- Include loading states, validation, error handling, and notifications.
+- Use reusable components whenever possible.
+
+## Page
+Create a page:
+
+Page Name: Incident Management
+Route: /incident-management
+
+Features:
+1. View all incidents with:
+   - Server-side pagination
+   - Sorting
+   - Filtering
+   - Column selection
+   - Export support
+   - Responsive layout
+
+2. Search incidents using:
+   - Incident Number
+   - Status
+   - Building
+   - Floor
+   - Room
+   - Agency
+   - NFIRS Code
+   - Assigned User
+   - Date Range
+   - Open/Closed flag
+
+3. Incident Details View:
+   - Summary panel
+   - Activities tab
+   - Resources tab
+   - Status History tab
+   - Comments tab
+   - NFIRS tab
+   - Audit History tab
+
+## Incident Lifecycle Management
+
+Support:
+
+### Open Incident
+- Create incident
+- Set initial status
+- Create initial activity record
+- Generate audit record
+
+### Close Incident
+- Close incident
+- Close active activities
+- Record closure timestamp
+- Record closure user
+- Update status tracking
+- Create audit entry
+
+### Reopen Incident
+- Restore active status
+- Create status history entry
+- Create activity entry
+
+## Multi-Step Incident Creation Wizard
+
+Create reusable component:
+
+IncidentWizard.razor
+
+Steps:
+
+### Step 1: Search Active Incidents
+Purpose:
+Prevent duplicate incidents.
+
+Functions:
+- Search active incidents
+- Filter results
+- Allow continue after validation
+
+### Step 2: Incident Information
+Fields:
+- Incident Number
+- Incident Type
+- Description
+- Priority
+- Severity
+- Reported Date
+- Agency
+- Caller Information
+- Contact Information
+
+### Step 3: Assign Building
+Data Source:
+- Buildings collection
+
+Functions:
+- Search buildings
+- Select building
+- Display building details
+
+### Step 4: Assign Floor and Room
+Data Source:
+- FloorPlans
+- Rooms
+
+Functions:
+- Floor selection
+- Room selection
+- Validation
+
+### Step 5: Assign NFIRS Codes
+Data Source:
+- NFIRS repository
+
+Features:
+- Multi-select
+- Searchable lookup
+- Add/remove NFIRS codes
+
+### Step 6: Initial Comments
+Features:
+- Rich text comments
+- Comment categories
+- Visibility options
+- Attachments
+
+### Step 7: Resource Assignment
+Data Source:
+- AgenciesResources
+- ResourceTracker
+
+Functions:
+- Search resources
+- Allocate resources
+- Track assignments
+- Prevent duplicate assignment
+
+### Step 8: User Assignment
+Data Source:
+- AppAccounts
+
+Functions:
+- Select multiple users
+- Assign responsibilities
+- Role-based assignment
+
+### Step 9: Review & Submit
+Display:
+- Full summary
+- Validation results
+- Submit action
+
+Submit Process:
+1. Create Incident record
+2. Create Activity record
+3. Create StatusTracker record
+4. Create RecordStatus record
+5. Create Audit entry
+6. Save comments
+7. Save NFIRS assignments
+8. Save resource assignments
+
+Transaction required.
+
+## Activities Management
+
+Create reusable components:
+
+ActivityGrid.razor
+ActivityEditor.razor
+
+Features:
+
+- View activities
+- Add activity
+- Edit activity
+- Complete activity
+- Close activity
+- Reopen activity
+- Assign resources
+- Add notes
+- Activity history
+
+## Resource Management
+
+Use:
+
+- AgenciesResources
+- ResourceTracker
+
+Features:
+
+- Search available resources
+- Check availability
+- Assign resources to incident
+- Release resources
+- Resource utilization dashboard
+- Assignment history
+
+## User Assignment
+
+Use:
+- AppAccounts
+
+Features:
+
+- Search users
+- Assign incident owners
+- Assign responders
+- Assign supervisors
+- Notification support
+
+## Status Tracking
+
+Use:
+
+- RecordStatus
+- StatusTracker
+
+Features:
+
+- Automatic status updates
+- Status timeline
+- Status history
+- Status transitions
+- Workflow validation
+
+Statuses:
+- New
+- Open
+- Assigned
+- In Progress
+- Waiting
+- Escalated
+- Resolved
+- Closed
+- Archived
+
+## Administration
+
+Create page:
+
+/incident-management/admin/statuses
+
+Features:
+
+Manage RecordStatus:
+- Add status
+- Edit status
+- Disable status
+- Reorder workflow
+- Configure transition rules
+
+Manage StatusTracker:
+- View history
+- Rebuild history
+- Repair records
+
+## Repository Extensions
+
+Generate any missing methods in IDMSRepository:
+
+Task<PagedResult<Incident>> GetPagedIncidentsAsync(...)
+Task<Incident?> GetIncidentByIdAsync(...)
+Task<List<Incident>> SearchIncidentsAsync(...)
+Task CreateIncidentAsync(...)
+Task UpdateIncidentAsync(...)
+Task CloseIncidentAsync(...)
+Task ReopenIncidentAsync(...)
+
+Task<List<Activity>> GetActivitiesAsync(...)
+Task CreateActivityAsync(...)
+Task UpdateActivityAsync(...)
+
+Task<List<RecordStatus>> GetStatusesAsync(...)
+Task CreateStatusAsync(...)
+Task UpdateStatusAsync(...)
+
+Task<List<StatusTracker>> GetStatusHistoryAsync(...)
+Task CreateStatusHistoryAsync(...)
+
+Task<List<AgenciesResource>> GetAvailableResourcesAsync(...)
+Task AssignResourceAsync(...)
+Task ReleaseResourceAsync(...)
+
+Task<List<AppAccount>> SearchUsersAsync(...)
+Task AssignUserAsync(...)
+
+Task<List<NFIRS>> SearchNFIRSAsync(...)
+Task AssignNFIRSAsync(...)
+
+## Components To Generate
+
+Pages:
+- IncidentManagement.razor
+- IncidentDetails.razor
+- IncidentStatusAdmin.razor
+
+Components:
+- IncidentGrid.razor
+- IncidentWizard.razor
+- IncidentSearchPanel.razor
+- IncidentSummaryCard.razor
+- IncidentStatusTimeline.razor
+- ActivityGrid.razor
+- ActivityEditor.razor
+- ResourceAssignmentPanel.razor
+- UserAssignmentPanel.razor
+- NFIRSSelector.razor
+- IncidentCommentsPanel.razor
+
+Services:
+- IncidentManagementService.cs
+- IncidentWorkflowService.cs
+- ResourceAssignmentService.cs
+- StatusTrackingService.cs
+
+Repository:
+- IDMSRepository updates
+- DMSRepository implementation updates
+
+ViewModels:
+- IncidentSearchViewModel
+- IncidentWizardViewModel
+- IncidentDetailsViewModel
+- ResourceAssignmentViewModel
+
+Validators:
+- IncidentValidator
+- ActivityValidator
+- StatusValidator
+- AreaValidator
+
+## Deliverables
+
+Generate:
+1. All Razor pages.
+2. All reusable components.
+3. All services.
+4. All repository interface changes.
+5. All repository implementations.
+6. Dependency Injection registrations.
+7. Navigation menu updates.
+8. Complete code-behind classes.
+9. DTOs/ViewModels.
+10. MudBlazor UI implementation.
+11. Example Program.cs registration code.
+12. Folder structure.
+13. Complete compilable source code.
+14. addd Incident Management page(s) to the src\Web\Components\Pages\DMS\ navigation menu with appropriate icons and labels.
+
+
+
+
+
+THe following items all throws errors
+LoadIncidentsAsync throws error 
+ChangePageAsync
+OpenDetails
+IncidentCreatedAsync
+CloseWizard
+
+
+

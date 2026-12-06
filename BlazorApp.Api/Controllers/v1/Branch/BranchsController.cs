@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using BlazorApp.Application.Commands.v1;
 using BlazorApp.Application.Queries.v1;
 using BlazorApp.Domain.Models.v1;
@@ -7,7 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace BlazorApp.Api.Controllers.v1.Branch
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     public class BranchsController : ControllerBase
     {
         private readonly ILiteBus _bus;
@@ -17,7 +19,7 @@ namespace BlazorApp.Api.Controllers.v1.Branch
             _bus = bus;
         }
 
-        // GET: api/branchs
+        // GET: api/v1/branchs
         [HttpGet]
         public async Task<ActionResult<List<Branchs>>> GetAll()
         {
@@ -25,7 +27,7 @@ namespace BlazorApp.Api.Controllers.v1.Branch
             return Ok(result);
         }
 
-        // GET: api/branchs/{id}
+        // GET: api/v1/branchs/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult<Branchs>> GetById(string id)
         {
@@ -35,7 +37,7 @@ namespace BlazorApp.Api.Controllers.v1.Branch
             return Ok(result);
         }
 
-        // POST: api/branchs    
+        // POST: api/v1/branchs    
         [HttpPost]
         public async Task<ActionResult> Create([FromBody] Branchs branchs)
         {
@@ -43,7 +45,7 @@ namespace BlazorApp.Api.Controllers.v1.Branch
             return CreatedAtAction(nameof(GetById), new { id = branchs._id }, null);
         }
 
-        // PUT: api/branchs/{id}
+        // PUT: api/v1/branchs/{id}
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(string id, [FromBody] Branchs branchs)
         {
@@ -53,7 +55,7 @@ namespace BlazorApp.Api.Controllers.v1.Branch
             return NoContent();
         }
 
-        // DELETE: api/branchs/{id}
+        // DELETE: api/v1/branchs/{id}
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(string id)
         {

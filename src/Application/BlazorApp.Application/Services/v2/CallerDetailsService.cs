@@ -1,23 +1,19 @@
 #nullable enable
 using BlazorApp.Application.Common.v2.Interfaces;
 using BlazorApp.Application.Common.v2.Interfaces.Services;
-using BlazorApp.Domain.Models.v1;
 using BlazorApp.Domain.Models.v2;
 using MongoDB.Driver;
-using System.Text.Json;
 
 namespace BlazorApp.Application.Services.v2
 {
     public class CallerDetailsService : ICallerDetailsService
     {
         private readonly IApplicationDbContext _context;
-        private readonly string _filePath = @"/src/Domain/BlazorApp.Domain/seedJson/callerdetails.json";
 
         public CallerDetailsService(IApplicationDbContext context)
         {
             _context = context;
         }
-
 
         public List<CallerDetails> Get()
         {
@@ -26,10 +22,8 @@ namespace BlazorApp.Application.Services.v2
 
         public CallerDetails? Get(string id)
         {
-            return _context.CallerDetails.Find(x => x._id == id).FirstOrDefault();
+            return _context.CallerDetails.Find(x => x.Id == id).FirstOrDefault();
         }
-
-
 
         public CallerDetails Create(CallerDetails callerDetails)
         {
@@ -39,27 +33,20 @@ namespace BlazorApp.Application.Services.v2
 
         public void Update(string id, CallerDetails updatedCallerDetails)
         {
-            _context.CallerDetails.ReplaceOne(x => x._id == id, updatedCallerDetails);
+            _context.CallerDetails.ReplaceOne(x => x.Id == id, updatedCallerDetails);
         }
 
         public void Delete(CallerDetails callerDetailsForDeletion)
         {
-            if (callerDetailsForDeletion._id != null)
+            if (callerDetailsForDeletion.Id != null)
             {
-                Delete(callerDetailsForDeletion._id);
+                Delete(callerDetailsForDeletion.Id);
             }
         }
 
         public void Delete(string id)
         {
-            _context.CallerDetails.DeleteOne(x => x._id == id);
+            _context.CallerDetails.DeleteOne(x => x.Id == id);
         }
     }
 }
-
-//var employees = await GetAllEmployeesAsync("employees.json");
-
-//foreach (var employee in employees)
-//{
-//    Console.WriteLine($"{employee.Id} - {employee.Name}");
-//}

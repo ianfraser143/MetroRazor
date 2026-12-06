@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using BlazorApp.Application.Commands.v1;
 using BlazorApp.Application.Queries.v1;
 
@@ -8,7 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace BlazorApp.Api.Controllers.v1.Note
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     public class NoteController : ControllerBase
     {
         private readonly ILiteBus _bus;
@@ -18,7 +20,7 @@ namespace BlazorApp.Api.Controllers.v1.Note
             _bus = bus;
         }
 
-        // GET: api/notes
+        // GET: api/v1/notes
         [HttpGet]
         public async Task<ActionResult<List<Notes>>> GetAll()
         {
@@ -26,7 +28,7 @@ namespace BlazorApp.Api.Controllers.v1.Note
             return Ok(result);
         }
 
-        // GET: api/notes/{id}
+        // GET: api/v1/notes/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult<Notes>> GetById(string id)
         {
@@ -36,7 +38,7 @@ namespace BlazorApp.Api.Controllers.v1.Note
             return Ok(result);
         }
 
-        // POST: api/notes
+        // POST: api/v1/notes
         [HttpPost]
         public async Task<ActionResult> Create([FromBody] Notes notes)
         {
@@ -44,7 +46,7 @@ namespace BlazorApp.Api.Controllers.v1.Note
             return CreatedAtAction(nameof(GetById), new { id = notes.Id }, null);
         }
 
-        // PUT: api/notes/{id}
+        // PUT: api/v1/notes/{id}
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(string id, [FromBody] Notes notes)
         {
@@ -54,7 +56,7 @@ namespace BlazorApp.Api.Controllers.v1.Note
             return NoContent();
         }
 
-        // DELETE: api/notes/{id}
+        // DELETE: api/v1/notes/{id}
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(string id)
         {

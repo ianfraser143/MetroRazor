@@ -1,0 +1,994 @@
+Convert the following JSON sample into a MongoDB-compatible .NET class.
+
+Requirements:
+- Generate one separate .cs file per JSON document.
+- File name = {jsonTitle}.cs
+- Class name = PascalCase version of jsonTitle.
+- Namespace:
+    namespace BlazorApp.Domain.Models.v2;
+- Include:
+    using BlazorApp.Web.Data.Serializers;
+    using MongoDB.Bson;
+    using MongoDB.Bson.Serialization.Attributes;
+- Use MongoDB Bson attributes on all mapped properties.
+- Use [BsonId] and [BsonRepresentation(BsonType.ObjectId)] for _id.
+- Convert createdAt and updatedAt to DateTime.
+- Preserve original Mongo field names with [BsonElement("fieldName")].
+- Add [BsonIgnoreExtraElements].
+- Generate nullable reference types where appropriate.
+- Return each class in its own code block preceded by the target filename.
+- Do not generate wrapper classes for root objects.
+- Output production-ready .NET 8 code.
+
+Example Input:
+
+jsonTitle: agenciesResources
+{
+  "_id": {
+    "$oid": "fb43cf8abef2f9eb010fcfb1"
+  },
+  "inventoryItems": [
+    {
+      "_id": {
+        "$oid": "78d7a2253f5e3f66157083dd"
+      },
+      "parentId": {
+        "$oid": "fb43cf8abef2f9eb010fcfb1"
+      },
+      "sku": "Ladder truck",
+      "name": "Ladder truck",
+      "category": "grid_equipment",
+      "location": {
+        "_id": {
+          "$oid": "d738bfd043db6b68f5cc403a"
+        },
+        "parentItemId": {
+          "$oid": "78d7a2253f5e3f66157083dd"
+        },
+        "warehouseId": "WH-NORTH-02",
+        "aisle": "B4",
+        "bin": "12",
+        "coordinates": {
+          "_id": {
+            "$oid": "3996dcf8419b8cea71431551"
+          },
+          "parentLocationId": {
+            "$oid": "d738bfd043db6b68f5cc403a"
+          },
+          "lat": 38.0049,
+          "lng": -121.8058
+        }
+      },
+      "stock": {
+        "_id": {
+          "$oid": "6635bd226f2e8ebcb9da797d"
+        },
+        "parentItemId": {
+          "$oid": "78d7a2253f5e3f66157083dd"
+        },
+        "onHand": 6,
+        "reserved": 4,
+        "available": 2,
+        "reorderThreshold": 10,
+        "unit": "each"
+      },
+      "status": "active",
+      "lastAuditDate": "2026-11-10"
+    }
+  ],
+  "fieldResources": [
+    {
+      "_id": {
+        "$oid": "33340611c01ea2a229fa518f"
+      },
+      "parentId": {
+        "$oid": "fb43cf8abef2f9eb010fcfb1"
+      },
+      "resourceId": "03a34c567ce251326787923e",
+      "type": "line_crew",
+      "status": "dispatched",
+      "assignedWorkOrder": "WO-2026-8841",
+      "vehicleId": "240d0effc161f41a9bf48c86",
+      "equipmentOnboard": [
+        {
+          "_id": {
+            "$oid": "9744e4fc76263ed873340917"
+          },
+          "parentResourceId": {
+            "$oid": "33340611c01ea2a229fa518f"
+          },
+          "sku": "XFMR-25KVA-7200",
+          "quantity": 1
+        }
+      ],
+      "stock": {
+        "_id": {
+          "$oid": "9c7dc510900cc191fc492043"
+        },
+        "parentResourceId": {
+          "$oid": "33340611c01ea2a229fa518f"
+        },
+        "onHand": 21,
+        "reserved": 4,
+        "available": 17,
+        "unit": "each"
+      },
+      "currentLocation": {
+        "_id": {
+          "$oid": "fe4f6e5aa74ad786dc9938da"
+        },
+        "parentResourceId": {
+          "$oid": "33340611c01ea2a229fa518f"
+        },
+        "lat": 38.0112,
+        "lng": -121.7980
+      }
+    }
+  ]
+}
+
+jsonTitle: areaStatus
+{
+  "schemaVersion": "1.0.0",
+  "systemName": "AreaStatusColors",
+  "defaultStatus": "NEW",
+  "statuses": [
+    {
+      "_id": {
+        "$oid": "a1dd5a55863f68f2c4c12782"
+      },
+      "label": "New",
+      "description": "Request has been submitted and is awaiting triage.",
+      "category": "OPEN",
+      "sortOrder": 1,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#E0F2FE"
+        },
+        "dark": {
+          "background": "#0C4A6E"
+        }
+      }
+    },
+    {
+      "_id": {
+        "$oid": "e7d8a34d1744e164130d73a0"
+      },
+      "label": "In Progress",
+      "description": "Assigned to an agent or technician and actively being worked on.",
+      "category": "ACTIVE",
+      "sortOrder": 2,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#FEF3C7"
+        },
+        "dark": {
+          "background": "#78350F"
+        }
+      }
+    },
+    {
+      "_id": {
+        "$oid": "9cee18fdf81b373548ee8105"
+      },
+      "label": "On Hold",
+      "description": "Paused pending customer response, parts, or third-party action.",
+      "category": "PENDING",
+      "sortOrder": 3,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#F3E8FF"
+        },
+        "dark": {
+          "background": "#581C87"
+        }
+      }
+    },
+    {
+      "_id": {
+        "$oid": "381e0b2585e024c946150e46"
+      },
+      "label": "Escalated",
+      "description": "SLA breached or high-priority intervention required.",
+      "category": "ALERT",
+      "sortOrder": 4,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#FEE2E2"
+        },
+        "dark": {
+          "background": "#7F1D1D"
+        }
+      }
+    },
+    {
+      "_id": {
+        "$oid": "0689586bfbc622b4fd59023e"
+      },
+      "label": "Resolved",
+      "description": "Work is complete and awaiting final confirmation.",
+      "category": "COMPLETED",
+      "sortOrder": 5,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#DCFCE7"
+        },
+        "dark": {
+          "background": "#14532D"
+        }
+      }
+    },
+    {
+      "_id": {
+        "$oid": "bc1f1bbcc2080dbc13df9248"
+      },
+      "label": "Closed",
+      "description": "Service request is finalized and archived.",
+      "category": "CLOSED",
+      "sortOrder": 6,
+      "isTerminal": true,
+      "theme": {
+        "light": {
+          "background": "#F1F5F9"
+        },
+        "dark": {
+          "background": "#1E293B"
+        }
+      }
+    },
+    {
+      "_id": {
+        "$oid": "cf166957eb9d9739aae38634"
+      },
+      "label": "Reopened",
+      "description": "Request has been submitted and is awaiting triage.",
+      "category": "OPEN",
+      "sortOrder": 1,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#E0F2FE"
+        },
+        "dark": {
+          "background": "#0C4A6E"
+        }
+      }
+    }
+  ]
+}
+jsonTitle: buildings
+[
+  {
+    "_id": {
+      "$oid": "1ebcc549c2e0d8f2707c3609"
+    },
+    "IsActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "Address": "4 Embarcadero Center",
+    "City": "San Francisco",
+    "Street": "CA",
+    "Zip": "94111",
+    "Height": "569\u0027 CTBUH",
+    "Owner": "",
+    "Phone": "",
+    "Description": "A",
+    "SquareFeet": "865420",
+    "BuildingTypes": [
+      {
+        "$oid": "ab943a87961888516b10e55e"
+      },
+      {
+        "$oid": "c9d1aeaf7fcb93360f74dab5"
+      }
+    ]
+  },
+  {
+    "_id": {
+      "$oid": "b28279acd5d9b51ddb30a293"
+    },
+    "IsActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "Address": "2 Embarcadero Center",
+    "City": "San Francisco",
+    "Street": "CA",
+    "Zip": "94111",
+    "Height": "569\u0027 CTBUH",
+    "Owner": "Embarcedero Center Associates",
+    "Phone": "415-828-5130",
+    "Description": "A",
+    "SquareFeet": "725,000 Sq. Ft.",
+    "BuildingTypes": [
+      {
+        "$oid": "ab943a87961888516b10e55e"
+      },
+      {
+        "$oid": "c9d1aeaf7fcb93360f74dab5"
+      }
+    ]
+  },
+  {
+    "_id": {
+      "$oid": "72b970c1436ae7b3fb8e4ad6"
+    },
+    "IsActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "Address": "3 Embarcadero Center",
+    "City": "San Francisco",
+    "Street": "CA",
+    "Zip": "94111",
+    "Height": "569\u0027 CTBUH",
+    "Owner": "",
+    "Phone": "",
+    "Description": "A",
+    "SquareFeet": "708887",
+    "BuildingTypes": [
+      {
+        "$oid": "ab943a87961888516b10e55e"
+      }
+    ]
+  },
+  {
+    "_id": {
+      "$oid": "8f4a05e76db951709a51d501"
+    },
+    "IsActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "Address": "188 Embarcadero",
+    "City": "San Francisco",
+    "Street": "CA",
+    "Zip": "94105",
+    "Height": "569\u0027 CTBUH",
+    "Owner": "",
+    "Phone": "",
+    "Description": "A",
+    "SquareFeet": "85432",
+    "BuildingTypes": [
+      {
+        "$oid": "ab943a87961888516b10e55e"
+      }
+    ]
+  },
+  {
+    "_id": {
+      "$oid": "87c2bbbae3789cda8602008b"
+    },
+    "IsActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "Address": "1 Embarcadero Center",
+    "City": "San Francisco",
+    "Street": "CA",
+    "Zip": "94111",
+    "Height": "569\u0027 CTBUH",
+    "Owner": "One Embarcedero Center Venture/Boston Properties",
+    "Phone": "415-961-1965",
+    "Description": "A",
+    "SquareFeet": "914,264 Sq. Ft.",
+    "BuildingTypes": [
+      {
+        "$oid": "ab943a87961888516b10e55e"
+      }
+    ]
+  }
+]
+
+jsonTitle: buildingTypes
+[
+  {
+    "_id": {
+      "$oid": "c1b0037dafef9b169d86ddb8"
+    },
+    "name": "Garage",
+    "isActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "376b2588413f7b3e9cbab96f"
+    },
+    "name": "Hotel",
+    "isActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "ab943a87961888516b10e55e"
+    },
+    "name": "Office",
+    "isActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "c9d1aeaf7fcb93360f74dab5"
+    },
+    "name": "Retail",
+    "isActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "d0b67f5f2c0e3c3571560e09"
+    },
+    "name": "Restaurant",
+    "isActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "7e819ca16148c18da9473a40"
+    },
+    "name": "Service Commercial",
+    "isActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    }
+  }
+]
+
+jsonTitle: comments
+{
+  "comments": [
+    {
+      "_id": {
+        "$oid": "6c85e91d3bd20328a86e0636"
+      },
+      "resource_id": {
+        "$oid": "0ce15a527424a9665401e022"
+      },
+      "user_id": {
+        "$oid": "87c57c75cc48a4d1a61e36d6"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "This is a sample comment in incident Cloud."
+            }
+          ]
+        }
+      ],
+      "createdAt": {
+        "$date": "2023-02-18T05:35:00.000Z"
+      },
+      "updatedAt": {
+        "$date": "2023-02-18T05:35:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "3aa4526ae332bc051960c6b6"
+      },
+      "resource_id": {
+        "$oid": "0ce15a527424a9665401e022"
+      },
+      "user_id": {
+        "$oid": "87c57c75cc48a4d1a61e36d6"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "This is a sample comment in incident Cloud."
+            }
+          ]
+        }
+      ],
+      "createdAt": {
+        "$date": "2023-02-18T05:35:00.000Z"
+      },
+      "updatedAt": {
+        "$date": "2023-02-18T05:35:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "4594dee3aec33d20ec72e1fa"
+      },
+      "resource_id": {
+        "$oid": "0ce15a527424a9665401e022"
+      },
+      "user_id": {
+        "$oid": "87c57c75cc48a4d1a61e36d6"
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "This is a sample comment in incident Cloud."
+            }
+          ]
+        }
+      ],
+      "createdAt": {
+        "$date": "2023-02-18T05:35:00.000Z"
+      },
+      "updatedAt": {
+        "$date": "2023-02-18T05:35:00.000Z"
+      }
+    }
+  ]
+}
+
+jsonTitle: floors
+[
+  {
+    "_id": {
+      "$oid": "ebe7464df094ac81c47a1b3d"
+    },
+    "isActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "buildingId": {
+      "$oid": "b28279acd5d9b51ddb30a293"
+    },
+    "floorNumber": 1
+  },
+  {
+    "_id": {
+      "$oid": "0c3f6cfbe26a18b90e5115b3"
+    },
+    "isActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "buildingId": {
+      "$oid": "b28279acd5d9b51ddb30a293"
+    },
+    "floorNumber": 17
+  },
+
+  {
+    "_id": {
+      "$oid": "698ad8381574c14b1a7d5fb7"
+    },
+    "id": "698ad8381574c14b1a7d5fb7",
+    "name": "34",
+    "isActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "buildingId": {
+      "$oid": "b28279acd5d9b51ddb30a293"
+    },
+    "floorNumber": 34
+  },
+
+
+  {
+    "_id": {
+      "$oid": "a85892e6bb2762d9f09e30b3"
+    },
+    "isActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "buildingId": {
+      "$oid": "1a53f8c22f584d8d12afa1ab"
+    },
+    "floorNumber": 23
+  },
+  {
+    "_id": {
+      "$oid": "2464416b7eb287c35502233b"
+    },
+    "isActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "buildingId": {
+      "$oid": "ca7d3450e1c5904503c43673"
+    },
+    "floorNumber": 1
+  }
+]
+
+jsonTitle: Incidents
+{
+  "_id": {
+    "$oid": "0e16cb3d9f2c3483530585bd"
+  },
+  "status": "In Progress",
+  "statusFlag": "incident_record",
+  "detectedAt": {
+    "$date": "2023-02-18T18:10:13.477Z"
+  },
+  "resolvedAt": {
+    "$date": "2023-02-18T18:10:13.477Z"
+  },
+  "reportedBy": {
+    "$oid": "33bf1226661a70afed4ab3d7"
+  },
+  "buildingIds": [
+    {
+      "$oid": "e39a8fedf23dbcfd7f80a20f"
+    }
+  ]
+}
+
+jsonTitle: recordStatus
+{
+  "schemaVersion": "1.0.0",
+  "systemName": "RecordStatusColors",
+  "defaultStatus": "NEW",
+  "statuses": [
+    {
+      "_id": {
+        "$oid": "f445f35b31f3f1cc6512289b"
+      },
+      "label": "New",
+      "description": "Request has been submitted and is awaiting triage.",
+      "category": "OPEN",
+      "sortOrder": 1,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#E0F2FE"
+        },
+        "dark": {
+          "background": "#0C4A6E"
+        }
+      }
+    },
+    {
+      "_id": {
+        "$oid": "70bf0edef34756b0321cba6c"
+      },
+      "label": "In Progress",
+      "description": "Assigned to an agent or technician and actively being worked on.",
+      "category": "ACTIVE",
+      "sortOrder": 2,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#FEF3C7"
+        },
+        "dark": {
+          "background": "#78350F"
+        }
+      }
+    },
+    {
+      "_id": {
+        "$oid": "e92fac03c59523e4f648a7c5"
+      },
+      "label": "On Hold",
+      "description": "Paused pending customer response, parts, or third-party action.",
+      "category": "PENDING",
+      "sortOrder": 3,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#F3E8FF"
+        },
+        "dark": {
+          "background": "#581C87"
+        }
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6d1ab91683c5c198e1d72aad"
+      },
+      "label": "Escalated",
+      "description": "SLA breached or high-priority intervention required.",
+      "category": "ALERT",
+      "sortOrder": 4,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#FEE2E2"
+        },
+        "dark": {
+          "background": "#7F1D1D"
+        }
+      }
+    },
+    {
+      "_id": {
+        "$oid": "cde939543105dea0f24be925"
+      },
+      "label": "Resolved",
+      "description": "Work is complete and awaiting final confirmation.",
+      "category": "COMPLETED",
+      "sortOrder": 5,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#DCFCE7"
+        },
+        "dark": {
+          "background": "#14532D"
+        }
+      }
+    },
+    {
+      "_id": {
+        "$oid": "771924fe24a78a69d2139c9a"
+      },
+      "label": "Closed",
+      "description": "Service request is finalized and archived.",
+      "category": "CLOSED",
+      "sortOrder": 6,
+      "isTerminal": true,
+      "theme": {
+        "light": {
+          "background": "#F1F5F9"
+        },
+        "dark": {
+          "background": "#1E293B"
+        }
+      }
+    },
+    {
+      "_id": {
+        "$oid": "913b7fd56c35f9b6f679354e"
+      },
+      "label": "Reopened",
+      "description": "Request has been submitted and is awaiting triage.",
+      "category": "OPEN",
+      "sortOrder": 1,
+      "isTerminal": false,
+      "theme": {
+        "light": {
+          "background": "#E0F2FE"
+        },
+        "dark": {
+          "background": "#0C4A6E"
+        }
+      }
+    }
+  ]
+}
+
+jsonTitle: resourceTracker
+{
+  "_id": {
+    "$oid": "f58f3b6bebff60e73118ba61"
+  },
+  "allocationId": "127b3e18e242dbe1fd138ad0",
+  "sku": "Ladder truck",
+  "productName": "Ladder truck",
+  "status": "IN_TRANSIT",
+  "priority": "HIGH",
+  "sourceFacility": {
+    "_id": {
+      "$oid": "fb43cf8abef2f9eb010fcfb1"
+    },
+    "parentId": {
+      "$oid": "f58f3b6bebff60e73118ba61"
+    }
+  },
+  "destinationStore": {
+    "_id": {
+      "$oid": "1ebcc549c2e0d8f2707c3609"
+    },
+    "parentId": {
+      "$oid": "f58f3b6bebff60e73118ba61"
+    }
+  },
+  "quantities": {
+    "_id": {
+      "$oid": "5b286032809ab60b37c7eed0"
+    },
+    "parentId": {
+      "$oid": "f58f3b6bebff60e73118ba61"
+    },
+    "requested": 1,
+    "allocated": 1,
+    "picked": 1,
+    "inTransit": 1,
+    "received": 0,
+    "backordered": 50
+  },
+  "timestamps": {
+    "_id": {
+      "$oid": "127b3e18e242dbe1fd138ad0"
+    },
+    "parentId": {
+      "$oid": "f58f3b6bebff60e73118ba61"
+    },
+    "createdAt": {
+      "$date": "2026-11-24T14:30:00.000Z"
+    },
+    "allocatedAt": {
+      "$date": "2026-11-24T16:15:22.410Z"
+    },
+    "returnedAt": {
+      "$date": "2026-11-25T08:45:00.000Z"
+    },
+    "lastUpdated": {
+      "$date": "2026-11-25T19:21:00.000Z"
+    }
+  }
+}
+
+jsonTitle: rooms
+[
+  {
+    "_id": {
+      "$oid": "cde939543105dea0f24be925"
+    },
+    "isActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "name": "19-007",
+    "description": "Office",
+    "buildingId": {
+      "$oid": "304425842e3d2176abe26fdd"
+    },
+    "floorId": {
+      "$oid": "bf3bc203e61e592eef1c4dfe"
+    }
+  },
+
+  {
+    "_id": {
+      "$oid": "f77680c7393c26bf40605afa"
+    },
+    "isActive": true,
+    "createdAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2023-02-18T05:35:00.000Z"
+    },
+    "name": "2-002",
+    "description": "Classroom",
+    "buildingId": {
+      "$oid": "304425842e3d2176abe26fdd"
+    },
+    "floorId": {
+      "$oid": "5f74dae4b34eab0fe93f731c"
+    }
+  }
+]
+
+jsonTitle: statusTracker
+{
+  "resources": [
+    {
+      "_id": {
+        "$oid": "6c85e91d3bd20328a86e0636"
+      },
+      "resourceId": {
+        "$oid": "0ce15a527424a9665401e022"
+      },
+      "areastatusId": [
+        {
+          "$oid": "c23111615c62d40a3daf21fc"
+        }
+      ],
+      "recordstatusId": [
+        {
+          "$oid": "b28279acd5d9b51ddb30a293"
+        }
+      ],
+      "createdAt": "ISODate(\u00272023-02-18T05:35:00.000Z\u0027)",
+      "updatedAt": "ISODate(\u00272023-02-18T05:35:00.000Z\u0027)"
+    },
+    {
+      "_id": {
+        "$oid": "3aa4526ae332bc051960c6b6"
+      },
+      "resourceId": {
+        "$oid": "0ce15a527424a9665401e022"
+      },
+      "areastatusId": [
+        {
+          "$oid": "c23111615c62d40a3daf21fc"
+        }
+      ],
+      "recordstatusId": [
+        {
+          "$oid": "b28279acd5d9b51ddb30a293"
+        }
+      ],
+      "createdAt": "ISODate(\u00272023-02-18T05:35:00.000Z\u0027)",
+      "updatedAt": "ISODate(\u00272023-02-18T05:35:00.000Z\u0027)"
+    },
+    {
+      "_id": {
+        "$oid": "4594dee3aec33d20ec72e1fa"
+      },
+      "resourceId": {
+        "$oid": "0ce15a527424a9665401e022"
+      },
+      "areastatusId": [
+        {
+          "$oid": "c23111615c62d40a3daf21fc"
+        }
+      ],
+      "recordstatusId": [
+        {
+          "$oid": "b28279acd5d9b51ddb30a293"
+        }
+      ],
+      "createdAt": "ISODate(\u00272023-02-18T05:35:00.000Z\u0027)",
+      "updatedAt": "ISODate(\u00272023-02-18T05:35:00.000Z\u0027)"
+    }
+  ]
+}

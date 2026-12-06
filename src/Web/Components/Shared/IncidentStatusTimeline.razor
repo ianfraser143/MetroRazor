@@ -1,0 +1,2 @@
+<MudTimeline TimelinePosition="TimelinePosition.Start" Align="TimelineAlign.Start"><ChildContent>@foreach (var item in Items.OrderBy(x => x.CreatedAt)) { <MudTimelineItem Color="Color.Primary"><MudText Typo="Typo.subtitle2">@string.Join(", ", item.RecordStatusIds ?? [])</MudText><MudText Typo="Typo.caption">@item.CreatedAt?.ToLocalTime().ToString("g")</MudText></MudTimelineItem> }</ChildContent></MudTimeline>
+@code { [Parameter] public IReadOnlyList<StatusTracker> Items { get; set; } = []; }

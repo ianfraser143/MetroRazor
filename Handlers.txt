@@ -1,0 +1,96 @@
+
+Generate new files for each File List: using Sample File: as template.
+Name each using example: Create<FileName>CommandHandler.cs.
+replace each instance of "CallerDetails" within Sample File with the corresponding File List name in PascalCase. For example, for "activites", replace "CallerDetails" with "Activites".
+save all results in zip file named "Handlers.zip".
+
+File List:
+    Activites
+    Agencies
+    AgenciesResources
+    AppAccounts
+    AreaStatus
+    Buildings
+    BuildingTypes
+    CallerDetails
+    Comments
+    Dispatch
+    Floors
+    Incidents
+    NFIRS
+    RecordStatus
+    ResourceTracker
+    Rooms
+    StatusTracker
+
+
+Sample File: 
+using BlazorApp.Application.Commands.v2;
+using BlazorApp.Application.Common.v2.Interfaces;
+using LiteBus;
+using BlazorApp.Domain.Models.v2;
+using MongoDB.Driver;
+
+namespace BlazorApp.Application.Handlers.v2
+{
+    public class CreateCallerDetailsCommandHandler : ICommandHandler<CreateCallerDetailsCommand>
+    {
+        private readonly IApplicationDbContext _context;
+        public CreateCallerDetailsCommandHandler(IApplicationDbContext context) => _context = context;
+
+        public async Task HandleAsync(CreateCallerDetailsCommand command)
+        {
+            // Insert the new CallerDetails document into the collection
+            await _context.CallerDetails.InsertOneAsync(command.CallerDetails);
+        }
+    }
+    public class DeleteCallerDetailsCommandHandler : ICommandHandler<DeleteCallerDetailsCommand>
+    {
+        private readonly IApplicationDbContext _context;
+        public DeleteCallerDetailsCommandHandler(IApplicationDbContext context) => _context = context;
+
+        public async Task HandleAsync(DeleteCallerDetailsCommand command)
+        {
+            var filter = Builders<CallerDetails>.Filter.Eq(n => n.Id, command.Id);
+            await _context.CallerDetails.DeleteOneAsync(filter);
+        }
+    }
+
+    public class GetAllCallerDetailsQueryHandler : IQueryHandler<GetAllCallerDetailsQuery, List<CallerDetails>>
+    {
+        private readonly IApplicationDbContext _context;
+        public GetAllCallerDetailsQueryHandler(IApplicationDbContext context) => _context = context;
+
+        public async Task<List<CallerDetails>> HandleAsync(GetAllCallerDetailsQuery query)
+        {
+            // Reuse the existing method on the context
+            return await _context.GetCallerDetailsRecordsAsync();
+        }
+    }
+    public class GetCallerDetailsByIdQueryHandler : IQueryHandler<GetCallerDetailsByIdQuery, CallerDetails?>
+    {
+        private readonly IApplicationDbContext _context;
+        public GetCallerDetailsByIdQueryHandler(IApplicationDbContext context) => _context = context;
+
+        public async Task<CallerDetails?> HandleAsync(GetCallerDetailsByIdQuery query)
+        {
+            var filter = Builders<CallerDetails>.Filter.Eq(n => n.Id, query.Id);
+            return await _context.CallerDetails.Find(filter).FirstOrDefaultAsync();
+        }
+    }
+    public class UpdateCallerDetailsCommandHandler : ICommandHandler<UpdateCallerDetailsCommand>
+    {
+        private readonly IApplicationDbContext _context;
+        public UpdateCallerDetailsCommandHandler(IApplicationDbContext context) => _context = context;
+
+        public async Task HandleAsync(UpdateCallerDetailsCommand command)
+        {
+            var filter = Builders<CallerDetails>.Filter.Eq(n => n.Id, command.CallerDetails.Id);
+            await _context.CallerDetails.ReplaceOneAsync(filter, command.CallerDetails);
+        }
+    }
+}
+
+
+
+

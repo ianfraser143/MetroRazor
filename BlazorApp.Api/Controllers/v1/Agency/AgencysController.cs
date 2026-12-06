@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using BlazorApp.Application.Commands.v1;
 using BlazorApp.Application.Queries.v1;
 using BlazorApp.Domain.Models.v1;
@@ -7,7 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace BlazorApp.Api.Controllers.v1.Agency
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     public class AgencysController : ControllerBase
     {
         private readonly ILiteBus _bus;
@@ -17,7 +19,7 @@ namespace BlazorApp.Api.Controllers.v1.Agency
             _bus = bus;
         }
 
-        // GET: api/agencys
+        // GET: api/v1/agencys
         [HttpGet]
         public async Task<ActionResult<List<Agencys>>> GetAll()
         {
@@ -25,7 +27,7 @@ namespace BlazorApp.Api.Controllers.v1.Agency
             return Ok(result);
         }
 
-        // GET: api/agencys/{id}
+        // GET: api/v1/agencys/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult<Agencys>> GetById(string id)
         {
@@ -35,7 +37,7 @@ namespace BlazorApp.Api.Controllers.v1.Agency
             return Ok(result);
         }
 
-        // POST: api/agencys
+        // POST: api/v1/agencys
         [HttpPost]
         public async Task<ActionResult> Create([FromBody] Agencys agencys)
         {
@@ -43,7 +45,7 @@ namespace BlazorApp.Api.Controllers.v1.Agency
             return CreatedAtAction(nameof(GetById), new { id = agencys._id }, null);
         }
 
-        // PUT: api/agencys/{id}
+        // PUT: api/v1/agencys/{id}
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(string id, [FromBody] Agencys agencys)
         {
@@ -53,7 +55,7 @@ namespace BlazorApp.Api.Controllers.v1.Agency
             return NoContent();
         }
 
-        // DELETE: api/agencys/{id}
+        // DELETE: api/v1/agencys/{id}
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(string id)
         {

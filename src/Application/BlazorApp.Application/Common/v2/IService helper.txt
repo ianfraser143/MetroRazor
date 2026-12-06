@@ -1,0 +1,42 @@
+
+Generate new files for each File List: using Sample File: as template.
+Name each using example: I<FileName>Service.cs.
+replace each instance of "CallerDetails" within Sample File with the corresponding File List name in PascalCase. For example, for "activites", replace "CallerDetails" with "Activites".
+
+File List:
+    Activites
+    Agencies
+    AgenciesResources
+    AppAccounts
+    AreaStatus
+    Buildings
+    BuildingTypes
+    CallerDetails
+    Comments
+    Dispatch
+    Floors
+    Incidents
+    NFIRS
+    RecordStatus
+    ResourceTracker
+    Rooms
+    StatusTracker
+
+
+Sample File: 
+#nullable enable
+using BlazorApp.Domain.Models.v2;
+
+namespace BlazorApp.Application.Common.v2.Interfaces.Services
+{
+    public interface ICallerDetailsService
+    {
+        List<CallerDetails> Get();
+        CallerDetails? Get(string id);
+        CallerDetails Create(CallerDetails callerDetails);
+        void Update(string id, CallerDetails updatedCallerDetails);
+        void Delete(CallerDetails callerDetailsForDeletion);
+        void Delete(string id);
+    }
+}
+

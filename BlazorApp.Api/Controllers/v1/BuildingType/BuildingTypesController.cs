@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using BlazorApp.Application.Commands.v1;
 using BlazorApp.Application.Queries.v1;
 using BlazorApp.Domain.Models.v1;
@@ -7,7 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace BlazorApp.Api.Controllers.v1.BuildingType
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     public class BuildingTypesController : ControllerBase
     {
         private readonly ILiteBus _bus;
@@ -17,7 +19,7 @@ namespace BlazorApp.Api.Controllers.v1.BuildingType
             _bus = bus;
         }
 
-        // GET: api/buildingtypes
+        // GET: api/v1/buildingtypes
         [HttpGet]
         public async Task<ActionResult<List<BuildingTypes>>> GetAll()
         {
@@ -25,7 +27,7 @@ namespace BlazorApp.Api.Controllers.v1.BuildingType
             return Ok(result);
         }
 
-        // GET: api/buildingtypes/{id}
+        // GET: api/v1/buildingtypes/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult<BuildingTypes>> GetById(string id)
         {
@@ -35,7 +37,7 @@ namespace BlazorApp.Api.Controllers.v1.BuildingType
             return Ok(result);
         }
 
-        // POST: api/buildingtypes
+        // POST: api/v1/buildingtypes
         [HttpPost]
         public async Task<ActionResult> Create([FromBody] BuildingTypes buildingtypes)
         {
@@ -43,7 +45,7 @@ namespace BlazorApp.Api.Controllers.v1.BuildingType
             return CreatedAtAction(nameof(GetById), new { id = buildingtypes._id }, null);
         }
 
-        // PUT: api/buildingtypes/{id}
+        // PUT: api/v1/buildingtypes/{id}
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(string id, [FromBody] BuildingTypes buildingtypes)
         {
@@ -53,7 +55,7 @@ namespace BlazorApp.Api.Controllers.v1.BuildingType
             return NoContent();
         }
 
-        // DELETE: api/buildingtypes/{id}
+        // DELETE: api/v1/buildingtypes/{id}
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(string id)
         {

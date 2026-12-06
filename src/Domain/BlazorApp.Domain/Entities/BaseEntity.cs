@@ -1,3 +1,7 @@
+using BlazorApp.Web.Data.Serializers;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+
 namespace BlazorApp.Domain.Entities;
 
 /// <summary>
@@ -5,7 +9,20 @@ namespace BlazorApp.Domain.Entities;
 /// </summary>
 public abstract class BaseEntity
 {
-    public int Id { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+
+    [BsonId]
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string? Id { get; set; }
+
+    [BsonElement("IsActive")]
+    public bool? IsActive { get; set; }
+
+    [BsonElement("createdAt")]
+    [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
+    public DateTime? CreatedAt { get; set; }
+
+    [BsonElement("updatedAt")]
+    [BsonSerializer(typeof(FlexibleDateTimeSerializer))]
     public DateTime? UpdatedAt { get; set; }
 }

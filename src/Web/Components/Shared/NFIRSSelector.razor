@@ -1,0 +1,19 @@
+<MudPaper Class="pa-3"><MudText Typo="Typo.h6">NFIRS codes</MudText><MudTextField @bind-Value="Search" Label="Search codes" /><MudButton OnClick="SearchCodes" Variant="Variant.Outlined">Search</MudButton><MudList T="string">
+        @foreach (var code in Results)
+        {
+            <MudListItem T="string"><MudCheckBox T="bool" Checked="@SelectedIds.Contains(code.Id!)" CheckedChanged="@((bool value) => Toggle(code.Id!, value))" />@($"{code.system} {code.field}")</MudListItem>
+        }
+</MudList></MudPaper>
+
+@code {
+    [Parameter] public List<string> SelectedIds { get; set; } = [];
+    [Inject] private IDMSRepository Repository { get; set; } = default!;
+    private string? Search;
+    private List<NFIRS> Results = [];
+    private async Task SearchCodes() => Results = await Repository.SearchNFIRSAsync(Search);
+    private void Toggle(string id, bool selected)
+    {
+        if (selected && !SelectedIds.Contains(id)) SelectedIds.Add(id);
+        else if (!selected) SelectedIds.Remove(id);
+    }
+}

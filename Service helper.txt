@@ -1,0 +1,93 @@
+
+Generate new files for each File List: using Sample File: as template  in C:\Users\Litt_\source\repos\MetroRazor\src\Application\BlazorApp.Application\Services\v3\.
+Name each using example: <FileName>Service.cs.
+replace each instance of "CallerDetails" within Sample File with the corresponding File List name in PascalCase. For example, for "activites", replace "CallerDetails" with "Activites".
+
+File List:
+    activites
+    agencies
+    agenciesResources
+    appAccounts
+    areaStatus
+    buildings
+    buildingTypes
+    callerdetails
+    comments
+    dispatch
+    floors
+    Incidents
+    nfirs
+    recordStatus
+    resourceTracker
+    rooms
+    statusTracker
+
+
+Sample File: 
+#nullable enable
+using BlazorApp.Application.Common.v2.Interfaces;
+using BlazorApp.Application.Common.v2.Interfaces.Services;
+using BlazorApp.Domain.Models.v2;
+using MongoDB.Driver;
+
+namespace BlazorApp.Application.Services.v2
+{
+    public class CallerDetailsService : ICallerDetailsService
+    {
+        private readonly IApplicationDbContext _context;
+
+        public CallerDetailsService(IApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        public List<CallerDetails> Get()
+        {
+            return _context.CallerDetails.Find(FilterDefinition<CallerDetails>.Empty).ToList();
+        }
+
+        public CallerDetails? Get(string id)
+        {
+            return _context.CallerDetails.Find(x => x._id == id).FirstOrDefault();
+        }
+
+        public CallerDetails Create(CallerDetails callerDetails)
+        {
+            _context.CallerDetails.InsertOne(callerDetails);
+            return callerDetails;
+        }
+
+        public void Update(string id, CallerDetails updatedCallerDetails)
+        {
+            _context.CallerDetails.ReplaceOne(x => x._id == id, updatedCallerDetails);
+        }
+
+        public void Delete(CallerDetails callerDetailsForDeletion)
+        {
+            if (callerDetailsForDeletion._id != null)
+            {
+                Delete(callerDetailsForDeletion._id);
+            }
+        }
+
+        public void Delete(string id)
+        {
+            _context.CallerDetails.DeleteOne(x => x._id == id);
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

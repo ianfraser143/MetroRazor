@@ -2,13 +2,13 @@ using BlazorApp.Application;
 using BlazorApp.Domain.Models.v1;
 using BlazorApp.Infrastructure;
 using BlazorApp.Infrastructure.Services;
-using BlazorApp.Web;
 using BlazorApp.Web.Components;
 using BlazorApp.Web.Components.Account;
 using BlazorApp.Web.Data;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.Hosting;
+using MudBlazor.Services;
 using System.IO;
 
 
@@ -23,6 +23,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddMudServices();
 
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityRedirectManager>();

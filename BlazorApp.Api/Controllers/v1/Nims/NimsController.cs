@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using BlazorApp.Application.Commands.v1;
 using BlazorApp.Application.Queries.v1;
 
@@ -8,7 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace BlazorApp.Api.Controllers.v1
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     public class NimsController : ControllerBase
     {
         private readonly ILiteBus _bus;
@@ -18,7 +20,7 @@ namespace BlazorApp.Api.Controllers.v1
             _bus = bus;
         }
 
-        // GET: api/nims
+        // GET: api/v1/nims
         [HttpGet]
         public async Task<ActionResult<List<Nims>>> GetAll()
         {
@@ -26,7 +28,7 @@ namespace BlazorApp.Api.Controllers.v1
             return Ok(result);
         }
 
-        // GET: api/nims/{id}
+        // GET: api/v1/nims/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult<Nims>> GetById(string id)
         {
@@ -36,7 +38,7 @@ namespace BlazorApp.Api.Controllers.v1
             return Ok(result);
         }
 
-        // POST: api/nims
+        // POST: api/v1/nims
         [HttpPost]
         public async Task<ActionResult> Create([FromBody] Nims nims)
         {
@@ -44,7 +46,7 @@ namespace BlazorApp.Api.Controllers.v1
             return CreatedAtAction(nameof(GetById), new { id = nims._id }, null);
         }
 
-        // PUT: api/nims/{id}
+        // PUT: api/v1/nims/{id}
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(string id, [FromBody] Nims nims)
         {
@@ -54,7 +56,7 @@ namespace BlazorApp.Api.Controllers.v1
             return NoContent();
         }
 
-        // DELETE: api/nims/{id}
+        // DELETE: api/v1/nims/{id}
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(string id)
         {

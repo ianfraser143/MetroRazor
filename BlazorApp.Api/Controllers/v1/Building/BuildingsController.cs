@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using BlazorApp.Application.Commands.v1;
 using BlazorApp.Application.Queries.v1;
 using BlazorApp.Domain.Models.v1;
@@ -7,7 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace BlazorApp.Api.Controllers.v1.Building
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     public class BuildingsController : ControllerBase
     {
         private readonly ILiteBus _bus;
@@ -17,7 +19,7 @@ namespace BlazorApp.Api.Controllers.v1.Building
             _bus = bus;
         }
 
-        // GET: api/buildings
+        // GET: api/v1/buildings
         [HttpGet]
         public async Task<ActionResult<List<Buildings>>> GetAll()
         {
@@ -25,7 +27,7 @@ namespace BlazorApp.Api.Controllers.v1.Building
             return Ok(result);
         }
 
-        // GET: api/buildings/{id}
+        // GET: api/v1/buildings/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult<Buildings>> GetById(string id)
         {
@@ -35,7 +37,7 @@ namespace BlazorApp.Api.Controllers.v1.Building
             return Ok(result);
         }
 
-        // POST: api/buildings
+        // POST: api/v1/buildings
         [HttpPost]
         public async Task<ActionResult> Create([FromBody] Buildings buildings)
         {
@@ -43,7 +45,7 @@ namespace BlazorApp.Api.Controllers.v1.Building
             return CreatedAtAction(nameof(GetById), new { id = buildings._id }, null);
         }
 
-        // PUT: api/buildings/{id}
+        // PUT: api/v1/buildings/{id}
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(string id, [FromBody] Buildings buildings)
         {
@@ -53,7 +55,7 @@ namespace BlazorApp.Api.Controllers.v1.Building
             return NoContent();
         }
 
-        // DELETE: api/buildings/{id}
+        // DELETE: api/v1/buildings/{id}
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(string id)
         {

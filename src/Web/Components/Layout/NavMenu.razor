@@ -18,30 +18,7 @@
             </NavLink>
         </div>
 
-@*         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
-        </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
-        </div> *@
-
-
-@*         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="nimz">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Nimz
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="note">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Notes
-            </NavLink>
-        </div> *@
         
         <div class="nav-item px-3">
             <input type="checkbox" id="dms-checkbox" class="admintools-toggle" checked="@isAdminToolsExpanded" />
@@ -57,7 +34,73 @@
                 <NavLink class="nav-link py-1" href="dms/callerdetails">
                     <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> caller details
                 </NavLink>
+                <NavLink class="nav-link py-1" href="dms/activites">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> activites
+                </NavLink>
+                <NavLink class="nav-link py-1" href="dms/agencies">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> agencies
+                </NavLink>
+                <NavLink class="nav-link py-1" href="dms/agenciesresources">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> agencies resources
+                </NavLink>
+                <NavLink class="nav-link py-1" href="dms/appaccounts">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> app accounts
+                </NavLink>
+                <NavLink class="nav-link py-1" href="dms/areastatus">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> area status
+                </NavLink>
+                <NavLink class="nav-link py-1" href="dms/buildings">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> buildings
+                </NavLink>
+                <NavLink class="nav-link py-1" href="dms/buildingtypes">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> building types
+                </NavLink>
+                <NavLink class="nav-link py-1" href="dms/comments">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> comments
+                </NavLink>
+                <NavLink class="nav-link py-1" href="dms/dispatch">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> dispatch
+                </NavLink>
+                <NavLink class="nav-link py-1" href="dms/floors">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> floors
+                </NavLink>
+                <NavLink class="nav-link py-1" href="dms/incidents">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> incidents
+                </NavLink>
+                <NavLink class="nav-link py-1" href="dms/nfirs">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> nfirs
+                </NavLink>
+                <NavLink class="nav-link py-1" href="dms/recordstatus">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> record status
+                </NavLink>
+                <NavLink class="nav-link py-1" href="dms/resourcetracker">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> resource tracker
+                </NavLink>
+                <NavLink class="nav-link py-1" href="dms/rooms">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> rooms
+                </NavLink>
+                <NavLink class="nav-link py-1" href="dms/statustracker">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> status tracker
+                </NavLink>
 
+            </div>
+        </div>
+        <div class="nav-item px-3">
+            <input type="checkbox" id="incident-portal-checkbox" class="admintools-toggle" checked="@isIncidentPortalExpanded" />
+            <label for="incident-portal-checkbox" class="nav-link admintools-header mb-0" @onclick="ToggleIncidentPortal">
+                <span class="bi bi-exclamation-triangle-fill-nav-menu" aria-hidden="true"></span> Incident Portal
+                <span class="ms-auto arrow">▸</span>
+            </label>
+            <div class="ps-3 flex-column admintools-menu">
+                <NavLink class="nav-link py-1" href="incident-management">
+                    <span class="bi bi-speedometer2" aria-hidden="true"></span> Incident Management
+                </NavLink>
+                <NavLink class="nav-link py-1" href="incident-management">
+                    <span class="bi bi-list-check" aria-hidden="true"></span> home
+                </NavLink>
+                <NavLink class="nav-link py-1" href="incident-management/admin/statuses">
+                    <span class="bi bi-list-check" aria-hidden="true"></span> Status Administration
+                </NavLink>
             </div>
         </div>
         <div class="nav-item px-3">
@@ -161,9 +204,15 @@
     private string? currentUrl;
     private bool isAdminToolsExpanded = false;
     private bool isDMSToolsExpanded = false;
+    private bool isIncidentPortalExpanded = false;
     private void ToggleDMSTools()
     {
         isDMSToolsExpanded = !isDMSToolsExpanded;
+    }
+
+    private void ToggleIncidentPortal()
+    {
+        isIncidentPortalExpanded = !isIncidentPortalExpanded;
     }
 
 
@@ -181,6 +230,10 @@
         {
             isAdminToolsExpanded = true;
         }
+        if (currentUrl?.StartsWith("incident-management", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            isIncidentPortalExpanded = true;
+        }
         NavigationManager.LocationChanged += OnLocationChanged;
     }
 
@@ -190,6 +243,10 @@
         if (currentUrl?.StartsWith("admintools", StringComparison.OrdinalIgnoreCase) == true)
         {
             isAdminToolsExpanded = true;
+        }
+        if (currentUrl?.StartsWith("incident-management", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            isIncidentPortalExpanded = true;
         }
         StateHasChanged();
     }

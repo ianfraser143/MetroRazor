@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using BlazorApp.Application.Commands.v1;
 using BlazorApp.Application.Queries.v1;
 using BlazorApp.Domain.Models.v1;
@@ -7,7 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace BlazorApp.Api.Controllers.v1.Event
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     public class EventsController : ControllerBase
     {
         private readonly ILiteBus _bus;
@@ -17,7 +19,7 @@ namespace BlazorApp.Api.Controllers.v1.Event
             _bus = bus;
         }
 
-        // GET: api/events
+        // GET: api/v1/events
         [HttpGet]
         public async Task<ActionResult<List<Events>>> GetAll()
         {
@@ -25,7 +27,7 @@ namespace BlazorApp.Api.Controllers.v1.Event
             return Ok(result);
         }
 
-        // GET: api/events/{id}
+        // GET: api/v1/events/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult<Events>> GetById(string id)
         {
@@ -35,7 +37,7 @@ namespace BlazorApp.Api.Controllers.v1.Event
             return Ok(result);
         }
 
-        // POST: api/events
+        // POST: api/v1/events
         [HttpPost]
         public async Task<ActionResult> Create([FromBody] Events events)
         {
@@ -43,7 +45,7 @@ namespace BlazorApp.Api.Controllers.v1.Event
             return CreatedAtAction(nameof(GetById), new { id = events._id }, null);
         }
 
-        // PUT: api/events/{id}
+        // PUT: api/v1/events/{id}
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(string id, [FromBody] Events events)
         {
@@ -53,7 +55,7 @@ namespace BlazorApp.Api.Controllers.v1.Event
             return NoContent();
         }
 
-        // DELETE: api/events/{id}
+        // DELETE: api/v1/events/{id}
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(string id)
         {

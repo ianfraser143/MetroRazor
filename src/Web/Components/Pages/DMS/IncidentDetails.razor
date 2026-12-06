@@ -1,0 +1,22 @@
+@page "/incident-management/incidents/{IncidentId}"
+@rendermode InteractiveServer
+@inject IncidentManagementService IncidentService
+
+<MudContainer MaxWidth="MaxWidth.False" Class="pa-4">@if (_loading) { <MudProgressLinear Indeterminate Color="Color.Primary" /> }
+    else if (_details is null) { <div>Incident not found.</div> }
+    else
+    {
+        <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4"><MudText Typo="Typo.h4">Incident @IncidentId</MudText><MudStack Row><MudButton OnClick="CloseAsync" Color="Color.Error">Close</MudButton><MudButton OnClick="ReopenAsync" Color="Color.Warning">Reopen</MudButton></MudStack></MudStack>
+        <IncidentSummaryCard Incident="_details.Catalog.Incident" />
+        <MudTabs Rounded Elevation="1" Class="mt-4"><MudTabPanel Text="Activities"><ActivityGrid Activities="_details.Catalog.Activities" /></MudTabPanel><MudTabPanel Text="Resources"><ResourceAssignmentPanel IncidentId="IncidentId" Resources="_details.Catalog.AssignedResources" /></MudTabPanel><MudTabPanel Text="Status history"><IncidentStatusTimeline Items="_details.StatusHistory" /></MudTabPanel><MudTabPanel Text="Comments"><IncidentCommentsPanel Comments="_details.Comments" /></MudTabPanel><MudTabPanel Text="NFIRS"><NFIRSSelector SelectedIds="_details.Catalog.NfirsRecords.Select(x => x.Id!).ToList()" /></MudTabPanel><MudTabPanel Text="Audit history"><MudText Class="pa-4">Status transitions and workflow actions are recorded in the status history.</MudText></MudTabPanel></MudTabs>
+    }
+</MudContainer>
+
+@code {
+    [Parameter] public string IncidentId { get; set; } = string.Empty;
+    private IncidentDetailsViewModel? _details;
+    private bool _loading;
+    protected override async Task OnParametersSetAsync() { _loading = true; _details = await IncidentService.GetDetailsAsync(IncidentId); _loading = false; }
+    private async Task CloseAsync() { await IncidentService.CloseAsync(IncidentId, "current-user"); await OnParametersSetAsync(); }
+    private async Task ReopenAsync() { await IncidentService.ReopenAsync(IncidentId, "current-user"); await OnParametersSetAsync(); }
+}

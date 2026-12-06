@@ -1,0 +1,65 @@
+Generate a new, verbosely detailed repository named DMSRepository using the existing pattern, models, handlers, queries, commands, DTOs, and MongoDB structure as the baseline.
+
+Implement full DMS (Department Management System) functionality including:
+
+1. Incident Catalog
+   - Get all incidents with complete details, status history, location, building, floor, room, assigned resources, comments, NFIRS, activities, and related entities.
+   - Support pagination, sorting, filtering, and detailed retrieval.
+
+2. Building Catalog
+   - Get all buildings with complete details, status, location, floor hierarchy, room hierarchy, active incidents, activities, and assigned resources.
+
+3. Resource Tracker Catalog
+   - Get all resources with complete details, status, agency ownership, assignments, availability, incident assignments, and location tracking.
+
+4. Search & Filtering
+   - Search incidents by active status, status history, location, building, floor, room, NFIRS, assigned resources, agency, date range, and keyword.
+   - Search buildings by active status, location, assigned incidents, assigned resources, and keyword.
+   - Search resources by status, agency, assignment, location, and keyword.
+
+5. Activity Management
+   - Allow AppAccounts users to create and submit incidents.
+   - When creating an incident:
+     - Create a new incident if the building has no active activities and all prior activities are completed.
+     - If an active incident already exists for the building, create a child activity linked to the existing incident.
+   - Allow creation of parent and child activities.
+   - Allow assignment of a single primary building to incident intake.
+   - Allow assignment of buildings, floors, and rooms to incidents and activities.
+   - Allow comments on incidents and activities.
+   - Allow NFIRS assignment to incidents and activities.
+   - Allow inventory/resource assignment using AgenciesResources and ResourceTracker.
+   - Copy initial incident details as default values for newly created activities.
+   - Maintain complete parent/child relationship tracking.
+
+6. Resource Assignment
+   - Assign and unassign resources to incidents and activities.
+   - Track active, pending, completed, and historical assignments.
+   - Support agency-owned resources and shared resources.
+
+7. Status Tracking
+   - Integrate RecordStatus and StatusTracker.
+   - Automatically record status changes and status history.
+   - Maintain complete audit trail.
+   - Provide administrative status management endpoints.
+   - Support active, pending, completed, cancelled, archived, and custom statuses.
+
+8. Incident Comments
+   - Create, update, delete, and retrieve comments.
+   - Support threaded comments for incidents and activities.
+   - Track author and timestamp information.
+
+Generate all required:
+- Domain models
+- Repository interfaces
+- Repository implementations
+- Commands
+- Queries
+- Handlers
+- DTOs
+- Validation
+- Dependency Injection registration
+- MongoDB mappings
+- Controller endpoints
+- Service registrations
+
+Follow the architecture and coding patterns used by the existing Reference repositories and generate production-ready code with verbose XML documentation and comments throughout.

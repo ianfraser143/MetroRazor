@@ -1,7 +1,11 @@
+using BlazorApp.Domain.Entities;
+
 namespace BlazorApp.Domain.Models.v2
 {
-    public class Dispatch
+    public class Dispatch : BaseEntity
     {
+
+
         public string dispatch_id { get; set; }
         public DateTime timestamp { get; set; }
         public string incident_type { get; set; }
@@ -13,8 +17,10 @@ namespace BlazorApp.Domain.Models.v2
 
     }
 
-    public class Location
+    public class Location : BaseEntity
     {
+
+
         public string building_name { get; set; }
         public string address { get; set; }
         public string city { get; set; }
@@ -25,8 +31,10 @@ namespace BlazorApp.Domain.Models.v2
         public string suite { get; set; }
     }
 
-    public class Caller_Details
+    public class Caller_Details : BaseEntity
     {
+
+
         public string source { get; set; }
         public string report { get; set; }
     }

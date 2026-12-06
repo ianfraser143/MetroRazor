@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using BlazorApp.Application.Commands.v1;
 using BlazorApp.Application.Queries.v1;
 using BlazorApp.Domain.Models.v1;
@@ -7,7 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace BlazorApp.Api.Controllers.v1.StatusOption
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     public class StatusOptionsController : ControllerBase
     {
         private readonly ILiteBus _bus;
@@ -17,7 +19,7 @@ namespace BlazorApp.Api.Controllers.v1.StatusOption
             _bus = bus;
         }
 
-        // GET: api/statusoptions   
+        // GET: api/v1/statusoptions   
         [HttpGet]
         public async Task<ActionResult<List<StatusOptions>>> GetAll()
         {
@@ -25,7 +27,7 @@ namespace BlazorApp.Api.Controllers.v1.StatusOption
             return Ok(result);
         }
 
-        // GET: api/statusoptions/{id}
+        // GET: api/v1/statusoptions/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult<StatusOptions>> GetById(string id)
         {
@@ -35,7 +37,7 @@ namespace BlazorApp.Api.Controllers.v1.StatusOption
             return Ok(result);
         }
 
-        // POST: api/statusoptions
+        // POST: api/v1/statusoptions
         [HttpPost]
         public async Task<ActionResult> Create([FromBody] StatusOptions statusOptions)
         {
@@ -43,7 +45,7 @@ namespace BlazorApp.Api.Controllers.v1.StatusOption
             return CreatedAtAction(nameof(GetById), new { id = statusOptions._id }, null);
         }
 
-        // PUT: api/statusoptions/{id}
+        // PUT: api/v1/statusoptions/{id}
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(string id, [FromBody] StatusOptions statusOptions)
         {
@@ -53,7 +55,7 @@ namespace BlazorApp.Api.Controllers.v1.StatusOption
             return NoContent();
         }
 
-        // DELETE: api/statusoptions/{id}
+        // DELETE: api/v1/statusoptions/{id}
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(string id)
         {

@@ -14,8 +14,23 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlazorApp.Tests", "src\Test
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "application", "application", "{8CC71CDE-BD87-41DC-B425-838674A4C255}"
 	ProjectSection(SolutionItems) = preProject
+		Api.txt = Api.txt
+		Command.txt = Command.txt
+		dmsRazor.txt = dmsRazor.txt
+		DMSStore.txt = DMSStore.txt
+		DMSStoreMongo.txt = DMSStoreMongo.txt
+		DTO.txt = DTO.txt
+		Handlers.txt = Handlers.txt
+		helper.txt = helper.txt
 		hexstrings.txt = hexstrings.txt
+		iQueries.txt = iQueries.txt
+		src\Application\BlazorApp.Application\Common\v2\IService helper.txt = src\Application\BlazorApp.Application\Common\v2\IService helper.txt
+		Mappin2.txt = Mappin2.txt
+		mapping.txt = mapping.txt
 		readme.txt = readme.txt
+		repoCommand.txt = repoCommand.txt
+		Service helper.txt = Service helper.txt
+		TextFile1.txt = TextFile1.txt
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlazorApp.Api", "BlazorApp.Api\BlazorApp.Api.csproj", "{AA893D8C-A545-43C2-A044-7307A445BA4D}"

@@ -1,0 +1,364 @@
+@page "/dms/statustracker"
+@rendermode InteractiveServer
+@using BlazorApp.Application.Common.v2.Interfaces.Services
+@using BlazorApp.Web.Components.Shared
+@using BlazorApp.Web.Data
+@using EntityItem = BlazorApp.Domain.Models.v2.StatusTracker
+@inject IStatusTrackerService DataService
+
+<PageTitle>Status Tracker - Admin Tools</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.False" Class="pa-4">
+    <MudStack Row="true">
+        <div>
+            <MudText Typo="Typo.h4">
+                <span class="bi bi-calendar-event me-2 text-primary" aria-hidden="true"></span>Status Tracker Data
+            </MudText>
+            <p class="text-muted mb-0">
+                Pulling Status Tracker data via <code>IStatusTrackerService</code>.
+            </p>
+        </div>
+        <MudStack Row="true">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" @onclick="LoadDataAsync" disabled="@isLoading">
+                <span aria-hidden="true"></span>Refresh
+            </MudButton>
+        </MudStack>
+    </MudStack>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div role="alert">
+            <MudStack Row="true">
+                <i class="bi bi-exclamation-triangle-fill fs-5 me-2 text-warning"></i>
+                <div>
+                    <strong>Notice:</strong> @errorMessage
+                </div>
+<MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" />
+            </MudStack>
+        </div>
+    }
+
+    @if (isLoading)
+    {
+        <MudPaper Class="pa-3" Elevation="1">
+            <div role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h5>Loading Events records...</h5>
+        </MudPaper>
+    }
+    else if (records == null || records.Count == 0)
+    {
+        <MudPaper Class="pa-3" Elevation="1">
+            <div class="mb-3">
+                <i class="bi bi-inbox text-muted display-4"></i>
+            </div>
+            <h4>No Events records found</h4>
+            <p class="text-muted">The Events data is currently empty or could not be loaded.</p>
+        </MudPaper>
+    }
+    else
+    {
+        <!-- Summary Stats Cards -->
+        <MudGrid Spacing="2">
+            <MudItem xs="12">
+                <MudPaper Class="pa-3" Elevation="1">
+                    <MudPaper Class="pa-3" Elevation="1">
+                        <small class="text-muted text-uppercase fw-semibold">Total Records</small>
+                        <div class="h4 mb-0 fw-bold">@records.Count</div>
+                    </MudPaper>
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12">
+                <MudPaper Class="pa-3" Elevation="1">
+                    <MudPaper Class="pa-3" Elevation="1">
+                        <small class="text-muted text-uppercase fw-semibold">Active</small>
+                        <div class="h4 mb-0 fw-bold text-success">@records.Count(r => r.IsActive == true)</div>
+                    </MudPaper>
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12">
+                <MudPaper Class="pa-3" Elevation="1">
+                    <MudPaper Class="pa-3" Elevation="1">
+                        <small class="text-muted text-uppercase fw-semibold">Inactive</small>
+                        <div class="h4 mb-0 fw-bold text-secondary">@records.Count(r => r.IsActive != true)</div>
+                    </MudPaper>
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12">
+                <MudPaper Class="pa-3" Elevation="1">
+                    <MudPaper Class="pa-3" Elevation="1">
+                        <small class="text-muted text-uppercase fw-semibold">Filtered Matches</small>
+                        <div class="h4 mb-0 fw-bold text-primary">@FilteredRecords.Count()</div>
+                    </MudPaper>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+
+        <!-- Filter and Search Bar -->
+        <MudPaper Class="pa-3" Elevation="1">
+            <MudPaper Class="pa-3" Elevation="1">
+                <MudGrid Spacing="2">
+                    <MudItem xs="12">
+                        <div>
+                            <span>
+                                <i class="bi bi-search text-muted"></i>
+                            </span>
+                            <MudTextField T="string" @bind-Value="searchTerm" Placeholder="Search by ID, Created, Modified..." Immediate="true" />
+                        </div>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudSelect T="string" @bind-Value="statusFilter" Label="Status"><MudSelectItem Value="@("all")">All Statuses</MudSelectItem><MudSelectItem Value="@("active")">Active Only</MudSelectItem><MudSelectItem Value="@("inactive")">Inactive Only</MudSelectItem></MudSelect>
+                    </MudItem>
+                    <MudItem xs="12">
+                        @if (!string.IsNullOrWhiteSpace(searchTerm) || statusFilter != "all")
+                        {
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" @onclick="ResetFilters">
+                                <i class="bi bi-x-circle me-1"></i>Clear
+                            </MudButton>
+                        }
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </MudPaper>
+
+        <!-- Pagination (visible when records exist) -->
+        <Pagination TotalItems="FilteredRecords.Count()"
+                    PageSize="PageSize"
+                    CurrentPage="CurrentPage"
+                    OnPageChanged="OnPageChanged" />
+
+        <!-- Records Table -->
+        <MudPaper Class="pa-3" Elevation="1">
+            <div>
+                <MudTable Items="PagedRecords" Hover="true" Dense="true">
+                    <HeaderContent>
+                            <MudTh>Status</MudTh>
+                            <MudTh>ID</MudTh>
+                            <MudTh>Created Date</MudTh>
+                            <MudTh>Modified Date</MudTh>
+                            <MudTh>Actions</MudTh>
+                        </HeaderContent>
+                    <RowTemplate Context="record">
+                        
+                            @{ var isSelected = selectedRecord?.Id == record.Id; }
+                            
+                                <MudTd>
+                                    @if (record.IsActive == true)
+                                    {
+                                        <span><i class="bi bi-check-circle me-1"></i>Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span><i class="bi bi-x-circle me-1"></i>Inactive</span>
+                                    }
+                                </MudTd>
+                                <MudTd>
+                                    <span class="font-monospace fw-semibold">@(record.Id?.Length > 12 ? record.Id.Substring(0, 12) + "..." : record.Id ?? "-")</span>
+                                </MudTd>
+                                <MudTd>
+                                    <span class="small text-muted">@(record.CreatedAt != null ? record.CreatedAt.ToString() : "-")</span>
+                                </MudTd>
+                                <MudTd>
+                                    <span class="small text-muted">@(record.UpdatedAt != null ? record.UpdatedAt.ToString() : "-")</span>
+                                </MudTd>
+                                <MudTd class="text-end">
+                                    <MudButton Variant="Variant.Outlined" Color="Color.Secondary" @onclick="() => ToggleDetails(record)">
+                                        @(isSelected ? "Hide" : "Details")
+                                    </MudButton>
+                                </MudTd>
+                            @if (isSelected && selectedRecord != null)
+                            {
+                                <MudTd ColSpan="5">
+                                        <MudPaper Class="pa-3" Elevation="1">
+                                            <MudPaper Class="pa-3" Elevation="1">
+                                                <h6 class="mb-0 fw-bold"><i></i>Details: @selectedRecord.Id</h6>
+<MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" />
+                                            </MudPaper>
+                                            <MudPaper Class="pa-3" Elevation="1">
+                                                <MudGrid Spacing="2">
+                                                    <MudItem xs="12">
+                                                        <h6 class="text-muted fw-bold">Document Info</h6>
+                                                        <ul class="list-group list-group-flush small">
+                                                            <li>
+                                                                <span class="text-muted">Document ID (_id):</span>
+                                                                <span class="font-monospace fw-bold">@selectedRecord.Id</span>
+                                                            </li>
+                                                            <li>
+                                                                <span class="text-muted">Id:</span>
+                                                                <span class="font-monospace">@selectedRecord.Id</span>
+                                                            </li>
+                                                            <li>
+                                                                <span class="text-muted">IsActive:</span>
+                                                                <span>@(selectedRecord.IsActive == true ? "True" : "False")</span>
+                                                            </li>
+                                                            <li>
+                                                                <span class="text-muted">CreateDate:</span>
+                                                                <span>@(selectedRecord.CreatedAt?.ToString() ?? "null")</span>
+                                                            </li>
+                                                            <li>
+                                                                <span class="text-muted">ModifiedDate:</span>
+                                                                <span>@(selectedRecord.UpdatedAt?.ToString() ?? "null")</span>
+                                                            </li>
+                                                            <li>
+                                                                <span class="text-muted">ResourceId:</span>
+                                                                <span>@(selectedRecord.ResourceId.ToString() ?? "null")</span>
+                                                            </li>
+                                                            <li>
+                                                                <span class="text-muted">AreaStatusIds:</span>
+                                                                <div class="w-100 mt-1">
+                                                                    <MudButton Variant="Variant.Filled" Color="Color.Primary" type="button" @onclick='() => ToggleSection("collapse-statustracker-areastatusids")'>
+                                                                        <i class="bi bi-collection"></i>
+                                                                        <span>View AreaStatusIds</span>
+                                                                        <span>@(selectedRecord.AreaStatusIds?.Count() ?? 0)</span>
+                                                                    </MudButton>
+                                                                    @if (expandedSections.Contains("collapse-statustracker-areastatusids")) { <div class="mt-2">
+                                                                        <MudPaper Class="pa-3" Elevation="1">
+                                                                            @if (selectedRecord.AreaStatusIds != null && selectedRecord.AreaStatusIds.Any())
+                                                                            {
+                                                                                <ul class="mb-0 ps-3">
+                                                                                    @foreach (var item in selectedRecord.AreaStatusIds)
+                                                                                    {
+                                                                                        <li class="font-monospace">@item</li>
+                                                                                    }
+                                                                                </ul>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <span class="text-muted">No items</span>
+                                                                            }
+                                                                        </MudPaper>
+                                                                    </div> }
+                                                                </div>
+                                                            </li>
+                                                            <li>
+                                                                <span class="text-muted">RecordStatusIds:</span>
+                                                                <div class="w-100 mt-1">
+                                                                    <MudButton Variant="Variant.Filled" Color="Color.Primary" type="button" @onclick='() => ToggleSection("collapse-statustracker-recordstatusids")'>
+                                                                        <i class="bi bi-collection"></i>
+                                                                        <span>View RecordStatusIds</span>
+                                                                        <span>@(selectedRecord.RecordStatusIds?.Count() ?? 0)</span>
+                                                                    </MudButton>
+                                                                    @if (expandedSections.Contains("collapse-statustracker-recordstatusids")) { <div class="mt-2">
+                                                                        <MudPaper Class="pa-3" Elevation="1">
+                                                                            @if (selectedRecord.RecordStatusIds != null && selectedRecord.RecordStatusIds.Any())
+                                                                            {
+                                                                                <ul class="mb-0 ps-3">
+                                                                                    @foreach (var item in selectedRecord.RecordStatusIds)
+                                                                                    {
+                                                                                        <li class="font-monospace">@item</li>
+                                                                                    }
+                                                                                </ul>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <span class="text-muted">No items</span>
+                                                                            }
+                                                                        </MudPaper>
+                                                                    </div> }
+                                                                </div>
+                                                            </li>
+                                                        </ul>
+                                                    </MudItem>
+                                                </MudGrid>
+                                            </MudPaper>
+                                        </MudPaper>
+                                    </MudTd>
+                                
+                            }
+</RowTemplate>
+                </MudTable>
+            </div>
+        </MudPaper>
+    }
+</MudContainer>
+
+@code {
+    private List<EntityItem>? records;
+    private bool isLoading = true;
+    private string? errorMessage;
+    private string searchTerm = string.Empty;
+    private string statusFilter = "all";
+    private EntityItem? selectedRecord;
+    private readonly HashSet<string> expandedSections = new(StringComparer.Ordinal);
+    private const int PageSize = 10;
+    private int CurrentPage = 1;
+
+    private IEnumerable<EntityItem> FilteredRecords
+    {
+        get
+        {
+            if (records == null) return Enumerable.Empty<EntityItem>();
+            return records.Where(r =>
+            {
+                if (statusFilter == "active" && r.IsActive != true) return false;
+                if (statusFilter == "inactive" && r.IsActive == true) return false;
+                if (!string.IsNullOrWhiteSpace(searchTerm))
+                {
+                    var term = searchTerm.Trim();
+                    var matchId = r.Id?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
+                    var matchModelId = r.Id?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
+                    var matchCreate = r.CreatedAt?.ToString().Contains(term, StringComparison.OrdinalIgnoreCase) == true;
+                    var matchModified = r.UpdatedAt?.ToString().Contains(term, StringComparison.OrdinalIgnoreCase) == true;
+                    return matchId || matchModelId || matchCreate || matchModified;
+                }
+                return true;
+            });
+        }
+    }
+
+    private IEnumerable<EntityItem> PagedRecords => FilteredRecords.Skip((CurrentPage - 1) * PageSize).Take(PageSize);
+
+    private async Task OnPageChanged(int page)
+    {
+        CurrentPage = page;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+        try
+        {
+            records = DataService.Get();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ToggleDetails(EntityItem record)
+    {
+        if (selectedRecord?.Id == record.Id) selectedRecord = null;
+        else
+        {
+            selectedRecord = record;
+            expandedSections.Clear();
+        }
+    }
+
+    private void ToggleSection(string section)
+    {
+        if (!expandedSections.Add(section))
+        {
+            expandedSections.Remove(section);
+        }
+    }
+
+    private void ResetFilters()
+    {
+        searchTerm = string.Empty;
+        statusFilter = "all";
+    }
+}

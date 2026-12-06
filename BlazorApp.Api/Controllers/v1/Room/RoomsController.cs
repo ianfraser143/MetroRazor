@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using BlazorApp.Application.Commands.v1;
 using BlazorApp.Application.Queries.v1;
 
@@ -8,7 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace BlazorApp.Api.Controllers.v1.Room
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     public class RoomsController : ControllerBase
     {
         private readonly ILiteBus _bus;
@@ -18,7 +20,7 @@ namespace BlazorApp.Api.Controllers.v1.Room
             _bus = bus;
         }
 
-        // GET: api/rooms
+        // GET: api/v1/rooms
         [HttpGet]
         public async Task<ActionResult<List<Rooms>>> GetAll()
         {
@@ -26,7 +28,7 @@ namespace BlazorApp.Api.Controllers.v1.Room
             return Ok(result);
         }
 
-        // GET: api/rooms/{id}
+        // GET: api/v1/rooms/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult<Rooms>> GetById(string id)
         {
@@ -36,7 +38,7 @@ namespace BlazorApp.Api.Controllers.v1.Room
             return Ok(result);
         }
 
-        // POST: api/rooms
+        // POST: api/v1/rooms
         [HttpPost]
         public async Task<ActionResult> Create([FromBody] Rooms rooms)
         {
@@ -44,7 +46,7 @@ namespace BlazorApp.Api.Controllers.v1.Room
             return CreatedAtAction(nameof(GetById), new { id = rooms._id }, null);
         }
 
-        // PUT: api/rooms/{id}
+        // PUT: api/v1/rooms/{id}
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(string id, [FromBody] Rooms rooms)
         {
@@ -54,7 +56,7 @@ namespace BlazorApp.Api.Controllers.v1.Room
             return NoContent();
         }
 
-        // DELETE: api/rooms/{id}
+        // DELETE: api/v1/rooms/{id}
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(string id)
         {

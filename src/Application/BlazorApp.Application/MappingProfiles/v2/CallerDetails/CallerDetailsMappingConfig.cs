@@ -8,13 +8,13 @@ namespace BlazorApp.Application.MappingProfiles.v2
     {
         public void Register(TypeAdapterConfig config)
         {
-            // Map from domain model to DTO
             config.NewConfig<CallerDetails, CallerDetailsDto>()
-                .Map(dst => dst.Id, src => src._id);
+                .Map(dst => dst.Id, src => src.Id)
+;
 
-            // Map from DTO to domain model (for create/update)
             config.NewConfig<CallerDetailsDto, CallerDetails>()
-                .Map(dst => dst._id, src => src.Id);
+                .Map(dst => dst.Id, src => src.Id)
+                .IgnoreNonMapped(true);
         }
     }
 }

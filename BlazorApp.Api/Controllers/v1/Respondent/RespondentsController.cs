@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using BlazorApp.Application.Commands.v1;
 using BlazorApp.Application.Queries.v1;
 
@@ -8,7 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace BlazorApp.Api.Controllers.v1.Respondent
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     public class RespondentsController : ControllerBase
     {
         private readonly ILiteBus _bus;
@@ -18,7 +20,7 @@ namespace BlazorApp.Api.Controllers.v1.Respondent
             _bus = bus;
         }
 
-        // GET: api/respondents
+        // GET: api/v1/respondents
         [HttpGet]
         public async Task<ActionResult<List<Respondents>>> GetAll()
         {
@@ -26,7 +28,7 @@ namespace BlazorApp.Api.Controllers.v1.Respondent
             return Ok(result);
         }
 
-        // GET: api/respondents/{id}
+        // GET: api/v1/respondents/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult<Respondents>> GetById(string id)
         {
@@ -36,7 +38,7 @@ namespace BlazorApp.Api.Controllers.v1.Respondent
             return Ok(result);
         }
 
-        // POST: api/respondents
+        // POST: api/v1/respondents
         [HttpPost]
         public async Task<ActionResult> Create([FromBody] Respondents respondents)
         {
@@ -44,7 +46,7 @@ namespace BlazorApp.Api.Controllers.v1.Respondent
             return CreatedAtAction(nameof(GetById), new { id = respondents._id }, null);
         }
 
-        // PUT: api/respondents/{id}
+        // PUT: api/v1/respondents/{id}
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(string id, [FromBody] Respondents respondents)
         {
@@ -54,7 +56,7 @@ namespace BlazorApp.Api.Controllers.v1.Respondent
             return NoContent();
         }
 
-        // DELETE: api/respondents/{id}
+        // DELETE: api/v1/respondents/{id}
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(string id)
         {

@@ -31,6 +31,7 @@ namespace BlazorApp.Infrastructure
 
 
             services.AddScoped<BlazorApp.Application.Common.v2.Interfaces.IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
+            services.AddScoped<BlazorApp.Application.Common.v2.Interfaces.IDMSRepository, DMSRepository>();
 
             return services;
         }

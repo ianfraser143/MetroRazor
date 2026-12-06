@@ -1,0 +1,44 @@
+
+Generate new files for each File List: using Sample File: as template.
+Name each fileusing example: GetAll<FileName>Query.cs.
+replace each instance of "CallerDetails" within Sample File with the corresponding File List name in PascalCase. For example, for "activites", replace "CallerDetails" with "Activites".
+
+File List:
+    Activites
+    Agencies
+    AgenciesResources
+    AppAccounts
+    AreaStatus
+    Buildings
+    BuildingTypes
+    CallerDetails
+    Comments
+    Dispatch
+    Floors
+    Incidents
+    NFIRS
+    RecordStatus
+    ResourceTracker
+    Rooms
+    StatusTracker
+
+
+Sample File: 
+using BlazorApp.Domain.Models.v2;
+using LiteBus;
+
+namespace BlazorApp.Application.Queries.v2
+{
+    public class GetAllCallerDetailsQuery : IQuery<List<CallerDetails>>
+    {
+        // No parameters needed for retrieving all records
+    }
+
+    public class GetCallerDetailsByIdQuery : IQuery<CallerDetails?>
+    {
+        public string Id { get; }
+        public GetCallerDetailsByIdQuery(string id) => Id = id;
+    }
+}
+
+

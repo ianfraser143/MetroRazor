@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using BlazorApp.Application.Commands.v1;
 using BlazorApp.Application.Queries.v1;
 
@@ -8,7 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace BlazorApp.Api.Controllers.v1.NIMSCategory
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}/[controller]")]
     public class NimscategorysController : ControllerBase
     {
         private readonly ILiteBus _bus;
@@ -18,7 +20,7 @@ namespace BlazorApp.Api.Controllers.v1.NIMSCategory
             _bus = bus;
         }
 
-        // GET: api/nimscategorys
+        // GET: api/v1/nimscategorys
         [HttpGet]
         public async Task<ActionResult<List<Nimscategorys>>> GetAll()
         {
@@ -26,7 +28,7 @@ namespace BlazorApp.Api.Controllers.v1.NIMSCategory
             return Ok(result);
         }
 
-        // GET: api/nimscategorys/{id}
+        // GET: api/v1/nimscategorys/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult<Nimscategorys>> GetById(string id)
         {
@@ -36,7 +38,7 @@ namespace BlazorApp.Api.Controllers.v1.NIMSCategory
             return Ok(result);
         }
 
-        // POST: api/nimscategorys
+        // POST: api/v1/nimscategorys
         [HttpPost]
         public async Task<ActionResult> Create([FromBody] Nimscategorys nimscategorys)
         {
@@ -44,7 +46,7 @@ namespace BlazorApp.Api.Controllers.v1.NIMSCategory
             return CreatedAtAction(nameof(GetById), new { id = nimscategorys._id }, null);
         }
 
-        // PUT: api/nimscategorys/{id}
+        // PUT: api/v1/nimscategorys/{id}
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(string id, [FromBody] Nimscategorys nimscategorys)
         {
@@ -54,7 +56,7 @@ namespace BlazorApp.Api.Controllers.v1.NIMSCategory
             return NoContent();
         }
 
-        // DELETE: api/nimscategorys/{id}
+        // DELETE: api/v1/nimscategorys/{id}
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(string id)
         {
