@@ -114,6 +114,7 @@ namespace BlazorApp.Infrastructure
             {
                 var kw = filter.Keyword.Trim();
                 catalog = catalog.Where(c =>
+                    (c.Incident.Id?.Contains(kw, StringComparison.OrdinalIgnoreCase) ?? false) ||
                     (c.Incident.Status?.Contains(kw, StringComparison.OrdinalIgnoreCase) ?? false) ||
                     (c.Incident.StatusFlag?.Contains(kw, StringComparison.OrdinalIgnoreCase) ?? false) ||
                     c.Buildings.Any(b => b.Address?.Contains(kw, StringComparison.OrdinalIgnoreCase) ?? false));

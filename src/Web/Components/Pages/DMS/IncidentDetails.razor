@@ -3,12 +3,212 @@
 @inject IncidentManagementService IncidentService
 
 <MudContainer MaxWidth="MaxWidth.False" Class="pa-4">@if (_loading) { <MudProgressLinear Indeterminate Color="Color.Primary" /> }
+    else if (!string.IsNullOrWhiteSpace(_error)) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
     else if (_details is null) { <div>Incident not found.</div> }
     else
     {
         <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4"><MudText Typo="Typo.h4">Incident @IncidentId</MudText><MudStack Row><MudButton OnClick="CloseAsync" Color="Color.Error">Close</MudButton><MudButton OnClick="ReopenAsync" Color="Color.Warning">Reopen</MudButton></MudStack></MudStack>
         <IncidentSummaryCard Incident="_details.Catalog.Incident" />
-        <MudTabs Rounded Elevation="1" Class="mt-4"><MudTabPanel Text="Activities"><ActivityGrid Activities="_details.Catalog.Activities" /></MudTabPanel><MudTabPanel Text="Resources"><ResourceAssignmentPanel IncidentId="IncidentId" Resources="_details.Catalog.AssignedResources" /></MudTabPanel><MudTabPanel Text="Status history"><IncidentStatusTimeline Items="_details.StatusHistory" /></MudTabPanel><MudTabPanel Text="Comments"><IncidentCommentsPanel Comments="_details.Comments" /></MudTabPanel><MudTabPanel Text="NFIRS"><NFIRSSelector SelectedIds="_details.Catalog.NfirsRecords.Select(x => x.Id!).ToList()" /></MudTabPanel><MudTabPanel Text="Audit history"><MudText Class="pa-4">Status transitions and workflow actions are recorded in the status history.</MudText></MudTabPanel></MudTabs>
+        <MudTabs Rounded Elevation="1" Class="mt-4">
+            <MudTabPanel Text="@($"Buildings ({_details.Catalog.Buildings.Count})")">
+                <MudStack Spacing="2" Class="pa-4">
+                    @if (_details.Catalog.Buildings.Count == 0)
+                    {
+                        <MudText Color="Color.Secondary">No buildings associated.</MudText>
+                    }
+                    else
+                    {
+                        <MudTable Items="_details.Catalog.Buildings" Dense Hover>
+                            <HeaderContent><MudTh style="width:48px;"></MudTh><MudTh>ID</MudTh><MudTh>Address</MudTh><MudTh>Street</MudTh><MudTh>City</MudTh><MudTh>Zip</MudTh></HeaderContent>
+                            <RowTemplate>
+                                @{ var isExpanded = context.Id != null && _expandedBuildingIds.Contains(context.Id); }
+                                <MudTd>
+                                    <MudIconButton Icon="@(isExpanded ? Icons.Material.Filled.KeyboardArrowDown : Icons.Material.Filled.KeyboardArrowRight)"
+                                                   Size="Size.Small"
+                                                   OnClick="() => ToggleBuildingRow(context.Id)" />
+                                </MudTd>
+                                <MudTd>@context.Id</MudTd>
+                                <MudTd>@context.Address</MudTd>
+                                <MudTd>@context.Street</MudTd>
+                                <MudTd>@context.City</MudTd>
+                                <MudTd>@context.Zip</MudTd>
+                            </RowTemplate>
+
+
+                            <ChildRowContent>
+                                @if (context.Id != null && _expandedBuildingIds.Contains(context.Id))
+                                {
+                                    <MudTr>
+                                        <td colspan="6" class="pa-3 bg-light">
+                                            <MudText Typo="Typo.subtitle2" Class="mb-1">Building Type</MudText>
+                                            <MudText Typo="Typo.body2">
+                                                @(context.BuildingTypes != null && context.BuildingTypes.Any()
+                                                    ? string.Join(", ", context.BuildingTypes.Select(x => x.Name))
+                                                    : "-")
+                                            </MudText>
+                                        </td>
+                                    </MudTr>
+                                }
+                            </ChildRowContent>
+
+
+                        </MudTable>
+                    }
+                </MudStack>
+            </MudTabPanel>
+            <MudTabPanel Text="@($"Floors ({_details.Catalog.Floors.Count})")">
+                <MudStack Spacing="2" Class="pa-4">
+                    @if (_details.Catalog.Floors.Count == 0)
+                    {
+                        <MudText Color="Color.Secondary">No floors associated.</MudText>
+                    }
+                    else
+                    {
+                        <MudTable Items="_details.Catalog.Floors" Dense Hover>
+                            <HeaderContent><MudTh>ID</MudTh><MudTh>Building ID</MudTh></HeaderContent>
+                            <RowTemplate>
+                                <MudTd>@context.Id</MudTd>
+                                <MudTd>@context.BuildingId</MudTd>
+                            </RowTemplate>
+                        </MudTable>
+                    }
+                </MudStack>
+            </MudTabPanel>
+            <MudTabPanel Text="@($"Rooms ({_details.Catalog.Rooms.Count})")">
+                <MudStack Spacing="2" Class="pa-4">
+                    @if (_details.Catalog.Rooms.Count == 0)
+                    {
+                        <MudText Color="Color.Secondary">No rooms associated.</MudText>
+                    }
+                    else
+                    {
+                        <MudTable Items="_details.Catalog.Rooms" Dense Hover>
+                            <HeaderContent><MudTh>ID</MudTh><MudTh>Floor ID</MudTh></HeaderContent>
+                            <RowTemplate>
+                                <MudTd>@context.Id</MudTd>
+                                <MudTd>@context.FloorId</MudTd>
+                            </RowTemplate>
+                        </MudTable>
+                    }
+                </MudStack>
+            </MudTabPanel>
+            <MudTabPanel Text="@($"Activities ({_details.Catalog.Activities.Count})")">
+                <MudStack Spacing="2" Class="pa-4">
+                    @if (_details.Catalog.Activities.Count == 0)
+                    {
+                        <MudText Color="Color.Secondary">No activities associated.</MudText>
+                    }
+                    else
+                    {
+                        <MudTable Items="_details.Catalog.Activities" Dense Hover>
+                            <HeaderContent><MudTh>ID</MudTh><MudTh>Parent ID</MudTh><MudTh>Dispatch ID</MudTh><MudTh>Status</MudTh><MudTh>Alarm Level</MudTh><MudTh>Reported By</MudTh><MudTh>Caller Details</MudTh><MudTh>NFIRS IDs</MudTh><MudTh>Created At</MudTh><MudTh>Updated At</MudTh></HeaderContent>
+                            <RowTemplate>
+                                <MudTd>@context.Id</MudTd>
+                                <MudTd>@context.parentId</MudTd>
+                                <MudTd>@context.dispatch_id</MudTd>
+                                <MudTd>@context.status</MudTd>
+                                <MudTd>@context.alarm_level</MudTd>
+                                <MudTd>@context.reportedBy</MudTd>
+                                <MudTd>@context.caller_details</MudTd>
+                                <MudTd>@(context.NFIRSIds != null ? string.Join(", ", context.NFIRSIds) : "-")</MudTd>
+                                <MudTd>@context.CreatedAt</MudTd>
+                                <MudTd>@context.UpdatedAt</MudTd>
+                            </RowTemplate>
+                        </MudTable>
+                    }
+                </MudStack>
+            </MudTabPanel>
+            <MudTabPanel Text="@($"Resources ({_details.Catalog.AssignedResources.Count})")">
+                <MudStack Spacing="2" Class="pa-4">
+                    @if (_details.Catalog.AssignedResources.Count == 0)
+                    {
+                        <MudText Color="Color.Secondary">No resources assigned.</MudText>
+                    }
+                    else
+                    {
+                        <MudTable Items="_details.Catalog.AssignedResources" Dense Hover>
+                            <HeaderContent><MudTh>ID</MudTh><MudTh>Active</MudTh><MudTh>Created At</MudTh><MudTh>Updated At</MudTh></HeaderContent>
+                            <RowTemplate>
+                                <MudTd>@context.Id</MudTd>
+                                <MudTd>@context.IsActive</MudTd>
+                                <MudTd>@context.CreatedAt</MudTd>
+                                <MudTd>@context.UpdatedAt</MudTd>
+                            </RowTemplate>
+                        </MudTable>
+                    }
+                </MudStack>
+            </MudTabPanel>
+            <MudTabPanel Text="@($"Status History ({_details.Catalog.StatusHistory.Count})")">
+                <MudStack Spacing="2" Class="pa-4">
+                    @if (_details.Catalog.StatusHistory.Count == 0)
+                    {
+                        <MudText Color="Color.Secondary">No status history recorded.</MudText>
+                    }
+                    else
+                    {
+                        <MudTable Items="_details.Catalog.StatusHistory" Dense Hover>
+                            <HeaderContent><MudTh>ID</MudTh><MudTh>Label</MudTh><MudTh>Description</MudTh><MudTh>Category</MudTh><MudTh>Sort Order</MudTh><MudTh>Is Terminal</MudTh><MudTh>Active</MudTh><MudTh>Created At</MudTh><MudTh>Updated At</MudTh></HeaderContent>
+                            <RowTemplate>
+                                <MudTd>@context.Id</MudTd>
+                                <MudTd>@context.Label</MudTd>
+                                <MudTd>@context.Description</MudTd>
+                                <MudTd>@context.Category</MudTd>
+                                <MudTd>@context.SortOrder</MudTd>
+                                <MudTd>@context.IsTerminal</MudTd>
+                                <MudTd>@context.IsActive</MudTd>
+                                <MudTd>@context.CreatedAt</MudTd>
+                                <MudTd>@context.UpdatedAt</MudTd>
+                            </RowTemplate>
+                        </MudTable>
+                    }
+                </MudStack>
+            </MudTabPanel>
+            <MudTabPanel Text="@($"Comments ({_details.Catalog.Comments.Count})")">
+                <MudStack Spacing="2" Class="pa-4">
+                    @if (_details.Catalog.Comments.Count == 0)
+                    {
+                        <MudText Color="Color.Secondary">No comments recorded.</MudText>
+                    }
+                    else
+                    {
+                        <MudTable Items="_details.Catalog.Comments" Dense Hover>
+                            <HeaderContent><MudTh>ID</MudTh><MudTh>Resource ID</MudTh><MudTh>User ID</MudTh><MudTh>Content</MudTh><MudTh>Created At</MudTh><MudTh>Updated At</MudTh></HeaderContent>
+                            <RowTemplate>
+                                <MudTd>@context.Id</MudTd>
+                                <MudTd>@context.ResourceId</MudTd>
+                                <MudTd>@context.UserId</MudTd>
+                                <MudTd>@(context.Content != null ? string.Join(" | ", context.Content.SelectMany(c => c.Content ?? []).Select(t => t.Text)) : "-")</MudTd>
+                                <MudTd>@context.CreatedAt</MudTd>
+                                <MudTd>@context.UpdatedAt</MudTd>
+                            </RowTemplate>
+                        </MudTable>
+                    }
+                </MudStack>
+            </MudTabPanel>
+            <MudTabPanel Text="@($"NFIRS ({_details.Catalog.NfirsRecords.Count})")">
+                <MudStack Spacing="2" Class="pa-4">
+                    @if (_details.Catalog.NfirsRecords.Count == 0)
+                    {
+                        <MudText Color="Color.Secondary">No NFIRS records associated.</MudText>
+                    }
+                    else
+                    {
+                        <MudTable Items="_details.Catalog.NfirsRecords" Dense Hover>
+                            <HeaderContent><MudTh>ID</MudTh><MudTh>System</MudTh><MudTh>Field</MudTh><MudTh>Series</MudTh><MudTh>Created At</MudTh><MudTh>Updated At</MudTh></HeaderContent>
+                            <RowTemplate>
+                                <MudTd>@context.Id</MudTd>
+                                <MudTd>@context.system</MudTd>
+                                <MudTd>@context.field</MudTd>
+                                <MudTd>@(context.series != null ? string.Join(", ", context.series.Select(s => $"{s.seriesCode} - {s.seriesName}")) : "-")</MudTd>
+                                <MudTd>@context.CreatedAt</MudTd>
+                                <MudTd>@context.UpdatedAt</MudTd>
+                            </RowTemplate>
+                        </MudTable>
+                    }
+                </MudStack>
+            </MudTabPanel>
+            <MudTabPanel Text="Audit history"><MudText Class="pa-4">Status transitions and workflow actions are recorded in the status history.</MudText></MudTabPanel>
+        </MudTabs>
     }
 </MudContainer>
 
@@ -16,7 +216,37 @@
     [Parameter] public string IncidentId { get; set; } = string.Empty;
     private IncidentDetailsViewModel? _details;
     private bool _loading;
-    protected override async Task OnParametersSetAsync() { _loading = true; _details = await IncidentService.GetDetailsAsync(IncidentId); _loading = false; }
+    private string? _error;
+    private readonly HashSet<string> _expandedBuildingIds = new();
+
+    private void ToggleBuildingRow(string? buildingId)
+    {
+        if (string.IsNullOrWhiteSpace(buildingId)) return;
+        if (!_expandedBuildingIds.Add(buildingId))
+        {
+            _expandedBuildingIds.Remove(buildingId);
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var id = IncidentId?.Trim() ?? string.Empty;
+            _details = string.IsNullOrEmpty(id) ? null : await IncidentService.GetDetailsAsync(id);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to load incident details: {ex.Message}";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
     private async Task CloseAsync() { await IncidentService.CloseAsync(IncidentId, "current-user"); await OnParametersSetAsync(); }
     private async Task ReopenAsync() { await IncidentService.ReopenAsync(IncidentId, "current-user"); await OnParametersSetAsync(); }
 }

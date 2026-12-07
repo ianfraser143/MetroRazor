@@ -1,7 +1,7 @@
 using BlazorApp.Application.Models.v2.DMS;
 using Microsoft.AspNetCore.Components;
 
-namespace BlazorApp.Web.Components.Pages.DMS
+namespace BlazorApp.Web.Components.Pages.IncidentManagement
 {
     public partial class IncidentManagement
     {

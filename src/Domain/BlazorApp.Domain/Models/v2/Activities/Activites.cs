@@ -10,6 +10,7 @@ namespace BlazorApp.Domain.Models.v2
         public string? dispatch_id { get; set; }
 
         // Stored as JSON string in Mongo
+        [BsonRepresentation(BsonType.ObjectId)]
         public string? parentId { get; set; }
 
         // Stored as array of ObjectIds

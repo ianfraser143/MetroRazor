@@ -16,6 +16,15 @@ public sealed class IncidentManagementService
     {
         var catalog = await _repository.GetIncidentByIdAsync(incidentId, cancellationToken);
         if (catalog is null) return null;
+
+
+        var xx = new IncidentDetailsViewModel
+        {
+            Catalog = catalog,
+            StatusHistory = await _repository.GetStatusHistoryAsync(incidentId, cancellationToken),
+            Comments = await _repository.GetCommentsByTargetAsync(incidentId, cancellationToken)
+        };
+
         return new IncidentDetailsViewModel
         {
             Catalog = catalog,

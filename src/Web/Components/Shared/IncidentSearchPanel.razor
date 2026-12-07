@@ -1,6 +1,159 @@
-<MudPaper Class="pa-4" Elevation="1"><MudGrid><MudItem xs="12" sm="6" md="3"><MudTextField @bind-Value="Model.IncidentNumber" Label="Incident number" /></MudItem><MudItem xs="12" sm="6" md="3"><MudSelect @bind-Value="Model.Status" Label="Status" Clearable><MudSelectItem Value="@((string?)null)">Any</MudSelectItem>@foreach (var status in IncidentStatuses.All) { <MudSelectItem Value="status">@status</MudSelectItem> }</MudSelect></MudItem><MudItem xs="12" sm="6" md="3"><MudTextField @bind-Value="Model.Building" Label="Building" /></MudItem><MudItem xs="12" sm="6" md="3"><MudTextField @bind-Value="Model.Floor" Label="Floor" /></MudItem><MudItem xs="12" sm="6" md="3"><MudTextField @bind-Value="Model.Room" Label="Room" /></MudItem><MudItem xs="12" sm="6" md="3"><MudTextField @bind-Value="Model.Agency" Label="Agency" /></MudItem><MudItem xs="12" sm="6" md="3"><MudTextField @bind-Value="Model.NfirsCode" Label="NFIRS code" /></MudItem><MudItem xs="12" sm="6" md="3"><MudTextField @bind-Value="Model.AssignedUser" Label="Assigned user" /></MudItem><MudItem xs="12" sm="6" md="3"><MudDatePicker @bind-Date="Model.FromDate" Label="From" /></MudItem><MudItem xs="12" sm="6" md="3"><MudDatePicker @bind-Date="Model.ToDate" Label="To" /></MudItem><MudItem xs="12" sm="6" md="3"><MudSelect @bind-Value="Model.IsOpen" Label="Open/closed" Clearable><MudSelectItem Value="@((bool?)null)">Any</MudSelectItem><MudSelectItem Value="true">Open</MudSelectItem><MudSelectItem Value="false">Closed</MudSelectItem></MudSelect></MudItem><MudItem xs="12" sm="6" md="3"><MudButton Class="mt-4" Variant="Variant.Filled" Color="Color.Primary" OnClick="SearchAsync" StartIcon="@Icons.Material.Filled.Search">Search</MudButton></MudItem></MudGrid></MudPaper>
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudStack Spacing="3">
+        <MudRadioGroup T="string" @bind-Value="_searchType" Row="true">
+            <MudRadio T="string" Value="@("Incident")" Color="Color.Primary">Incident (Exact)</MudRadio>
+            <MudRadio T="string" Value="@("Building")" Color="Color.Primary">Building (Address)</MudRadio>
+            <MudRadio T="string" Value="@("AppAccountUser")" Color="Color.Primary">AppAccount User</MudRadio>
+            <MudRadio T="string" Value="@("Agency")" Color="Color.Primary">Agency</MudRadio>
+        </MudRadioGroup>
+
+        <MudDivider />
+
+        @if (_searchType == "Incident")
+        {
+            <MudGrid>
+                <MudItem xs="12" sm="6" md="4">
+                    <MudTextField @bind-Value="Model.IncidentNumber" Label="Incident ID (Exact Value)" Variant="Variant.Outlined" Clearable />
+                </MudItem>
+            </MudGrid>
+        }
+        else if (_searchType == "Building")
+        {
+            <MudStack Spacing="2">
+                <MudRadioGroup T="string" @bind-Value="_buildingMatchMode" Row="true">
+                    <MudRadio T="string" Value="@("AND")" Color="Color.Secondary">AND</MudRadio>
+                    <MudRadio T="string" Value="@("OR")" Color="Color.Secondary">OR</MudRadio>
+                </MudRadioGroup>
+                <MudGrid>
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudTextField @bind-Value="_buildingAddress" Label="Address" Variant="Variant.Outlined" Clearable />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudTextField @bind-Value="_buildingCity" Label="City" Variant="Variant.Outlined" Clearable />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudTextField @bind-Value="_buildingStreet" Label="Street" Variant="Variant.Outlined" Clearable />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudTextField @bind-Value="_buildingZip" Label="Zip" Variant="Variant.Outlined" Clearable />
+                    </MudItem>
+                </MudGrid>
+            </MudStack>
+        }
+        else if (_searchType == "AppAccountUser")
+        {
+            <MudStack Spacing="2">
+                <MudRadioGroup T="string" @bind-Value="_userMatchMode" Row="true">
+                    <MudRadio T="string" Value="@("AND")" Color="Color.Secondary">AND</MudRadio>
+                    <MudRadio T="string" Value="@("OR")" Color="Color.Secondary">OR</MudRadio>
+                </MudRadioGroup>
+                <MudGrid>
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudTextField @bind-Value="_username" Label="Username (Exact)" Variant="Variant.Outlined" Clearable />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudTextField @bind-Value="_email" Label="Email (Exact)" Variant="Variant.Outlined" Clearable />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudTextField @bind-Value="_firstName" Label="First Name (Exact)" Variant="Variant.Outlined" Clearable />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudTextField @bind-Value="_lastName" Label="Last Name (Exact)" Variant="Variant.Outlined" Clearable />
+                    </MudItem>
+                </MudGrid>
+            </MudStack>
+        }
+        else if (_searchType == "Agency")
+        {
+            <MudStack Spacing="2">
+                <MudRadioGroup T="string" @bind-Value="_agencyMatchMode" Row="true">
+                    <MudRadio T="string" Value="@("AND")" Color="Color.Secondary">AND</MudRadio>
+                    <MudRadio T="string" Value="@("OR")" Color="Color.Secondary">OR</MudRadio>
+                </MudRadioGroup>
+                <MudGrid>
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudTextField @bind-Value="_agencyName" Label="Name" Variant="Variant.Outlined" Clearable />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudTextField @bind-Value="_agencyAcronym" Label="Acronym" Variant="Variant.Outlined" Clearable />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudTextField @bind-Value="_agencyCategory" Label="Category" Variant="Variant.Outlined" Clearable />
+                    </MudItem>
+                </MudGrid>
+            </MudStack>
+        }
+
+        <MudStack Row Justify="Justify.FlexEnd">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SearchAsync" StartIcon="@Icons.Material.Filled.Search">
+                Search
+            </MudButton>
+        </MudStack>
+    </MudStack>
+</MudPaper>
+
 @code {
     [Parameter, EditorRequired] public IncidentSearchViewModel Model { get; set; } = new();
     [Parameter] public EventCallback OnSearch { get; set; }
-    private Task SearchAsync() { Model.Page = 1; return OnSearch.InvokeAsync(); }
+
+    private string _searchType = "Incident";
+    private string _buildingMatchMode = "AND";
+    private string _userMatchMode = "AND";
+    private string _agencyMatchMode = "AND";
+
+    private string? _buildingAddress;
+    private string? _buildingCity;
+    private string? _buildingStreet;
+    private string? _buildingZip;
+
+    private string? _username;
+    private string? _email;
+    private string? _firstName;
+    private string? _lastName;
+
+    private string? _agencyName;
+    private string? _agencyAcronym;
+    private string? _agencyCategory;
+
+    private Task SearchAsync()
+    {
+        Model.Page = 1;
+
+        if (_searchType == "Building")
+        {
+            var parts = new[] { _buildingAddress, _buildingStreet, _buildingCity, _buildingZip }
+                .Where(p => !string.IsNullOrWhiteSpace(p))
+                .Select(NormalizeAddressPart);
+            Model.Building = string.Join(" ", parts);
+        }
+        else if (_searchType == "AppAccountUser")
+        {
+            var parts = new[] { _username, _email, _firstName, _lastName }
+                .Where(p => !string.IsNullOrWhiteSpace(p))
+                .Select(p => p!.Trim());
+            Model.AssignedUser = string.Join(" ", parts);
+        }
+        else if (_searchType == "Agency")
+        {
+            var parts = new[] { _agencyName, _agencyAcronym, _agencyCategory }
+                .Where(p => !string.IsNullOrWhiteSpace(p))
+                .Select(p => p!.Trim());
+            Model.Agency = string.Join(" ", parts);
+        }
+
+        return OnSearch.InvokeAsync();
+    }
+
+    private static string NormalizeAddressPart(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return string.Empty;
+        var collapsed = string.Join(" ", value.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        return collapsed
+            .Replace(" Street", " St", StringComparison.OrdinalIgnoreCase)
+            .Replace(" Avenue", " Ave", StringComparison.OrdinalIgnoreCase)
+            .Replace(" Boulevard", " Blvd", StringComparison.OrdinalIgnoreCase)
+            .Replace(" Road", " Rd", StringComparison.OrdinalIgnoreCase)
+            .Replace(" Drive", " Dr", StringComparison.OrdinalIgnoreCase)
+            .ToUpperInvariant();
+    }
 }

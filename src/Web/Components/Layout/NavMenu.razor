@@ -19,7 +19,9 @@
         </div>
 
 
-        
+        @if (_isVisible)
+        {
+
         <div class="nav-item px-3">
             <input type="checkbox" id="dms-checkbox" class="admintools-toggle" checked="@isAdminToolsExpanded" />
             <label for="dms-checkbox" class="nav-link admintools-header mb-0" @onclick="ToggleDMSTools">
@@ -85,6 +87,10 @@
 
             </div>
         </div>
+        }
+
+
+
         <div class="nav-item px-3">
             <input type="checkbox" id="incident-portal-checkbox" class="admintools-toggle" checked="@isIncidentPortalExpanded" />
             <label for="incident-portal-checkbox" class="nav-link admintools-header mb-0" @onclick="ToggleIncidentPortal">
@@ -92,10 +98,10 @@
                 <span class="ms-auto arrow">▸</span>
             </label>
             <div class="ps-3 flex-column admintools-menu">
-                <NavLink class="nav-link py-1" href="incident-management">
+@*                 <NavLink class="nav-link py-1" href="incident-management">
                     <span class="bi bi-speedometer2" aria-hidden="true"></span> Incident Management
                 </NavLink>
-                <NavLink class="nav-link py-1" href="incident-management">
+ *@                <NavLink class="nav-link py-1" href="incident-management">
                     <span class="bi bi-list-check" aria-hidden="true"></span> home
                 </NavLink>
                 <NavLink class="nav-link py-1" href="incident-management/admin/statuses">
@@ -103,6 +109,10 @@
                 </NavLink>
             </div>
         </div>
+
+        @if (_isVisible)
+        {
+    
         <div class="nav-item px-3">
             <input type="checkbox" id="admintools-checkbox" class="admintools-toggle" checked="@isAdminToolsExpanded" />
             <label for="admintools-checkbox" class="nav-link admintools-header mb-0" @onclick="ToggleAdminTools">
@@ -160,6 +170,8 @@
                 </NavLink>
             </div>
         </div>
+        }
+
 @* 
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="auth">
@@ -200,6 +212,9 @@
     </nav>
 </div>
 
+
+
+
 @code {
     private string? currentUrl;
     private bool isAdminToolsExpanded = false;
@@ -214,6 +229,7 @@
     {
         isIncidentPortalExpanded = !isIncidentPortalExpanded;
     }
+    private bool _isVisible = false;
 
 
 
