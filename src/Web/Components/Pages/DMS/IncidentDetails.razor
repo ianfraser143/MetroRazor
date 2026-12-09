@@ -10,88 +10,10 @@
         <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4"><MudText Typo="Typo.h4">Incident @IncidentId</MudText><MudStack Row><MudButton OnClick="CloseAsync" Color="Color.Error">Close</MudButton><MudButton OnClick="ReopenAsync" Color="Color.Warning">Reopen</MudButton></MudStack></MudStack>
         <IncidentSummaryCard Incident="_details.Catalog.Incident" />
         <MudTabs Rounded Elevation="1" Class="mt-4">
-            <MudTabPanel Text="@($"Buildings ({_details.Catalog.Buildings.Count})")">
-                <MudStack Spacing="2" Class="pa-4">
-                    @if (_details.Catalog.Buildings.Count == 0)
-                    {
-                        <MudText Color="Color.Secondary">No buildings associated.</MudText>
-                    }
-                    else
-                    {
-                        <MudTable Items="_details.Catalog.Buildings" Dense Hover>
-                            <HeaderContent><MudTh style="width:48px;"></MudTh><MudTh>ID</MudTh><MudTh>Address</MudTh><MudTh>Street</MudTh><MudTh>City</MudTh><MudTh>Zip</MudTh></HeaderContent>
-                            <RowTemplate>
-                                @{ var isExpanded = context.Id != null && _expandedBuildingIds.Contains(context.Id); }
-                                <MudTd>
-                                    <MudIconButton Icon="@(isExpanded ? Icons.Material.Filled.KeyboardArrowDown : Icons.Material.Filled.KeyboardArrowRight)"
-                                                   Size="Size.Small"
-                                                   OnClick="() => ToggleBuildingRow(context.Id)" />
-                                </MudTd>
-                                <MudTd>@context.Id</MudTd>
-                                <MudTd>@context.Address</MudTd>
-                                <MudTd>@context.Street</MudTd>
-                                <MudTd>@context.City</MudTd>
-                                <MudTd>@context.Zip</MudTd>
-                            </RowTemplate>
 
 
-                            <ChildRowContent>
-                                @if (context.Id != null && _expandedBuildingIds.Contains(context.Id))
-                                {
-                                    <MudTr>
-                                        <td colspan="6" class="pa-3 bg-light">
-                                            <MudText Typo="Typo.subtitle2" Class="mb-1">Building Type</MudText>
-                                            <MudText Typo="Typo.body2">
-                                                @(context.BuildingTypes != null && context.BuildingTypes.Any()
-                                                    ? string.Join(", ", context.BuildingTypes.Select(x => x.Name))
-                                                    : "-")
-                                            </MudText>
-                                        </td>
-                                    </MudTr>
-                                }
-                            </ChildRowContent>
 
 
-                        </MudTable>
-                    }
-                </MudStack>
-            </MudTabPanel>
-            <MudTabPanel Text="@($"Floors ({_details.Catalog.Floors.Count})")">
-                <MudStack Spacing="2" Class="pa-4">
-                    @if (_details.Catalog.Floors.Count == 0)
-                    {
-                        <MudText Color="Color.Secondary">No floors associated.</MudText>
-                    }
-                    else
-                    {
-                        <MudTable Items="_details.Catalog.Floors" Dense Hover>
-                            <HeaderContent><MudTh>ID</MudTh><MudTh>Building ID</MudTh></HeaderContent>
-                            <RowTemplate>
-                                <MudTd>@context.Id</MudTd>
-                                <MudTd>@context.BuildingId</MudTd>
-                            </RowTemplate>
-                        </MudTable>
-                    }
-                </MudStack>
-            </MudTabPanel>
-            <MudTabPanel Text="@($"Rooms ({_details.Catalog.Rooms.Count})")">
-                <MudStack Spacing="2" Class="pa-4">
-                    @if (_details.Catalog.Rooms.Count == 0)
-                    {
-                        <MudText Color="Color.Secondary">No rooms associated.</MudText>
-                    }
-                    else
-                    {
-                        <MudTable Items="_details.Catalog.Rooms" Dense Hover>
-                            <HeaderContent><MudTh>ID</MudTh><MudTh>Floor ID</MudTh></HeaderContent>
-                            <RowTemplate>
-                                <MudTd>@context.Id</MudTd>
-                                <MudTd>@context.FloorId</MudTd>
-                            </RowTemplate>
-                        </MudTable>
-                    }
-                </MudStack>
-            </MudTabPanel>
             <MudTabPanel Text="@($"Activities ({_details.Catalog.Activities.Count})")">
                 <MudStack Spacing="2" Class="pa-4">
                     @if (_details.Catalog.Activities.Count == 0)
@@ -207,6 +129,97 @@
                     }
                 </MudStack>
             </MudTabPanel>
+
+
+            <MudTabPanel Text="@($"Buildings ({_details.Catalog.Buildings.Count})")">
+                <MudStack Spacing="2" Class="pa-4">
+                    @if (_details.Catalog.Buildings.Count == 0)
+                    {
+                        <MudText Color="Color.Secondary">No buildings associated.</MudText>
+                    }
+                    else
+                    {
+                        <MudTable Items="_details.Catalog.Buildings" Dense Hover>
+                            <HeaderContent><MudTh style="width:48px;"></MudTh><MudTh>ID</MudTh><MudTh>Address</MudTh><MudTh>Street</MudTh><MudTh>City</MudTh><MudTh>Zip</MudTh></HeaderContent>
+                            <RowTemplate>
+                                @{
+                                    var isExpanded = context.Id != null && _expandedBuildingIds.Contains(context.Id);
+                                }
+                                <MudTd>
+                                    <MudIconButton Icon="@(isExpanded ? Icons.Material.Filled.KeyboardArrowDown : Icons.Material.Filled.KeyboardArrowRight)"
+                                                   Size="Size.Small"
+                                                   OnClick="() => ToggleBuildingRow(context.Id)" />
+                                </MudTd>
+                                <MudTd>@context.Id</MudTd>
+                                <MudTd>@context.Address</MudTd>
+                                <MudTd>@context.Street</MudTd>
+                                <MudTd>@context.City</MudTd>
+                                <MudTd>@context.Zip</MudTd>
+                            </RowTemplate>
+
+
+                            <ChildRowContent>
+                                @if (context.Id != null && _expandedBuildingIds.Contains(context.Id))
+                                {
+                                    <MudTr>
+                                        <td colspan="6" class="pa-3 bg-light">
+                                            <MudText Typo="Typo.subtitle2" Class="mb-1">Building Type</MudText>
+                                            <MudText Typo="Typo.body2">
+                                                @(context.BuildingTypes != null && context.BuildingTypes.Any()
+                                                    ? string.Join(", ", context.BuildingTypes.Select(x => x.Name))
+                                                    : "-")
+                                            </MudText>
+                                        </td>
+                                    </MudTr>
+                                }
+                            </ChildRowContent>
+
+
+                        </MudTable>
+                    }
+                </MudStack>
+            </MudTabPanel>
+            <MudTabPanel Text="@($"Floors ({_details.Catalog.Floors.Count})")">
+                <MudStack Spacing="2" Class="pa-4">
+                    @if (_details.Catalog.Floors.Count == 0)
+                    {
+                        <MudText Color="Color.Secondary">No floors associated.</MudText>
+                    }
+                    else
+                    {
+                        <MudTable Items="_details.Catalog.Floors" Dense Hover>
+                            <HeaderContent><MudTh>ID</MudTh><MudTh>Building ID</MudTh></HeaderContent>
+                            <RowTemplate>
+                                <MudTd>@context.Id</MudTd>
+                                <MudTd>@context.BuildingId</MudTd>
+                            </RowTemplate>
+                        </MudTable>
+                    }
+                </MudStack>
+            </MudTabPanel>
+            <MudTabPanel Text="@($"Rooms ({_details.Catalog.Rooms.Count})")">
+                <MudStack Spacing="2" Class="pa-4">
+                    @if (_details.Catalog.Rooms.Count == 0)
+                    {
+                        <MudText Color="Color.Secondary">No rooms associated.</MudText>
+                    }
+                    else
+                    {
+                        <MudTable Items="_details.Catalog.Rooms" Dense Hover>
+                            <HeaderContent><MudTh>ID</MudTh><MudTh>Floor ID</MudTh></HeaderContent>
+                            <RowTemplate>
+                                <MudTd>@context.Id</MudTd>
+                                <MudTd>@context.FloorId</MudTd>
+                            </RowTemplate>
+                        </MudTable>
+                    }
+                </MudStack>
+            </MudTabPanel>
+
+            
+            @* gg *@
+
+
             <MudTabPanel Text="Audit history"><MudText Class="pa-4">Status transitions and workflow actions are recorded in the status history.</MudText></MudTabPanel>
         </MudTabs>
     }

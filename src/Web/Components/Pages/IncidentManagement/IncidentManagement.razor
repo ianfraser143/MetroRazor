@@ -5,12 +5,40 @@
 @using BlazorApp.Web.Components.Shared
 
 <PageTitle>Incident Management</PageTitle>
-<MudContainer MaxWidth="MaxWidth.False" Class="pa-4"><MudStack Row AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-4"><MudText Typo="Typo.h4">Incident Management</MudText><div class="d-flex gap-2"><MudButton Variant="Variant.Outlined" Color="Color.Secondary" StartIcon="@Icons.Material.Filled.Search" OnClick="ToggleSearchPanel">@(_showSearchPanel ? "Hide Search" : "Show Search")</MudButton><MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenWizard">New Activity</MudButton><MudPopover Open="@_showWizard" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Class="pa-4"><IncidentWizard OnSubmitted="IncidentCreatedAsync" OnCancelled="CloseWizard" /></MudPopover></div></MudStack>
+<MudContainer MaxWidth="MaxWidth.False" Class="pa-4">
+    <MudStack Row AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-4">
+        <MudText Typo="Typo.h4">Incident Management</MudText>
+        <div class="d-flex gap-2">
+
+            <MudTooltip Text="@(_showSearchPanel ? "Hide Search" : "Show Search")"
+                        Placement="Placement.Top"
+                        Arrow="true">
+                <MudToggleIconButton Toggled="_showSearchPanel"
+                                     ToggledChanged="@(value => ToggleSearchPanel())"
+                                     Icon="@Icons.Material.Filled.Search"
+                                     ToggledIcon="@Icons.Material.Filled.SearchOff"
+                                     Color="Color.Secondary"
+                                     ToggledColor="Color.Primary"
+                                     Size="Size.Small" />
+            </MudTooltip>
+
+
+
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenWizard" Size="Size.Small">New Activity</MudButton>
+
+            <MudPopover Open="@_showWizard" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Class="pa-4">
+                <IncidentWizard OnSubmitted="IncidentCreatedAsync" OnCancelled="CloseWizard" />
+            </MudPopover>
+        </div>
+    </MudStack>
     @if (_showSearchPanel)
     {
         <IncidentSearchPanel Model="_search" OnSearch="LoadIncidentsAsync" />
     }
-    @if (!string.IsNullOrWhiteSpace(_error)) { <div>@_error</div> }
+    @if (!string.IsNullOrWhiteSpace(_error))
+    {
+        <div>@_error</div>
+    }
     <IncidentGrid Items="_items" TotalCount="_totalCount" Loading="_loading" Page="_search.Page" PageSize="_search.PageSize" OnPageChanged="ChangePageAsync" OnSelected="OpenDetails" />
 </MudContainer>
 

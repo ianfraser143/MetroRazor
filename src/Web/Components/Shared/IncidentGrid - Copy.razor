@@ -1,0 +1,75 @@
+<MudPaper Class="mt-4" Elevation="1"><MudStack Row Justify="Justify.FlexEnd" Class="pa-2"><MudMenu Icon="@Icons.Material.Filled.ViewColumn" Label="Columns"><MudMenuItem><MudCheckBox @bind-Value="_showDetected" Label="Detected" /></MudMenuItem><MudMenuItem><MudCheckBox @bind-Value="_showBuildings" Label="Buildings" /></MudMenuItem><MudMenuItem><MudCheckBox @bind-Value="_showActivities" Label="Activities" /></MudMenuItem><MudMenuItem><MudCheckBox @bind-Value="_showBuildingDetails" Label="Building Location" /></MudMenuItem><MudMenuItem><MudCheckBox @bind-Value="_showNfirs" Label="NFIRS" /></MudMenuItem><MudMenuItem><MudCheckBox @bind-Value="_showComments" Label="Comments" /></MudMenuItem></MudMenu><a class="mud-button-root mud-button mud-button-filled mud-button-filled-primary" download="incidents.csv" href="@ExportHref">Export CSV</a></MudStack><MudTable Items="Items" Hover Loading="Loading" Breakpoint="Breakpoint.Sm" Dense><HeaderContent><MudTh>Incident</MudTh><MudTh>Status</MudTh>@if (_showDetected) {
+    <MudTh>Detected</MudTh>
+}
+
+    @*
+@if (_showBuildings)
+{
+    <MudTh>Buildings</MudTh> 
+}
+*@
+
+@if (_showBuildingDetails)
+{
+    <MudTh>Address</MudTh>
+    <MudTh>City</MudTh>
+    <MudTh>Street</MudTh>
+    <MudTh>Zip</MudTh>
+}
+@if (_showActivities)
+{
+    <MudTh>Activities</MudTh>
+}
+@if (_showNfirs)
+{
+    <MudTh>NFIRS Series Code</MudTh>
+    <MudTh>NFIRS Series Name</MudTh>
+}
+@if (_showComments)
+{
+    <MudTh>Comment</MudTh>
+}
+<MudTh></MudTh></HeaderContent><RowTemplate>
+@{
+    var primaryBuilding = context.Buildings.FirstOrDefault();
+    var firstNfirsSeries = context.NfirsRecords.FirstOrDefault()?.series?.FirstOrDefault();
+    var firstCommentText = context.Comments.FirstOrDefault()?.Content?.FirstOrDefault()?.Content?.FirstOrDefault()?.Text;
+}
+<MudTd DataLabel="Incident">@context.Incident.Id</MudTd><MudTd DataLabel="Status"><MudChip T="string" Color="@StatusColor(context.Incident.Status)" Size="Size.Small">@context.Incident.Status</MudChip></MudTd>@if (_showDetected) {
+<MudTd DataLabel="Detected">@context.Incident.DetectedAt?.ToLocalTime().ToString("g")</MudTd>
+}
+@* @if (_showBuildings)
+{
+    <MudTd DataLabel="Buildings">@context.Buildings.Count</MudTd>
+} *@
+@if (_showBuildingDetails)
+{
+    <MudTd DataLabel="Address">@(primaryBuilding?.Address ?? "-")</MudTd>
+    <MudTd DataLabel="City">@(primaryBuilding?.City ?? "-")</MudTd>
+    <MudTd DataLabel="Street">@(primaryBuilding?.Street ?? "-")</MudTd>
+    <MudTd DataLabel="Zip">@(primaryBuilding?.Zip ?? "-")</MudTd>
+}
+@if (_showActivities)
+{
+    <MudTd DataLabel="Activities">@context.Activities.Count</MudTd>
+}
+@if (_showNfirs)
+{
+    <MudTd DataLabel="NFIRS Series Code">@(firstNfirsSeries?.seriesCode ?? "-")</MudTd>
+    <MudTd DataLabel="NFIRS Series Name">@(firstNfirsSeries?.seriesName ?? "-")</MudTd>
+}
+@if (_showComments)
+{
+    <MudTd DataLabel="Comment">@(firstCommentText ?? "-")</MudTd>
+}
+<MudTd><MudIconButton Icon="@Icons.Material.Filled.OpenInNew" Color="Color.Primary" OnClick="() => OnSelected.InvokeAsync(context)" /></MudTd></RowTemplate><NoRecordsContent><MudText Class="pa-4">No incidents match the current filters.</MudText></NoRecordsContent></MudTable><MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="pa-3"><MudText Typo="Typo.caption">@TotalCount incident(s)</MudText><MudPagination Count="@PageCount" Selected="Page" SelectedChanged="OnPageChanged" /></MudStack></MudPaper>
+@code {
+    [Parameter] public IReadOnlyList<IncidentCatalogItemDto> Items { get; set; } = []; [Parameter] public long TotalCount { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public int Page { get; set; } = 1; [Parameter] public int PageSize { get; set; } = 20; [Parameter] public EventCallback<int> OnPageChanged { get; set; }
+    [Parameter] public EventCallback<IncidentCatalogItemDto> OnSelected { get; set; }
+    private int PageCount => Math.Max(1, (int)Math.Ceiling((double)TotalCount / PageSize));
+    private bool _showDetected = true, _showBuildings = true, _showActivities = true, _showBuildingDetails = true, _showNfirs = true, _showComments = true;
+    private string ExportHref => "data:text/csv;charset=utf-8," + Uri.EscapeDataString("Incident,Status,Detected\n" + string.Join("\n", Items.Select(x => $"{x.Incident.Id},{x.Incident.Status},{x.Incident.DetectedAt:O}")));
+    private static Color StatusColor(string? status) => status?.ToLowerInvariant() switch { "closed" or "archived" => Color.Default, "escalated" => Color.Error, "resolved" => Color.Success, _ => Color.Info };
+}
