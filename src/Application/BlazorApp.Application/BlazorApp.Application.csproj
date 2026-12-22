@@ -1,11 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-
   <ItemGroup>
     <Compile Remove="Commands\NewFolder - Copy %2810%29\**" />
     <Compile Remove="Commands\NewFolder - Copy %2811%29\**" />
@@ -72,11 +66,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="LiteBus" Version="7.2.0" />
-    <PackageReference Include="Mapster" Version="10.0.14" />
-    <PackageReference Include="Mapster.DependencyInjection" Version="10.0.14" />
-    <PackageReference Include="MongoDB.Driver" Version="3.14.1" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
+    <PackageReference Include="LiteBus" />
+    <PackageReference Include="Mapster" />
+    <PackageReference Include="Mapster.DependencyInjection" />
+    <PackageReference Include="MongoDB.Driver" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
   </ItemGroup>
 
   <ItemGroup>

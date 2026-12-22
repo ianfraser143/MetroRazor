@@ -11,6 +11,8 @@ namespace BlazorApp.Application.Commands.v2
     /// <summary>Command to create a parent or child activity linked to an incident.</summary>
     public record CreateDmsActivityCommand(CreateActivityRequest Request) : IQuery<Activites>;
 
+    public record CreateIncidentWizardCommand(CreateIncidentWizardRequest Request) : IQuery<IncidentWizardResultDto>;
+
     /// <summary>Command to assign a resource to an incident or activity.</summary>
     public record AssignDmsResourceCommand(ResourceAssignmentRequest Request) : IQuery<bool>;
 

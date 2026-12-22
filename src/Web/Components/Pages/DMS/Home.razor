@@ -1,7 +1,85 @@
 ﻿@page "/dms/home"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Operations workspace | Metro DMS</PageTitle>
 
-<h1>Ensuring Communication Excellence!</h1>
+<div class="workspace-page-heading">
+    <div>
+        <span class="section-eyebrow">Today at a glance</span>
+        <MudText Typo="Typo.h3">Good afternoon, team.</MudText>
+        <MudText Class="page-description">A focused view of your operational picture, ready for the next decision.</MudText>
+    </div>
+    <MudButton Href="/incident-management" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">Open incident workspace</MudButton>
+</div>
+<div class="workspace-metric-grid">
+    <MudPaper Class="workspace-metric" Elevation="0">
+        <span>Active incidents</span>
+        <strong>24</strong>
+        <small class="positive"><MudIcon Icon="@Icons.Material.Filled.TrendingDown" /> 8% from yesterday</small>
+    </MudPaper>
+    <MudPaper Class="workspace-metric" Elevation="0">
+        <span>Available units</span>
+        <strong>68%</strong>
+        <small>Across 6 agencies</small>
+    </MudPaper>
+    <MudPaper Class="workspace-metric" Elevation="0">
+        <span>Open activities</span>
+        <strong>12</strong>
+        <small>4 need attention</small>
+    </MudPaper>
+    <MudPaper Class="workspace-metric" Elevation="0">
+        <span>Avg. response</span>
+        <strong>04:18</strong>
+        <small class="positive"><MudIcon Icon="@Icons.Material.Filled.TrendingDown" /> 12 sec faster</small>
+    </MudPaper>
+</div>
+<div class="workspace-columns">
+    <MudPaper Class="workspace-panel" Elevation="0">
+        <div class="panel-heading">
+            <div>
+                <MudText Typo="Typo.h6">Priority incidents</MudText>
+                <MudText Class="panel-subtitle">Incidents requiring a closer look</MudText>
+            </div>
+            <MudButton Href="/dms/incidents" Variant="Variant.Text" Color="Color.Primary">View all</MudButton>
+        </div>
+        <MudTable Items="@PriorityIncidents" Hover="true" Breakpoint="Breakpoint.Sm">
+            <HeaderContent>
+                <MudTh>Incident</MudTh>
+                <MudTh>Location</MudTh>
+                <MudTh>Status</MudTh>
+                <MudTh>Updated</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="Incident">
+                    <strong>@context.Type</strong><br />
+                    <span class="table-muted">@context.Reference</span>
+                </MudTd>
+                <MudTd DataLabel="Location">@context.Location</MudTd>
+                <MudTd DataLabel="Status"><MudChip T="string" Color="@context.Color" Size="Size.Small">@context.Status</MudChip></MudTd>
+                <MudTd DataLabel="Updated">@context.Updated</MudTd>
+            </RowTemplate>
+        </MudTable>
+    </MudPaper>
+    <MudPaper Class="workspace-panel" Elevation="0">
+        <div class="panel-heading">
+            <div>
+                <MudText Typo="Typo.h6">Quick actions</MudText>
+                <MudText Class="panel-subtitle">Common workspace entry points</MudText>
+            </div>
+        </div>
+        <div class="quick-actions">
+            <MudButton Href="/dms/incidents" Variant="Variant.Outlined" FullWidth="true" StartIcon="@Icons.Material.Outlined.CrisisAlert">Review incidents</MudButton>
+            <MudButton Href="/dms/resourcetracker" Variant="Variant.Outlined" FullWidth="true" StartIcon="@Icons.Material.Outlined.LocalShipping">Track resources</MudButton>
+            <MudButton Href="/dms/appaccounts" Variant="Variant.Outlined" FullWidth="true" StartIcon="@Icons.Material.Outlined.People">Manage accounts</MudButton>
+            <MudButton Href="/incident-management/admin/statuses" Variant="Variant.Outlined" FullWidth="true" StartIcon="@Icons.Material.Outlined.Settings">Configure statuses</MudButton>
+        </div>
+    </MudPaper>
+</div>
 
-Welcome to Metro DMS.
+@code {
+    private static readonly IReadOnlyList<PriorityIncident> PriorityIncidents = [
+        new("Structure fire", "INC-24018", "District 4", "Monitoring", Color.Warning, "2 min ago"),
+        new("Medical response", "INC-24012", "Northside", "Dispatched", Color.Info, "6 min ago"),
+        new("Road closure", "INC-23997", "Central Ave", "Coordinating", Color.Success, "11 min ago")
+    ];
+    private sealed record PriorityIncident(string Type, string Reference, string Location, string Status, Color Color, string Updated);
+}

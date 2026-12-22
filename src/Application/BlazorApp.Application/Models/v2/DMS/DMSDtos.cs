@@ -19,11 +19,13 @@ namespace BlazorApp.Application.Models.v2.DMS
         public int Page { get; set; } = 1;
 
         /// <summary>Gets or sets the number of items per page.</summary>
-        public int PageSize { get; set; } = 20;
+        public int PageSize { get; set; } = 25;
 
         /// <summary>Gets the total number of pages.</summary>
         public int TotalPages => PageSize > 0 ? (int)Math.Ceiling((double)TotalCount / PageSize) : 0;
     }
+
+    public sealed record IncidentChangeToken(string? LatestId);
 
     /// <summary>
     /// Filter, sorting, and pagination parameters for searching the Incident Catalog.
@@ -165,6 +167,12 @@ namespace BlazorApp.Application.Models.v2.DMS
         /// <summary>Gets or sets the associated NFIRS classifications.</summary>
         public List<NFIRS> NfirsRecords { get; set; } = new();
 
+        /// <summary>Gets or sets the series code resolved from the oldest qualifying activity's NFIRS type.</summary>
+        public string? NfirsSeriesCode { get; set; }
+
+        /// <summary>Gets or sets the series name resolved from the oldest qualifying activity's NFIRS type.</summary>
+        public string? NfirsSeriesName { get; set; }
+
         /// <summary>Gets or sets the status history entries from RecordStatus/StatusTracker.</summary>
         public List<RecordStatus> StatusHistory { get; set; } = new();
     }
@@ -278,6 +286,32 @@ namespace BlazorApp.Application.Models.v2.DMS
 
         /// <summary>Gets or sets optional NFIRS identifiers (defaults from parent incident if omitted).</summary>
         public List<string>? NfirsIds { get; set; }
+    }
+
+    public sealed class CreateIncidentWizardRequest
+    {
+        public string? ExistingIncidentId { get; set; }
+        public string? ProposedIncidentId { get; set; }
+        public string ReportedByAccountId { get; set; } = string.Empty;
+        public string PrimaryBuildingId { get; set; } = string.Empty;
+        public string Status { get; set; } = "active";
+        public List<IncidentWizardDetailGroupRequest> DetailGroups { get; set; } = new();
+    }
+
+    public sealed class IncidentWizardDetailGroupRequest
+    {
+        public List<string> NfirsIds { get; set; } = new();
+        public string? FloorId { get; set; }
+        public string? RoomId { get; set; }
+        public string? Comment { get; set; }
+        public string AreaStatus { get; set; } = "Open";
+    }
+
+    public sealed class IncidentWizardResultDto
+    {
+        public Incidents Incident { get; set; } = new();
+        public List<Activites> Activities { get; set; } = new();
+        public bool CreatedNewIncident { get; set; }
     }
 
     /// <summary>

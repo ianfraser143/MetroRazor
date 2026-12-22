@@ -12,24 +12,20 @@ public sealed class IncidentManagementService
     public Task<PagedResult<IncidentCatalogItemDto>> SearchAsync(IncidentSearchViewModel search, CancellationToken cancellationToken = default) =>
         _repository.GetIncidentCatalogAsync(search.ToFilter(), cancellationToken);
 
+    public Task<IncidentChangeToken> GetChangeTokenAsync(IncidentSearchViewModel search, CancellationToken cancellationToken = default) =>
+        _repository.GetIncidentChangeTokenAsync(search.ToFilter(), cancellationToken);
+
     public async Task<IncidentDetailsViewModel?> GetDetailsAsync(string incidentId, CancellationToken cancellationToken = default)
     {
         var catalog = await _repository.GetIncidentByIdAsync(incidentId, cancellationToken);
         if (catalog is null) return null;
 
 
-        var xx = new IncidentDetailsViewModel
-        {
-            Catalog = catalog,
-            StatusHistory = await _repository.GetStatusHistoryAsync(incidentId, cancellationToken),
-            Comments = await _repository.GetCommentsByTargetAsync(incidentId, cancellationToken)
-        };
-
         return new IncidentDetailsViewModel
         {
             Catalog = catalog,
             StatusHistory = await _repository.GetStatusHistoryAsync(incidentId, cancellationToken),
-            Comments = await _repository.GetCommentsByTargetAsync(incidentId, cancellationToken)
+            Comments = catalog.Comments
         };
     }
 

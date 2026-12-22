@@ -1,13 +1,15 @@
 @page "/incident-management/incidents/{IncidentId}"
-@rendermode InteractiveServer
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@implements IDisposable
 @inject IncidentManagementService IncidentService
+@using BlazorApp.Web.Components.Shared
 
 <MudContainer MaxWidth="MaxWidth.False" Class="pa-4">@if (_loading) { <MudProgressLinear Indeterminate Color="Color.Primary" /> }
     else if (!string.IsNullOrWhiteSpace(_error)) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
     else if (_details is null) { <div>Incident not found.</div> }
     else
     {
-        <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4"><MudText Typo="Typo.h4">Incident @IncidentId</MudText><MudStack Row><MudButton OnClick="CloseAsync" Color="Color.Error">Close</MudButton><MudButton OnClick="ReopenAsync" Color="Color.Warning">Reopen</MudButton></MudStack></MudStack>
+        <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4"><MudText Typo="Typo.h4">Incident @IncidentDisplayFormatter.MaskId(IncidentId)</MudText><MudStack Row><MudButton OnClick="CloseAsync" Color="Color.Error">Close</MudButton><MudButton OnClick="ReopenAsync" Color="Color.Warning">Reopen</MudButton></MudStack></MudStack>
         <IncidentSummaryCard Incident="_details.Catalog.Incident" />
         <MudTabs Rounded Elevation="1" Class="mt-4">
 
@@ -25,14 +27,14 @@
                         <MudTable Items="_details.Catalog.Activities" Dense Hover>
                             <HeaderContent><MudTh>ID</MudTh><MudTh>Parent ID</MudTh><MudTh>Dispatch ID</MudTh><MudTh>Status</MudTh><MudTh>Alarm Level</MudTh><MudTh>Reported By</MudTh><MudTh>Caller Details</MudTh><MudTh>NFIRS IDs</MudTh><MudTh>Created At</MudTh><MudTh>Updated At</MudTh></HeaderContent>
                             <RowTemplate>
-                                <MudTd>@context.Id</MudTd>
-                                <MudTd>@context.parentId</MudTd>
+                                <MudTd>@IncidentDisplayFormatter.MaskId(context.Id)</MudTd>
+                                <MudTd>@IncidentDisplayFormatter.MaskId(context.parentId)</MudTd>
                                 <MudTd>@context.dispatch_id</MudTd>
                                 <MudTd>@context.status</MudTd>
                                 <MudTd>@context.alarm_level</MudTd>
                                 <MudTd>@context.reportedBy</MudTd>
                                 <MudTd>@context.caller_details</MudTd>
-                                <MudTd>@(context.NFIRSIds != null ? string.Join(", ", context.NFIRSIds) : "-")</MudTd>
+                                <MudTd>@IncidentDisplayFormatter.MaskId(context.NFIRSIds != null ? string.Join(", ", context.NFIRSIds) : "-")</MudTd>
                                 <MudTd>@context.CreatedAt</MudTd>
                                 <MudTd>@context.UpdatedAt</MudTd>
                             </RowTemplate>
@@ -116,12 +118,13 @@
                     else
                     {
                         <MudTable Items="_details.Catalog.NfirsRecords" Dense Hover>
-                            <HeaderContent><MudTh>ID</MudTh><MudTh>System</MudTh><MudTh>Field</MudTh><MudTh>Series</MudTh><MudTh>Created At</MudTh><MudTh>Updated At</MudTh></HeaderContent>
+                            <HeaderContent><MudTh>ID</MudTh><MudTh>System</MudTh><MudTh>Field</MudTh><MudTh>NFIRS Series Code</MudTh><MudTh>NFIRS Series Name</MudTh><MudTh>Created At</MudTh><MudTh>Updated At</MudTh></HeaderContent>
                             <RowTemplate>
-                                <MudTd>@context.Id</MudTd>
+                                <MudTd>@IncidentDisplayFormatter.MaskId(context.Id)</MudTd>
                                 <MudTd>@context.system</MudTd>
                                 <MudTd>@context.field</MudTd>
-                                <MudTd>@(context.series != null ? string.Join(", ", context.series.Select(s => $"{s.seriesCode} - {s.seriesName}")) : "-")</MudTd>
+                                <MudTd>@(_details.Catalog.NfirsSeriesCode ?? "N/A")</MudTd>
+                                <MudTd>@(_details.Catalog.NfirsSeriesName ?? "N/A")</MudTd>
                                 <MudTd>@context.CreatedAt</MudTd>
                                 <MudTd>@context.UpdatedAt</MudTd>
                             </RowTemplate>
@@ -230,6 +233,7 @@
     private IncidentDetailsViewModel? _details;
     private bool _loading;
     private string? _error;
+    private CancellationTokenSource? _loadCancellation;
     private readonly HashSet<string> _expandedBuildingIds = new();
 
     private void ToggleBuildingRow(string? buildingId)
@@ -243,21 +247,33 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        _loadCancellation?.Cancel();
+        _loadCancellation?.Dispose();
+        _loadCancellation = new CancellationTokenSource();
+        var cancellationToken = _loadCancellation.Token;
         _loading = true;
         _error = null;
         try
         {
             var id = IncidentId?.Trim() ?? string.Empty;
-            _details = string.IsNullOrEmpty(id) ? null : await IncidentService.GetDetailsAsync(id);
+            _details = string.IsNullOrEmpty(id) ? null : await IncidentService.GetDetailsAsync(id, cancellationToken);
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
         catch (Exception ex)
         {
             _error = $"Unable to load incident details: {ex.Message}";
         }
         finally
         {
-            _loading = false;
+            if (_loadCancellation?.Token == cancellationToken)
+                _loading = false;
         }
+    }
+
+    public void Dispose()
+    {
+        _loadCancellation?.Cancel();
+        _loadCancellation?.Dispose();
     }
 
     private async Task CloseAsync() { await IncidentService.CloseAsync(IncidentId, "current-user"); await OnParametersSetAsync(); }

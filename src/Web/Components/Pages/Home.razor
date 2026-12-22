@@ -1,7 +1,43 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Metro DMS | Emergency operations, made clear</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="marketing-home">
+    <section class="hero-section">
+        <div class="public-container hero-grid">
+            <div class="hero-copy">
+                <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Small" Icon="@Icons.Material.Filled.Radio">Built for response teams</MudChip>
+                <MudText Typo="Typo.h1">Make every critical moment <span>count.</span></MudText>
+                <MudText Class="hero-lede">Metro DMS brings dispatch, incident management, and operational intelligence into one calm, connected workspace.</MudText>
+                <div class="hero-actions">
+                    <MudButton Href="/Account/Register" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" EndIcon="@Icons.Material.Filled.ArrowForward">Request access</MudButton>
+                    <MudButton Href="/features" Variant="Variant.Text" Color="Color.Inherit" Size="Size.Large" EndIcon="@Icons.Material.Outlined.PlayCircle">Explore capabilities</MudButton>
+                </div>
+                <div class="hero-proof"><span class="proof-dot"></span><span>Designed for dependable, auditable workflows</span></div>
+            </div>
+            <div class="hero-visual" aria-label="Metro operations workspace preview">
+                <div class="hero-glow"></div>
+                <MudPaper Class="command-card" Elevation="12">
+                    <div class="command-card-top"><div><span class="mini-label">LIVE OPERATIONS</span><strong>Regional response overview</strong></div><MudChip T="string" Color="Color.Success" Size="Size.Small" Icon="@Icons.Material.Filled.Circle">Healthy</MudChip></div>
+                    <div class="metric-row"><div><span>Active incidents</span><strong>24</strong></div><div><span>Units available</span><strong>68%</strong></div><div><span>Avg. response</span><strong>04:18</strong></div></div>
+                    <div class="signal-chart"><div class="chart-line"></div><div class="chart-axis"><span>08:00</span><span>10:00</span><span>12:00</span><span>14:00</span></div></div>
+                    <div class="incident-list"><div><span class="status-dot amber"></span><span>Structure fire · District 4</span><small>2m ago</small></div><div><span class="status-dot blue"></span><span>Medical response · Northside</span><small>6m ago</small></div><div><span class="status-dot teal"></span><span>Road closure · Central Ave</span><small>11m ago</small></div></div>
+                </MudPaper>
+            </div>
+        </div>
+    </section>
 
-Welcome to your new app.
+    <div class="public-container">
+        <MarketingSection Eyebrow="One operational picture" Title="The tools your team needs, without the noise" Description="Every workflow is designed to help people move from signal to action with confidence.">
+            <div class="feature-grid">
+                <MudPaper Class="feature-card" Elevation="0"><div class="feature-icon blue-icon"><MudIcon Icon="@Icons.Material.Filled.Hub" /></div><MudText Typo="Typo.h6">Connected records</MudText><MudText>Keep agencies, resources, incidents, and activity history aligned around one source of truth.</MudText><MudButton Href="/platform" Variant="Variant.Text" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ArrowForward">See the platform</MudButton></MudPaper>
+                <MudPaper Class="feature-card" Elevation="0"><div class="feature-icon teal-icon"><MudIcon Icon="@Icons.Material.Filled.Bolt" /></div><MudText Typo="Typo.h6">Faster decisions</MudText><MudText>Bring the right context forward at the right time with focused views for dispatch and command.</MudText><MudButton Href="/features" Variant="Variant.Text" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ArrowForward">Explore capabilities</MudButton></MudPaper>
+                <MudPaper Class="feature-card" Elevation="0"><div class="feature-icon gold-icon"><MudIcon Icon="@Icons.Material.Filled.VerifiedUser" /></div><MudText Typo="Typo.h6">Accountable by design</MudText><MudText>Protect sensitive operations with role-aware access, auditable updates, and durable history.</MudText><MudButton Href="/about" Variant="Variant.Text" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ArrowForward">Our approach</MudButton></MudPaper>
+            </div>
+        </MarketingSection>
+
+        <section class="split-section"><div class="split-visual"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="split-stat"><strong>24/7</strong><span>operational readiness</span></div></div><div class="split-copy"><span class="section-eyebrow">Built around your people</span><MudText Typo="Typo.h3">Clarity when the stakes are high.</MudText><MudText>Metro gives every role a focused view of the same operational reality. Dispatchers get speed. Supervisors get context. Administrators get control.</MudText><MudList T="string" Class="check-list"><MudListItem Icon="@Icons.Material.Filled.Check">Purpose-built incident and resource workflows</MudListItem><MudListItem Icon="@Icons.Material.Filled.Check">Responsive experiences for every screen</MudListItem><MudListItem Icon="@Icons.Material.Filled.Check">Flexible foundation for your agency's processes</MudListItem></MudList><MudButton Href="/contact" Variant="Variant.Filled" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ArrowForward">Talk with our team</MudButton></div></section>
+
+        <section class="cta-banner"><div><span class="section-eyebrow">Ready when you are</span><MudText Typo="Typo.h4">Give your team a clearer way forward.</MudText><MudText>See how Metro can fit into your operational model.</MudText></div><MudButton Href="/Account/Register" Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Large" EndIcon="@Icons.Material.Filled.ArrowForward">Get started</MudButton></section>
+    </div>
+</div>

@@ -14,6 +14,7 @@ namespace BlazorApp.Application.Common.v2.Interfaces
         // 1. Incident Catalog & 4. Search
         /// <summary>Retrieves a paginated, filtered, and sorted list of incidents with complete related details.</summary>
         Task<PagedResult<IncidentCatalogItemDto>> GetIncidentCatalogAsync(IncidentSearchFilter filter, CancellationToken cancellationToken = default);
+        Task<IncidentChangeToken> GetIncidentChangeTokenAsync(IncidentSearchFilter filter, CancellationToken cancellationToken = default);
 
         /// <summary>Retrieves a single incident with complete details by its identifier.</summary>
         Task<IncidentCatalogItemDto?> GetIncidentByIdAsync(string incidentId, CancellationToken cancellationToken = default);
@@ -33,6 +34,7 @@ namespace BlazorApp.Application.Common.v2.Interfaces
         /// </summary>
         Task<IncidentIntakeResultDto> SubmitIncidentIntakeAsync(CreateIncidentIntakeRequest request, CancellationToken cancellationToken = default);
         Task<IncidentIntakeResultDto> CreateIncidentWorkflowAsync(CreateIncidentIntakeRequest request, CancellationToken cancellationToken = default);
+        Task<IncidentWizardResultDto> CreateIncidentWizardAsync(CreateIncidentWizardRequest request, CancellationToken cancellationToken = default);
 
         /// <summary>Creates a parent or child activity, copying default values from the parent incident.</summary>
         Task<Activites> CreateActivityAsync(CreateActivityRequest request, CancellationToken cancellationToken = default);

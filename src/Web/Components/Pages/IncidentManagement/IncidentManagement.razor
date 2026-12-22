@@ -1,8 +1,12 @@
 @page "/incident-management"
-@rendermode InteractiveServer
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject IncidentManagementService IncidentService
+@inject ISnackbar Snackbar
+@inject RealTimeDataSyncService DataSync
 @using BlazorApp.Web.Components.Pages.DMS
 @using BlazorApp.Web.Components.Shared
+
+<MudPopoverProvider />
 
 <PageTitle>Incident Management</PageTitle>
 <MudContainer MaxWidth="MaxWidth.False" Class="pa-4">
@@ -14,7 +18,7 @@
                         Placement="Placement.Top"
                         Arrow="true">
                 <MudToggleIconButton Toggled="_showSearchPanel"
-                                     ToggledChanged="@(value => ToggleSearchPanel())"
+                                     ToggledChanged="ToggleSearchPanel"
                                      Icon="@Icons.Material.Filled.Search"
                                      ToggledIcon="@Icons.Material.Filled.SearchOff"
                                      Color="Color.Secondary"
@@ -24,10 +28,10 @@
 
 
 
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenWizard" Size="Size.Small">New Activity</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenWizard" Size="Size.Small">New Incident</MudButton>
 
             <MudPopover Open="@_showWizard" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Class="pa-4">
-                <IncidentWizard OnSubmitted="IncidentCreatedAsync" OnCancelled="CloseWizard" />
+                <IncidentWizard ExistingIncidentId="@_wizardIncidentId" InitialStep="@_wizardInitialStep" OnSubmitted="IncidentCreatedAsync" OnCancelled="CloseWizard" />
             </MudPopover>
         </div>
     </MudStack>
@@ -37,14 +41,62 @@
     }
     @if (!string.IsNullOrWhiteSpace(_error))
     {
-        <div>@_error</div>
+        <MudAlert Severity="Severity.Error">@_error</MudAlert>
     }
-    <IncidentGrid Items="_items" TotalCount="_totalCount" Loading="_loading" Page="_search.Page" PageSize="_search.PageSize" OnPageChanged="ChangePageAsync" OnSelected="OpenDetails" />
+
+    <MudStack Row Justify="Justify.FlexEnd" AlignItems="AlignItems.Center" Spacing="1" Class="mb-2">
+        <MudText Typo="Typo.caption" Color="@(_autoRefreshEnabled ? Color.Success : Color.Secondary)">
+            Auto Refresh: @(_autoRefreshEnabled ? "ON" : "OFF")
+            @if (_lastRefreshLocalTime.HasValue)
+            {
+                <span> | Last Updated: @_lastRefreshLocalTime.Value.ToString("g")</span>
+            }
+            @if (!string.IsNullOrWhiteSpace(_refreshStatus))
+            {
+                <span> | @_refreshStatus</span>
+            }
+        </MudText>
+        <MudTooltip Text="Refresh Incidents" Placement="Placement.Top" Arrow="true">
+            <MudIconButton Icon="@Icons.Material.Filled.Refresh"
+                           Color="Color.Primary"
+                           Size="Size.Small"
+                           Disabled="@_loading"
+                           OnClick="LoadIncidentsAsync" />
+        </MudTooltip>
+        <MudTooltip Text="@(_autoRefreshEnabled ? "Pause Auto Refresh" : "Resume Auto Refresh")" Placement="Placement.Top" Arrow="true">
+            <MudToggleIconButton Toggled="_autoRefreshEnabled"
+                                 ToggledChanged="ToggleAutoRefreshAsync"
+                                 Icon="@Icons.Material.Filled.Pause"
+                                 ToggledIcon="@Icons.Material.Filled.PlayArrow"
+                                 Color="Color.Warning"
+                                 ToggledColor="Color.Success"
+                                 Size="Size.Small" />
+        </MudTooltip>
+    </MudStack>
+
+    @if (_loading && !_hasSearched)
+    {
+        <MudPaper Class="pa-6 mt-4" Elevation="1">
+            <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+            <MudText Class="mt-3">Loading incidents...</MudText>
+        </MudPaper>
+    }
+    else if (!_hasSearched)
+    {
+        <MudPaper Class="pa-6 mt-4" Elevation="1">
+            <MudText Typo="Typo.h6">No incidents found</MudText>
+            <MudText Color="Color.Secondary">Incident records will appear here when available.</MudText>
+        </MudPaper>
+    }
+    else
+    {
+        <IncidentGrid Items="_items" TotalCount="_totalCount" Loading="_loading" Page="_search.Page" PageSize="_search.PageSize" OnPageChanged="ChangePageAsync" OnSelected="OpenDetailsAsync" OnAddActivity="OpenAddActivityWizard" />
+    }
 </MudContainer>
 
 @code {
     private bool _showSearchPanel = false;
-    private void ToggleSearchPanel() => _showSearchPanel = !_showSearchPanel;
+    private void ToggleSearchPanel(bool value) => _showSearchPanel = value;
 }
 
 

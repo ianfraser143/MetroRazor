@@ -1,6 +1,7 @@
 ﻿@inherits LayoutComponentBase
+@inject NavigationManager NavigationManager
 
-<MudThemeProvider />
+<MudThemeProvider Theme="AppTheme" />
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
@@ -11,18 +12,76 @@
     </div>
 
     <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
+        <header class="top-row">
+            <div class="main-header-inner">
+                <a class="brand-lockup" href="/" aria-label="Metro DMS home">
+                    <span class="brand-mark"><MudIcon Icon="@Icons.Material.Filled.Bolt" Size="Size.Small" /></span>
+                    <span>
+                        <strong>Metro</strong>
+                        <small>Emergency operations</small>
+                    </span>
+                </a>
+                <div class="header-actions">
+                    <AuthorizeView>
+                        <Authorized>
+                            <span class="account-label">mongo appAccounts: @context.User.Identity?.Name</span>
+                            <MudButton Href="/Account/Manage" Variant="Variant.Text" Color="Color.Inherit">Account</MudButton>
+                            <form action="/Account/Logout" method="post">
+                                <AntiforgeryToken />
+                                <input type="hidden" name="ReturnUrl" value="@NavigationManager.ToBaseRelativePath(NavigationManager.Uri)" />
+                                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Text" Color="Color.Inherit">Logout</MudButton>
+                            </form>
+                        </Authorized>
+                        <NotAuthorized>
+                            <MudButton Href="/Account/Login" Variant="Variant.Text" Color="Color.Inherit">Login</MudButton>
+                        </NotAuthorized>
+                    </AuthorizeView>
+                </div>
+            </div>
+        </header>
 
-        <article class="content px-4">
-            @Body
+        <article class="content">
+            <div class="main-page-surface">
+                <ErrorBoundary>
+                    <ChildContent>
+                        @Body
+                    </ChildContent>
+                    <ErrorContent>
+                        <div class="alert alert-danger m-3" role="alert">
+                            Something went wrong while loading this page.
+                            <button class="btn btn-link p-0 ms-2" @onclick="Recover">Reload</button>
+                        </div>
+                    </ErrorContent>
+                </ErrorBoundary>
+            </div>
+            <SiteFooter />
         </article>
     </main>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
+    <a href=".">Reload</a>
     <span class="dismiss">🗙</span>
 </div>
+
+@code {
+    private void Recover() => NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
+
+    private static readonly MudTheme AppTheme = new()
+    {
+        PaletteLight = new PaletteLight
+        {
+            Primary = "#2F6BFF",
+            Secondary = "#13B8A6",
+            Tertiary = "#F5B544",
+            Background = "#F6F8FC",
+            Surface = "#FFFFFF",
+            TextPrimary = "#12213A",
+            TextSecondary = "#60708B",
+            AppbarBackground = "#0B1730",
+            AppbarText = "#FFFFFF"
+        },
+        LayoutProperties = new LayoutProperties { DefaultBorderRadius = "14px" }
+    };
+}

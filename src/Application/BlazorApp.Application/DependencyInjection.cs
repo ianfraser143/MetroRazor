@@ -1,4 +1,5 @@
 using BlazorApp.Api.Bus;
+using BlazorApp.Application.Validators;
 using LiteBus;
 using Mapster;
 using MapsterMapper;
@@ -16,7 +17,6 @@ using IntSrvV2 = BlazorApp.Application.Common.v2.Interfaces.Services;
 using ModelsV1 = BlazorApp.Domain.Models.v1;
 using ModelsV2 = BlazorApp.Domain.Models.v2;
 using ProfilesV1 = BlazorApp.Application.MappingProfiles.v1;
-using BlazorApp.Application.Validators;
 
 namespace BlazorApp.Application
 {
@@ -358,6 +358,7 @@ namespace BlazorApp.Application
 
             services.AddTransient<IQueryHandler<AppCmdV2.SubmitIncidentIntakeCommand, Models.v2.DMS.IncidentIntakeResultDto>, HandlersV2.SubmitIncidentIntakeCommandHandler>();
             services.AddTransient<IQueryHandler<AppCmdV2.CreateDmsActivityCommand, ModelsV2.Activites>, HandlersV2.CreateDmsActivityCommandHandler>();
+            services.AddTransient<IQueryHandler<AppCmdV2.CreateIncidentWizardCommand, Models.v2.DMS.IncidentWizardResultDto>, HandlersV2.CreateIncidentWizardCommandHandler>();
             services.AddTransient<IQueryHandler<AppCmdV2.AssignDmsResourceCommand, bool>, HandlersV2.AssignDmsResourceCommandHandler>();
             services.AddTransient<IQueryHandler<AppCmdV2.UnassignDmsResourceCommand, bool>, HandlersV2.UnassignDmsResourceCommandHandler>();
             services.AddTransient<IQueryHandler<AppCmdV2.UpdateDmsStatusCommand, ModelsV2.RecordStatus>, HandlersV2.UpdateDmsStatusCommandHandler>();

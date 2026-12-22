@@ -1,0 +1,73 @@
+@inherits LayoutComponentBase
+
+<MudThemeProvider Theme="AppTheme" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<div class="public-shell">
+    <header class="public-header">
+        <div class="public-container public-header-inner">
+            <a class="brand-lockup" href="/" aria-label="Metro DMS home">
+                <span class="brand-mark"><MudIcon Icon="@Icons.Material.Filled.Bolt" Size="Size.Small" /></span>
+                <span>
+                    <strong>Metro</strong>
+                    <small>Emergency operations</small>
+                </span>
+            </a>
+            <nav class="public-nav" aria-label="Primary navigation">
+                <NavLink href="/" Match="NavLinkMatch.All">Overview</NavLink>
+                <NavLink href="/features">Capabilities</NavLink>
+                <NavLink href="/platform">Platform</NavLink>
+                <NavLink href="/about">About</NavLink>
+                <AuthorizeView>
+                    <Authorized>
+                        <NavLink href="/incident-management">Incident Management</NavLink>
+                    </Authorized>
+                </AuthorizeView>
+            </nav>
+            <div class="public-header-actions">
+                <AuthorizeView>
+                    <Authorized>
+                        <span class="account-label">mongo appAccounts: @context.User.Identity?.Name</span>
+                        <MudButton Href="/dms/home" Variant="Variant.Text" Color="Color.Inherit">Open workspace</MudButton>
+                        <form action="/Account/Logout" method="post">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="ReturnUrl" value="/" />
+                            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Text" Color="Color.Inherit">Logout</MudButton>
+                        </form>
+                    </Authorized>
+                    <NotAuthorized>
+                        <MudButton Href="/Account/Login" Variant="Variant.Text" Color="Color.Inherit">Login</MudButton>
+                        <MudButton Href="/Account/Register" Variant="Variant.Filled" Color="Color.Primary" Class="header-cta">Request access</MudButton>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+        </div>
+    </header>
+
+    <main class="public-main">
+        @Body
+    </main>
+
+    <SiteFooter />
+</div>
+
+@code {
+    private static readonly MudTheme AppTheme = new()
+    {
+        PaletteLight = new PaletteLight
+        {
+            Primary = "#2F6BFF",
+            Secondary = "#13B8A6",
+            Tertiary = "#F5B544",
+            Background = "#F6F8FC",
+            Surface = "#FFFFFF",
+            TextPrimary = "#12213A",
+            TextSecondary = "#60708B",
+            AppbarBackground = "#0B1730",
+            AppbarText = "#FFFFFF"
+        },
+        LayoutProperties = new LayoutProperties { DefaultBorderRadius = "14px" }
+    };
+}

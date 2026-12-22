@@ -2,8 +2,10 @@
 using BlazorApp.Application.Common.v2.Interfaces;
 using BlazorApp.Application.Models.v2.DMS;
 using BlazorApp.Domain.Models.v2;
+using Microsoft.Extensions.Logging;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using System.Text.RegularExpressions;
 
 namespace BlazorApp.Infrastructure
 {
@@ -16,129 +18,443 @@ namespace BlazorApp.Infrastructure
     {
         private readonly IApplicationDbContext _context;
         private readonly IMongoClient _client;
+        private readonly ILogger<DMSRepository> _logger;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="DMSRepository"/> class.
         /// </summary>
         /// <param name="context">The v2 MongoDB application database context.</param>
-        public DMSRepository(IApplicationDbContext context, [Microsoft.Extensions.DependencyInjection.FromKeyedServices("DMS")] IMongoClient client)
+        public DMSRepository(
+            IApplicationDbContext context,
+            [Microsoft.Extensions.DependencyInjection.FromKeyedServices("DMS")] IMongoClient client,
+            ILogger<DMSRepository> logger)
         {
             _context = context ?? throw new ArgumentNullException(nameof(context));
             _client = client ?? throw new ArgumentNullException(nameof(client));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
+
+        public async Task<IncidentWizardResultDto> CreateIncidentWizardAsync(
+            CreateIncidentWizardRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(request.PrimaryBuildingId))
+                throw new ArgumentException("PrimaryBuildingId is required.", nameof(request));
+            if (!ObjectId.TryParse(request.ReportedByAccountId, out _))
+                throw new ArgumentException("ReportedByAccountId must be a valid appAccounts ObjectId.", nameof(request));
+            if (request.DetailGroups is null || request.DetailGroups.Count == 0)
+                throw new ArgumentException("At least one activity detail group is required.", nameof(request));
+
+            foreach (var group in request.DetailGroups)
+            {
+                if (group.NfirsIds.Count > 3)
+                    throw new ArgumentException("An activity can contain at most three NFIRS classifications.", nameof(request));
+                if (string.IsNullOrWhiteSpace(group.AreaStatus))
+                    throw new ArgumentException("Area status is required for every activity detail group.", nameof(request));
+            }
+
+            using var session = await _client.StartSessionAsync(cancellationToken: cancellationToken);
+            session.StartTransaction();
+            try
+            {
+                var now = DateTime.UtcNow;
+                var incident = !string.IsNullOrWhiteSpace(request.ExistingIncidentId)
+                    ? await _context.Incidents.Find(session, x => x.Id == request.ExistingIncidentId).FirstOrDefaultAsync(cancellationToken)
+                    : null;
+
+                if (incident is null)
+                {
+                    var buildingIncidents = await _context.Incidents
+                        .Find(session, x => x.BuildingIds != null && x.BuildingIds.Contains(request.PrimaryBuildingId))
+                        .ToListAsync(cancellationToken);
+                    incident = buildingIncidents.FirstOrDefault(IsOpenIncident);
+                }
+
+                var createdNewIncident = incident is null;
+
+                if (incident is null)
+                {
+                    var incidentId = ObjectId.TryParse(request.ProposedIncidentId, out var proposedId)
+                        ? proposedId.ToString()
+                        : ObjectId.GenerateNewId().ToString();
+                    incident = new Incidents
+                    {
+                        Id = incidentId,
+                        Status = string.IsNullOrWhiteSpace(request.Status) ? "active" : request.Status,
+                        StatusFlag = "open",
+                        DetectedAt = now,
+                        ReportedBy = request.ReportedByAccountId,
+                        BuildingIds = [request.PrimaryBuildingId],
+                        CreatedAt = now,
+                        UpdatedAt = now
+                    };
+                    await _context.Incidents.InsertOneAsync(session, incident, cancellationToken: cancellationToken);
+                }
+
+                var activities = new List<Activites>();
+                foreach (var group in request.DetailGroups)
+                {
+                    var areaStatus = await GetOrCreateAreaStatusAsync(session, group.AreaStatus, now, cancellationToken);
+                    var activity = new Activites
+                    {
+                        Id = ObjectId.GenerateNewId().ToString(),
+                        parentId = incident.Id,
+                        NFIRSIds = group.NfirsIds.Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                        reportedBy = string.IsNullOrWhiteSpace(request.ReportedByAccountId) ? incident.ReportedBy : request.ReportedByAccountId,
+                        status = string.IsNullOrWhiteSpace(request.Status) ? incident.Status : request.Status,
+                        statusFlag = "open",
+                        floorId = group.FloorId,
+                        roomId = group.RoomId,
+                        areaStatusId = areaStatus.Id,
+                        detectedAt = now,
+                        CreatedAt = now,
+                        UpdatedAt = now
+                    };
+                    await _context.Activites.InsertOneAsync(session, activity, cancellationToken: cancellationToken);
+                    await _context.StatusTracker.InsertOneAsync(session, new StatusTracker
+                    {
+                        Id = ObjectId.GenerateNewId().ToString(),
+                        ResourceId = activity.Id,
+                        AreaStatusIds = [areaStatus.Id!],
+                        CreatedAt = now,
+                        UpdatedAt = now
+                    }, cancellationToken: cancellationToken);
+
+                    if (!string.IsNullOrWhiteSpace(group.Comment))
+                    {
+                        await _context.Comments.InsertOneAsync(session, new Comments
+                        {
+                            Id = ObjectId.GenerateNewId().ToString(),
+                            ResourceId = activity.Id,
+                            UserId = request.ReportedByAccountId,
+                            Content = [new CommentContent
+                            {
+                                Type = "paragraph",
+                                Content = [new CommentText { Type = "text", Text = group.Comment }]
+                            }],
+                            CreatedAt = now,
+                            UpdatedAt = now
+                        }, cancellationToken: cancellationToken);
+                    }
+
+                    activities.Add(activity);
+                }
+
+                await session.CommitTransactionAsync(cancellationToken);
+                return new IncidentWizardResultDto
+                {
+                    Incident = incident,
+                    Activities = activities,
+                    CreatedNewIncident = createdNewIncident
+                };
+            }
+
+            catch
+            {
+                await session.AbortTransactionAsync(cancellationToken);
+                throw;
+            }
+        }
+
+        public async Task<IncidentChangeToken> GetIncidentChangeTokenAsync(
+            IncidentSearchFilter filter,
+            CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(filter);
+            var incidentFilter = await BuildIncidentFilterAsync(filter, cancellationToken);
+            var latest = await _context.Incidents.Find(incidentFilter)
+                .Sort(Builders<Incidents>.Sort.Descending(x => x.Id))
+                .Project(x => x.Id)
+                .FirstOrDefaultAsync(cancellationToken);
+            return new IncidentChangeToken(latest);
+        }
+
+        private async Task<FilterDefinition<Incidents>> BuildIncidentFilterAsync(
+            IncidentSearchFilter filter,
+            CancellationToken cancellationToken)
+        {
+            var filters = new List<FilterDefinition<Incidents>>();
+            var incidentFilters = Builders<Incidents>.Filter;
+
+            if (!string.IsNullOrWhiteSpace(filter.Status))
+                filters.Add(incidentFilters.Eq(x => x.Status, filter.Status.Trim()));
+            if (!string.IsNullOrWhiteSpace(filter.IncidentNumber))
+                filters.Add(incidentFilters.Eq(x => x.Id, filter.IncidentNumber.Trim()));
+            if (!string.IsNullOrWhiteSpace(filter.AssignedUser))
+                filters.Add(incidentFilters.Eq(x => x.ReportedBy, filter.AssignedUser.Trim()));
+            if (filter.FromDate.HasValue)
+                filters.Add(incidentFilters.Gte(x => x.DetectedAt, filter.FromDate.Value));
+            if (filter.ToDate.HasValue)
+                filters.Add(incidentFilters.Lte(x => x.DetectedAt, filter.ToDate.Value));
+            if (filter.IsOpen.HasValue)
+            {
+                var closedStatuses = new[] { "completed", "cancelled", "closed", "resolved", "archived" };
+                filters.Add(filter.IsOpen.Value
+                    ? incidentFilters.Nin(x => x.Status, closedStatuses)
+                    : incidentFilters.In(x => x.Status, closedStatuses));
+            }
+
+            var relatedIncidentIds = await GetRelatedIncidentIdsAsync(filter, cancellationToken);
+            if (relatedIncidentIds is not null)
+                filters.Add(incidentFilters.In(x => x.Id, relatedIncidentIds));
+
+            if (!string.IsNullOrWhiteSpace(filter.Keyword))
+            {
+                var keyword = new BsonRegularExpression(Regex.Escape(filter.Keyword.Trim()), "i");
+                filters.Add(incidentFilters.Or(
+                    incidentFilters.Regex(x => x.Id, keyword),
+                    incidentFilters.Regex(x => x.Status, keyword),
+                    incidentFilters.Regex(x => x.StatusFlag, keyword)));
+            }
+
+            return filters.Count == 0 ? incidentFilters.Empty : incidentFilters.And(filters);
+        }
+
+        private async Task<IReadOnlyCollection<string>?> GetRelatedIncidentIdsAsync(
+            IncidentSearchFilter filter,
+            CancellationToken cancellationToken)
+        {
+            var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var hasRelatedFilter = false;
+            var hasRelatedMatches = false;
+            void ApplyRelatedMatches(IEnumerable<string?> matches)
+            {
+                var normalized = matches.Where(x => !string.IsNullOrWhiteSpace(x))!;
+                if (!hasRelatedMatches)
+                {
+                    ids.UnionWith(normalized!);
+                    hasRelatedMatches = true;
+                }
+                else
+                {
+                    ids.IntersectWith(normalized!);
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.BuildingId))
+            {
+                hasRelatedFilter = true;
+                var buildingId = filter.BuildingId.Trim();
+                var matches = await _context.Incidents.Find(Builders<Incidents>.Filter.AnyIn(x => x.BuildingIds, [buildingId]))
+                    .Project(x => x.Id)
+                    .ToListAsync(cancellationToken);
+                ApplyRelatedMatches(matches);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.FloorId))
+            {
+                hasRelatedFilter = true;
+                var floors = await _context.Floors.Find(x => x.Id == filter.FloorId.Trim()).Project(x => x.BuildingId).ToListAsync(cancellationToken);
+                var matches = await _context.Incidents.Find(Builders<Incidents>.Filter.AnyIn(x => x.BuildingIds, floors.Where(x => x != null)!))
+                    .Project(x => x.Id).ToListAsync(cancellationToken);
+                ApplyRelatedMatches(matches);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.RoomId))
+            {
+                hasRelatedFilter = true;
+                var room = await _context.Rooms.Find(x => x.Id == filter.RoomId.Trim()).FirstOrDefaultAsync(cancellationToken);
+                if (room?.FloorId is null) return [];
+                var floor = await _context.Floors.Find(x => x.Id == room.FloorId).FirstOrDefaultAsync(cancellationToken);
+                if (floor?.BuildingId is null) return [];
+                var matches = await _context.Incidents.Find(x => x.BuildingIds != null && x.BuildingIds.Contains(floor.BuildingId))
+                    .Project(x => x.Id).ToListAsync(cancellationToken);
+                ApplyRelatedMatches(matches);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.Location))
+            {
+                hasRelatedFilter = true;
+                var location = new BsonRegularExpression(Regex.Escape(filter.Location.Trim()), "i");
+                var buildingIds = await _context.Buildings.Find(Builders<Buildings>.Filter.Or(
+                        Builders<Buildings>.Filter.Regex(x => x.Address, location),
+                        Builders<Buildings>.Filter.Regex(x => x.City, location),
+                        Builders<Buildings>.Filter.Regex(x => x.Street, location),
+                        Builders<Buildings>.Filter.Regex(x => x.Zip, location)))
+                    .Project(x => x.Id).ToListAsync(cancellationToken);
+                var matches = await _context.Incidents.Find(Builders<Incidents>.Filter.AnyIn(x => x.BuildingIds, buildingIds.Where(x => x != null)!))
+                    .Project(x => x.Id).ToListAsync(cancellationToken);
+                ApplyRelatedMatches(matches);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.NfirsCode))
+            {
+                hasRelatedFilter = true;
+                var activities = await _context.Activites.Find(x => x.NFIRSIds != null && x.NFIRSIds.Contains(filter.NfirsCode.Trim()))
+                    .Project(x => x.parentId).ToListAsync(cancellationToken);
+                ApplyRelatedMatches(activities);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.ResourceId))
+            {
+                hasRelatedFilter = true;
+                var resources = await _context.ResourceTracker.Find(x => x.Id == filter.ResourceId.Trim() || x.AllocationId == filter.ResourceId.Trim())
+                    .Project(x => x.AllocationId).ToListAsync(cancellationToken);
+                ApplyRelatedMatches(resources);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.StatusHistory))
+            {
+                hasRelatedFilter = true;
+                var statuses = await _context.RecordStatus.Find(x => x.Label == filter.StatusHistory.Trim()).Project(x => x.Id).ToListAsync(cancellationToken);
+                var trackers = await _context.StatusTracker.Find(Builders<StatusTracker>.Filter.AnyIn(x => x.RecordStatusIds, statuses.Where(x => x != null)!))
+                    .Project(x => x.ResourceId).ToListAsync(cancellationToken);
+                ApplyRelatedMatches(trackers);
+            }
+
+            return hasRelatedFilter ? ids : null;
+        }
+
+        private async Task<List<IncidentCatalogItemDto>> LoadIncidentCatalogItemsAsync(
+            IReadOnlyList<Incidents> incidents,
+            CancellationToken cancellationToken)
+        {
+            if (incidents.Count == 0) return [];
+
+            var incidentIds = incidents.Select(x => x.Id).Where(x => !string.IsNullOrWhiteSpace(x)).ToList()!;
+            var activities = await _context.Activites.Find(x => x.parentId != null && incidentIds.Contains(x.parentId)).ToListAsync(cancellationToken);
+            var activityIds = activities.Select(x => x.Id).Where(x => !string.IsNullOrWhiteSpace(x)).ToList()!;
+            var buildingIds = incidents.SelectMany(x => x.BuildingIds ?? []).Distinct().ToList();
+            var buildings = await _context.Buildings.Find(x => x.Id != null && buildingIds.Contains(x.Id)).ToListAsync(cancellationToken);
+            var floors = await _context.Floors.Find(x => x.BuildingId != null && buildingIds.Contains(x.BuildingId)).ToListAsync(cancellationToken);
+            var floorIds = floors.Select(x => x.Id).Where(x => !string.IsNullOrWhiteSpace(x)).ToList()!;
+            var rooms = await _context.Rooms.Find(x => x.FloorId != null && floorIds.Contains(x.FloorId)).ToListAsync(cancellationToken);
+            var resources = await _context.ResourceTracker.Find(x =>
+                (x.AllocationId != null && incidentIds.Contains(x.AllocationId)) ||
+                (x.AllocationId != null && activityIds.Contains(x.AllocationId))).ToListAsync(cancellationToken);
+            var targetIds = incidentIds.Concat(activityIds).ToList();
+            var comments = await _context.Comments.Find(x => x.ResourceId != null && targetIds.Contains(x.ResourceId)).ToListAsync(cancellationToken);
+            var nfirsCandidatesByIncident = incidents
+                .Where(incident => !string.IsNullOrWhiteSpace(incident.Id))
+                .Select(incident => new IncidentNfirsCandidates(
+                    incident.Id!,
+                    activities
+                        .Where(candidate => candidate.parentId == incident.Id)
+                        .OrderBy(candidate => candidate.CreatedAt ?? DateTime.MaxValue)
+                        .ThenBy(candidate => candidate.Id)
+                        .SelectMany(candidate => candidate.NFIRSIds ?? [])
+                        .Where(IsValidObjectId)
+                        .ToList()))
+                .Where(selection => selection.NfirsIds.Count > 0)
+                .ToList();
+            var nfirsIds = nfirsCandidatesByIncident
+                .SelectMany(selection => selection.NfirsIds)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            var nfirsObjectIds = nfirsIds
+                .Select(id => ObjectId.TryParse(id, out var objectId) ? objectId : (ObjectId?)null)
+                .Where(id => id.HasValue)
+                .Select(id => id!.Value)
+                .ToList();
+            var nfirs = nfirsObjectIds.Count == 0
+                ? []
+                : await _context.NFIRS.Find(new BsonDocument(
+                    "series.types._id",
+                    new BsonDocument("$in", new BsonArray(nfirsObjectIds.Select(id => new BsonObjectId(id))))))
+                    .ToListAsync(cancellationToken);
+            var nfirsSeriesByTypeId = nfirs
+                .SelectMany(record => record.series ?? [], (record, series) => new { record, series })
+                .SelectMany(item => item.series.types ?? [], (item, type) => new
+                {
+                    TypeId = type.Id,
+                    Code = type.code,
+                    Name = type.type
+                })
+                .Where(item => IsValidObjectId(item.TypeId))
+                .GroupBy(item => item.TypeId!, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(group => group.Key, group => (group.First().Code, group.First().Name), StringComparer.OrdinalIgnoreCase);
+            var selectedNfirsByIncidentId = nfirsCandidatesByIncident
+                .ToDictionary(
+                    selection => selection.IncidentId,
+                    selection => selection.NfirsIds.FirstOrDefault(nfirsSeriesByTypeId.ContainsKey),
+                    StringComparer.OrdinalIgnoreCase);
+            var trackers = await _context.StatusTracker.Find(x => x.ResourceId != null && targetIds.Contains(x.ResourceId)).ToListAsync(cancellationToken);
+            var statusIds = trackers.SelectMany(x => x.RecordStatusIds ?? []).Distinct().ToList();
+            var statuses = statusIds.Count == 0
+                ? []
+                : await _context.RecordStatus.Find(x => x.Id != null && statusIds.Contains(x.Id)).ToListAsync(cancellationToken);
+
+            return incidents.Select(incident => BuildIncidentCatalogItem(
+                incident, activities, buildings, floors, rooms, resources, comments, nfirs, trackers, statuses,
+                incident.Id is not null && selectedNfirsByIncidentId.TryGetValue(incident.Id, out var selectedNfirsId)
+                    ? selectedNfirsId
+                    : null,
+                nfirsSeriesByTypeId)).ToList();
+        }
+
+        private static bool IsValidObjectId(string? value) =>
+            !string.IsNullOrWhiteSpace(value) && ObjectId.TryParse(value, out _);
+
+        private sealed record IncidentNfirsCandidates(string IncidentId, IReadOnlyList<string> NfirsIds);
+
+        private async Task<AreaStatus> GetOrCreateAreaStatusAsync(
+            IClientSessionHandle session,
+            string label,
+            DateTime now,
+            CancellationToken cancellationToken)
+        {
+            var areaStatus = await _context.AreaStatus
+                .Find(session, x => x.Label == label)
+                .FirstOrDefaultAsync(cancellationToken);
+            if (areaStatus is not null)
+                return areaStatus;
+
+            areaStatus = new AreaStatus
+            {
+                Id = ObjectId.GenerateNewId().ToString(),
+                Label = label,
+                Category = "Activity",
+                IsTerminal = string.Equals(label, "Closed", StringComparison.OrdinalIgnoreCase),
+                IsActive = true,
+                CreatedAt = now,
+                UpdatedAt = now
+            };
+            await _context.AreaStatus.InsertOneAsync(session, areaStatus, cancellationToken: cancellationToken);
+            return areaStatus;
+        }
+
+        private static bool IsOpenIncident(Incidents incident) =>
+            !string.Equals(incident.Status, "completed", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(incident.Status, "cancelled", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(incident.Status, "closed", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(incident.Status, "resolved", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(incident.Status, "archived", StringComparison.OrdinalIgnoreCase);
 
         /// <inheritdoc />
         public async Task<PagedResult<IncidentCatalogItemDto>> GetIncidentCatalogAsync(
             IncidentSearchFilter filter,
             CancellationToken cancellationToken = default)
         {
-            var incidents = await _context.Incidents.Find(Builders<Incidents>.Filter.Empty).ToListAsync(cancellationToken);
-            var activities = await _context.Activites.Find(Builders<Activites>.Filter.Empty).ToListAsync(cancellationToken);
-            var buildings = await _context.GetBuildingsRecordsAsync(cancellationToken);
-            var floors = await _context.Floors.Find(Builders<Floors>.Filter.Empty).ToListAsync(cancellationToken);
-            var rooms = await _context.Rooms.Find(Builders<Rooms>.Filter.Empty).ToListAsync(cancellationToken);
-            var resources = await _context.ResourceTracker.Find(Builders<ResourceTracker>.Filter.Empty).ToListAsync(cancellationToken);
-            var comments = await _context.Comments.Find(Builders<Comments>.Filter.Empty).ToListAsync(cancellationToken);
-            var nfirs = await _context.NFIRS.Find(Builders<NFIRS>.Filter.Empty).ToListAsync(cancellationToken);
-            var statuses = await _context.RecordStatus.Find(Builders<RecordStatus>.Filter.Empty).ToListAsync(cancellationToken);
-
-            var catalog = incidents.Select(inc => BuildIncidentCatalogItem(
-                inc, activities, buildings, floors, rooms, resources, comments, nfirs, statuses));
-
-            // Apply search & filtering
-            if (!string.IsNullOrWhiteSpace(filter.Status))
+            ArgumentNullException.ThrowIfNull(filter);
+            var page = Math.Max(1, filter.Page);
+            var pageSize = Math.Clamp(filter.PageSize, 25, 100);
+            var incidentFilter = await BuildIncidentFilterAsync(filter, cancellationToken);
+            var sort = (filter.SortBy?.ToLowerInvariant(), filter.SortDescending) switch
             {
-                catalog = catalog.Where(c => string.Equals(c.Incident.Status, filter.Status, StringComparison.OrdinalIgnoreCase));
-            }
-
-            if (!string.IsNullOrWhiteSpace(filter.IncidentNumber))
-            {
-                catalog = catalog.Where(c => c.Incident.Id?.Contains(filter.IncidentNumber, StringComparison.OrdinalIgnoreCase) == true);
-            }
-
-            if (filter.IsOpen.HasValue)
-            {
-                catalog = catalog.Where(c => (string.Equals(c.Incident.StatusFlag, "open", StringComparison.OrdinalIgnoreCase) ||
-                    !string.Equals(c.Incident.Status, "Closed", StringComparison.OrdinalIgnoreCase)) == filter.IsOpen.Value);
-            }
-
-            if (!string.IsNullOrWhiteSpace(filter.StatusHistory))
-            {
-                catalog = catalog.Where(c => c.StatusHistory.Any(s =>
-                    string.Equals(s.Label, filter.StatusHistory, StringComparison.OrdinalIgnoreCase)));
-            }
-
-            if (!string.IsNullOrWhiteSpace(filter.BuildingId))
-            {
-                catalog = catalog.Where(c => c.Buildings.Any(b => b.Id == filter.BuildingId));
-            }
-
-            if (!string.IsNullOrWhiteSpace(filter.FloorId))
-            {
-                catalog = catalog.Where(c => c.Floors.Any(f => f.Id == filter.FloorId));
-            }
-
-            if (!string.IsNullOrWhiteSpace(filter.RoomId))
-            {
-                catalog = catalog.Where(c => c.Rooms.Any(r => r.Id == filter.RoomId));
-            }
-
-            if (!string.IsNullOrWhiteSpace(filter.Location))
-            {
-                catalog = catalog.Where(c => c.Buildings.Any(b =>
-                    (b.Address?.Contains(filter.Location, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                    (b.City?.Contains(filter.Location, StringComparison.OrdinalIgnoreCase) ?? false)));
-            }
-
-            if (!string.IsNullOrWhiteSpace(filter.NfirsCode))
-            {
-                catalog = catalog.Where(c => c.NfirsRecords.Any(n => n.Id == filter.NfirsCode));
-            }
-
-            if (!string.IsNullOrWhiteSpace(filter.ResourceId))
-            {
-                catalog = catalog.Where(c => c.AssignedResources.Any(r => r.Id == filter.ResourceId));
-            }
-
-            if (filter.FromDate.HasValue)
-            {
-                catalog = catalog.Where(c => c.Incident.DetectedAt >= filter.FromDate.Value);
-            }
-
-            if (filter.ToDate.HasValue)
-            {
-                catalog = catalog.Where(c => c.Incident.DetectedAt <= filter.ToDate.Value);
-            }
-
-            if (!string.IsNullOrWhiteSpace(filter.Keyword))
-            {
-                var kw = filter.Keyword.Trim();
-                catalog = catalog.Where(c =>
-                    (c.Incident.Id?.Contains(kw, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                    (c.Incident.Status?.Contains(kw, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                    (c.Incident.StatusFlag?.Contains(kw, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                    c.Buildings.Any(b => b.Address?.Contains(kw, StringComparison.OrdinalIgnoreCase) ?? false));
-            }
-
-            // Sorting
-            catalog = (filter.SortBy?.ToLowerInvariant(), filter.SortDescending) switch
-            {
-                ("status", true) => catalog.OrderByDescending(c => c.Incident.Status),
-                ("status", false) => catalog.OrderBy(c => c.Incident.Status),
-                ("detectedat", false) => catalog.OrderBy(c => c.Incident.DetectedAt),
-                _ => catalog.OrderByDescending(c => c.Incident.DetectedAt)
+                ("status", true) => Builders<Incidents>.Sort.Descending(x => x.Status).Descending(x => x.Id),
+                ("status", false) => Builders<Incidents>.Sort.Ascending(x => x.Status).Ascending(x => x.Id),
+                ("detectedat", false) => Builders<Incidents>.Sort.Ascending(x => x.DetectedAt).Ascending(x => x.Id),
+                _ => Builders<Incidents>.Sort.Descending(x => x.DetectedAt).Descending(x => x.Id)
             };
 
-            var list = catalog.ToList();
-            var page = Math.Max(1, filter.Page);
-            var pageSize = Math.Max(1, filter.PageSize);
+            var countTask = _context.Incidents.CountDocumentsAsync(incidentFilter, cancellationToken: cancellationToken);
+            var incidentTask = _context.Incidents.Find(incidentFilter)
+                .Sort(sort)
+                .Skip((page - 1) * pageSize)
+                .Limit(pageSize)
+                .ToListAsync(cancellationToken);
+            await Task.WhenAll(countTask, incidentTask);
+
+            var incidents = await incidentTask;
+            var catalog = await LoadIncidentCatalogItemsAsync(incidents, cancellationToken);
+            _logger.LogDebug("Loaded incident page {Page} with {ItemCount} records of {TotalCount} matches", page, catalog.Count, countTask.Result);
 
             return new PagedResult<IncidentCatalogItemDto>
             {
-                TotalCount = list.Count,
+                TotalCount = countTask.Result,
                 Page = page,
                 PageSize = pageSize,
-                Items = list.Skip((page - 1) * pageSize).Take(pageSize).ToList()
+                Items = catalog
             };
         }
 
@@ -222,21 +538,8 @@ namespace BlazorApp.Infrastructure
         public async Task<IncidentCatalogItemDto?> GetIncidentByIdAsync(string incidentId, CancellationToken cancellationToken = default)
         {
             var incident = await _context.Incidents.Find(i => i.Id == incidentId).FirstOrDefaultAsync(cancellationToken);
-            if (incident is null)
-            {
-                return null;
-            }
-
-            var activities = await _context.Activites.Find(a => a.parentId == incidentId).ToListAsync(cancellationToken);
-            var buildings = await _context.GetBuildingsRecordsAsync(cancellationToken);
-            var floors = await _context.Floors.Find(Builders<Floors>.Filter.Empty).ToListAsync(cancellationToken);
-            var rooms = await _context.Rooms.Find(Builders<Rooms>.Filter.Empty).ToListAsync(cancellationToken);
-            var resources = await _context.ResourceTracker.Find(Builders<ResourceTracker>.Filter.Empty).ToListAsync(cancellationToken);
-            var comments = await _context.Comments.Find(Builders<Comments>.Filter.Empty).ToListAsync(cancellationToken);
-            var nfirs = await _context.NFIRS.Find(Builders<NFIRS>.Filter.Empty).ToListAsync(cancellationToken);
-            var statuses = await _context.RecordStatus.Find(Builders<RecordStatus>.Filter.Empty).ToListAsync(cancellationToken);
-
-            return BuildIncidentCatalogItem(incident, activities, buildings, floors, rooms, resources, comments, nfirs, statuses);
+            if (incident is null) return null;
+            return (await LoadIncidentCatalogItemsAsync([incident], cancellationToken)).Single();
         }
 
         /// <inheritdoc />
@@ -674,7 +977,10 @@ namespace BlazorApp.Infrastructure
             List<ResourceTracker> resources,
             List<Comments> comments,
             List<NFIRS> nfirs,
-            List<RecordStatus> statuses)
+            List<StatusTracker> trackers,
+            List<RecordStatus> statuses,
+            string? selectedNfirsId,
+            IReadOnlyDictionary<string, (string? Code, string? Name)> nfirsSeriesByTypeId)
         {
             var incBuildingIds = incident.BuildingIds?.ToHashSet() ?? new HashSet<string>();
             var incBuildings = buildings.Where(b => b.Id != null && incBuildingIds.Contains(b.Id)).ToList();
@@ -682,6 +988,13 @@ namespace BlazorApp.Infrastructure
             var incFloorIds = incFloors.Select(f => f.Id).Where(id => id != null).ToHashSet();
             var incRooms = rooms.Where(r => r.FloorId != null && incFloorIds.Contains(r.FloorId)).ToList();
             var incActivities = activities.Where(a => a.parentId == incident.Id).ToList();
+            var targetIds = incActivities.Select(a => a.Id).Append(incident.Id).Where(id => id != null).ToHashSet();
+            var nfirsIds = incActivities.SelectMany(a => a.NFIRSIds ?? []).ToHashSet();
+            var statusIds = trackers
+                .Where(tracker => tracker.ResourceId != null && targetIds.Contains(tracker.ResourceId))
+                .SelectMany(tracker => tracker.RecordStatusIds ?? [])
+                .ToHashSet();
+            nfirsSeriesByTypeId.TryGetValue(selectedNfirsId ?? string.Empty, out var nfirsSeries);
 
             return new IncidentCatalogItemDto
             {
@@ -690,10 +1003,14 @@ namespace BlazorApp.Infrastructure
                 Floors = incFloors,
                 Rooms = incRooms,
                 Activities = incActivities,
-                AssignedResources = resources,
-                Comments = comments,
-                NfirsRecords = nfirs,
-                StatusHistory = statuses
+                AssignedResources = resources.Where(r => r.AllocationId != null && targetIds.Contains(r.AllocationId)).ToList(),
+                Comments = comments.Where(c => c.ResourceId != null && targetIds.Contains(c.ResourceId)).ToList(),
+                NfirsRecords = nfirs.Where(n =>
+                    n.series?.Any(series => series.types?.Any(type => type.Id != null &&
+                        string.Equals(type.Id, selectedNfirsId, StringComparison.OrdinalIgnoreCase)) == true) == true).ToList(),
+                NfirsSeriesCode = nfirsSeries.Code,
+                NfirsSeriesName = nfirsSeries.Name,
+                StatusHistory = statuses.Where(status => status.Id != null && statusIds.Contains(status.Id)).ToList()
             };
         }
     }

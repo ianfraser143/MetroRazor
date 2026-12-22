@@ -17,7 +17,7 @@ public sealed class IncidentSearchViewModel
     public DateTime? ToDate { get; set; }
     public bool? IsOpen { get; set; }
     public int Page { get; set; } = 1;
-    public int PageSize { get; set; } = 20;
+    public int PageSize { get; set; } = 25;
     public string SortBy { get; set; } = "detectedAt";
     public bool SortDescending { get; set; } = true;
 

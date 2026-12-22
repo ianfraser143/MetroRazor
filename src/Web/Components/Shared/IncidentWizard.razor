@@ -1,61 +1,722 @@
-@inject IncidentManagementService IncidentService
-@inject IDMSRepository Repository
-@inject IncidentValidator Validator
+@using System.Net.Http.Json
+@using System.Security.Claims
+@using System.Text.Json
+@using BlazorApp.Application.Models.v2.DMS
+@using BlazorApp.Domain.Models.v2
+@using Microsoft.AspNetCore.Components.Authorization
+@inject HttpClient Http
+@inject AuthenticationStateProvider AuthStateProvider
 @inject ISnackbar Snackbar
 
-<MudPaper Class="pa-4">
-    <MudText Typo="Typo.h5">Open incident</MudText>
-    <MudText Typo="Typo.caption">Step @_step of 9</MudText>
-    @if (_step == 1)
-    {
-        <MudTextField @bind-Value="_duplicateSearch" Label="Search active incidents" /><MudButton OnClick="SearchActiveAsync" Variant="Variant.Outlined">Search</MudButton>
-        @foreach (var incident in _duplicates) { <MudAlert Severity="Severity.Warning">Potential duplicate: @incident.Id (@incident.Status)</MudAlert> }
-        <MudText Class="mt-3">Review active incidents before continuing. You may continue when the duplicate check is complete.</MudText>
-    }
-    else if (_step == 2)
-    {
-        <MudGrid><MudItem xs="12" sm="6"><MudTextField @bind-Value="_model.Incident.Status" Label="Initial status" Required="true" /></MudItem><MudItem xs="12" sm="6"><MudDatePicker @bind-Date="_reportedDate" Label="Reported date" /></MudItem><MudItem xs="12"><MudTextField @bind-Value="_model.IncidentType" Label="Incident type" /></MudItem><MudItem xs="12"><MudTextField @bind-Value="_model.Description" Label="Description" Lines="3" /></MudItem><MudItem xs="12" sm="6"><MudTextField @bind-Value="_model.Priority" Label="Priority" /></MudItem><MudItem xs="12" sm="6"><MudTextField @bind-Value="_model.Severity" Label="Severity" /></MudItem><MudItem xs="12" sm="6"><MudTextField @bind-Value="_model.Agency" Label="Agency" /></MudItem><MudItem xs="12" sm="6"><MudTextField @bind-Value="_model.CallerInformation" Label="Caller information" /></MudItem><MudItem xs="12"><MudTextField @bind-Value="_model.ContactInformation" Label="Contact information" Lines="3" /></MudItem></MudGrid>
-    }
-    else if (_step == 3)
-    {
-        <MudTextField @bind-Value="_model.BuildingId" Label="Building id" Required="true" /><MudText Typo="Typo.caption">Use the building catalog identifier; building details are resolved by the repository.</MudText>
-    }
-    else if (_step == 4)
-    {
-        <MudTextField @bind-Value="_model.FloorId" Label="Floor id" /><MudTextField @bind-Value="_model.RoomId" Label="Room id" />
-    }
-    else if (_step == 5)
-    {
-        <NFIRSSelector SelectedIds="_model.NfirsIds" />
-    }
-    else if (_step == 6)
-    {
-        <MudTextField @bind-Value="_model.InitialComments" Label="Initial comments" Lines="5" /><MudTextField @bind-Value="_model.CommentCategory" Label="Category" /><MudSelect T="string" @bind-Value="_model.CommentVisibility" Label="Visibility"><MudSelectItem Value="@("Internal")">Internal</MudSelectItem><MudSelectItem Value="@("Public")">Public</MudSelectItem></MudSelect>
-    }
-    else if (_step == 7)
-    {
-        <MudTextField @bind-Value="_resourceId" Label="Resource id" /><MudButton OnClick="AddResource" Variant="Variant.Outlined">Allocate resource</MudButton><MudList T="string">@foreach (var id in _model.ResourceIds) { <MudListItem T="string">@id</MudListItem> }</MudList>
-    }
-    else if (_step == 8)
-    {
-        <MudTextField @bind-Value="_userId" Label="User id" /><MudTextField @bind-Value="_model.UserRole" Label="Responsibility" /><MudButton OnClick="AddUser" Variant="Variant.Outlined">Assign user</MudButton><MudList T="string">@foreach (var id in _model.UserIds) { <MudListItem T="string">@id (@_model.UserRole)</MudListItem> }</MudList>
-    }
-    else
-    {
-        <MudText Typo="Typo.h6">Review and submit</MudText><MudText>Building: @_model.BuildingId</MudText><MudText>Status: @_model.Incident.Status</MudText><MudText>NFIRS codes: @_model.NfirsIds.Count</MudText><MudText>Resources: @_model.ResourceIds.Count</MudText><MudText>Users: @_model.UserIds.Count</MudText>
-        @foreach (var error in _errors) { <MudAlert Severity="Severity.Error">@error</MudAlert> }
-    }
-    <MudStack Row Justify="Justify.SpaceBetween" Class="mt-4"><MudButton OnClick="Previous" Disabled="@(_step == 1)">Back</MudButton>@if (_step < 9) { <MudButton Variant="Variant.Filled" OnClick="NextAsync">Continue</MudButton> } else { <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="SubmitAsync" Disabled="@_submitting">Submit</MudButton> }<MudButton OnClick="() => OnCancelled.InvokeAsync()">Cancel</MudButton></MudStack>
+<MudPaper Class="pa-4" Elevation="2" Style="min-width: 720px; max-width: 960px;">
+    <MudStack Spacing="3">
+        <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+            <MudText Typo="Typo.h5">
+                @(_step == 1 ? "New Incident" : _step == 2 ? "Activity Details" : "Review & Save")
+            </MudText>
+            <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined">Step @_step of 3</MudChip>
+        </MudStack>
+
+        @* Visible 3-Step Indicator *@
+        <MudStack Row Justify="Justify.SpaceAround" Class="py-2">
+            <MudChip T="string" Color="@(_step == 1 ? Color.Primary : Color.Default)" Variant="@(_step == 1 ? Variant.Filled : Variant.Outlined)">1. New Incident</MudChip>
+            <MudChip T="string" Color="@(_step == 2 ? Color.Primary : Color.Default)" Variant="@(_step == 2 ? Variant.Filled : Variant.Outlined)">2. Activity Details</MudChip>
+            <MudChip T="string" Color="@(_step == 3 ? Color.Primary : Color.Default)" Variant="@(_step == 3 ? Variant.Filled : Variant.Outlined)">3. Review &amp; Save</MudChip>
+        </MudStack>
+
+        <MudDivider />
+
+        @if (_loadingInitial)
+        {
+            <MudProgressLinear Indeterminate Color="Color.Primary" />
+        }
+        else if (_step == 1)
+        {
+            <MudStack Spacing="2">
+                <MudText Typo="Typo.subtitle1">Building Search</MudText>
+                <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
+                    <MudTextField @bind-Value="_buildingSearchTerm" Label="Search Building (Address, City, Zip)" Variant="Variant.Outlined" Class="flex-grow-1" Clearable />
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SearchBuildingsAsync" Disabled="@_searchingBuildings" StartIcon="@Icons.Material.Filled.Search">
+                        @(_searchingBuildings ? "Searching..." : "Search")
+                    </MudButton>
+                </MudStack>
+
+                @if (_buildingResults.Count > 0)
+                {
+                    <MudTable Items="_buildingResults" Dense Hover Bordered>
+                        <HeaderContent><MudTh>Address</MudTh><MudTh>City</MudTh><MudTh>Zip</MudTh><MudTh></MudTh></HeaderContent>
+                        <RowTemplate>
+                            <MudTd>@context.Building.Address</MudTd>
+                            <MudTd>@context.Building.City</MudTd>
+                            <MudTd>@context.Building.Zip</MudTd>
+                            <MudTd>
+                                <MudButton Size="Size.Small"
+                                           Variant="@(_selectedBuilding?.Id == context.Building.Id ? Variant.Filled : Variant.Outlined)"
+                                           Color="Color.Primary"
+                                           OnClick="() => SelectBuildingAsync(context.Building)">
+                                    @(_selectedBuilding?.Id == context.Building.Id ? "Selected" : "Select")
+                                </MudButton>
+                            </MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                }
+
+                @if (_selectedBuilding is not null)
+                {
+                    <MudAlert Severity="Severity.Info">
+                        Selected Building: <strong>@_selectedBuilding.Address</strong> (@_selectedBuilding.City, @_selectedBuilding.Zip)
+                    </MudAlert>
+
+                    @if (_existingOpenIncident is not null)
+                    {
+                        <MudAlert Severity="Severity.Warning">
+                            An open incident already exists for this building (<strong>@_existingOpenIncident.Id</strong>, Status: @_existingOpenIncident.Status).
+                            Continuing will associate the new activity with this existing incident.
+                        </MudAlert>
+                    }
+                    else
+                    {
+                        <MudAlert Severity="Severity.Success">
+                            No open incident found. A new incident (ID: <code>@_generatedIncidentId</code>) will be created upon saving.
+                        </MudAlert>
+                    }
+                }
+            </MudStack>
+        }
+        else if (_step == 2)
+        {
+            <MudStack Spacing="3">
+                <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                    <MudText Typo="Typo.subtitle1">Activity Detail Groups (@_detailGroups.Count)</MudText>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AddDetailGroup">
+                        Add Detail Group
+                    </MudButton>
+                </MudStack>
+                <MudPaper Outlined="true" Class="pa-3">
+                    <MudText><strong>Incident ID:</strong> @(_existingOpenIncident?.Id ?? _generatedIncidentId)</MudText>
+                    <MudText><strong>Building:</strong> @FormatBuildingAddress(_selectedBuilding)</MudText>
+                </MudPaper>
+
+                @for (int idx = 0; idx < _detailGroups.Count; idx++)
+                {
+                    var groupIndex = idx;
+                    var group = _detailGroups[groupIndex];
+                    <MudCard Outlined="true" Class="pa-3">
+                        <MudCardHeader>
+                            <CardHeaderContent>
+                                <MudText Typo="Typo.subtitle2">Detail Group #@(groupIndex + 1)</MudText>
+                            </CardHeaderContent>
+                            <CardHeaderActions>
+                                @if (_detailGroups.Count > 1)
+                                {
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small" OnClick="() => RemoveDetailGroup(groupIndex)" />
+                                }
+                            </CardHeaderActions>
+                        </MudCardHeader>
+                        <MudCardContent>
+                            <MudGrid>
+                                <MudItem xs="12">
+                                    <MudText Typo="Typo.subtitle2" Class="mb-1">NFIRS Series</MudText>
+                                    @if (_nfirsSeries.Count > 0)
+                                    {
+                                        <MudRadioGroup T="string"
+                                                       Value="group.SelectedSeriesId"
+                                                       ValueChanged="(value) => OnSeriesChanged(group, value)"
+                                                       Row="true">
+                                            @foreach (var series in _nfirsSeries)
+                                            {
+                                                <MudRadio T="string" Value="@series.Id" Color="Color.Primary">
+                                                    @(series.seriesName ?? series.seriesCode ?? "Unnamed Series")
+                                                </MudRadio>
+                                            }
+                                        </MudRadioGroup>
+                                    }
+                                    else if (_nfirsLoaded)
+                                    {
+                                        <MudText Typo="Typo.caption" Color="Color.Warning">No Incident Type NFIRS series are available.</MudText>
+                                    }
+
+                                    <MudSelect T="string"
+                                               Label="Incident Type"
+                                               Placeholder="Select Incident Type"
+                                               Value="group.SelectedNfirsTypeId"
+                                               ValueChanged="(value) => OnNfirsTypeChanged(group, value)"
+                                               Variant="Variant.Outlined"
+                                               Class="mt-2"
+                                               Disabled="@(!_nfirsLoaded || GetTypesForSeries(group.SelectedSeriesId).Count == 0)">
+                                        @foreach (var type in GetTypesForSeries(group.SelectedSeriesId))
+                                        {
+                                            <MudSelectItem T="string" Value="@type.Id">@FormatNfirsType(type)</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                    @if (!_nfirsLoaded)
+                                    {
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">Loading NFIRS classifications...</MudText>
+                                    }
+                                </MudItem>
+
+                                <MudItem xs="12" sm="6">
+                                    <MudSelect T="string"
+                                               Label="Floor"
+                                               Value="group.FloorId"
+                                               ValueChanged="(val) => OnFloorChangedAsync(group, val)"
+                                               Variant="Variant.Outlined"
+                                               Clearable>
+                                        @foreach (var floor in _floors.OrderBy(f => f.FloorNumber))
+                                        {
+                                            <MudSelectItem T="string" Value="@floor.Id">@floor.FloorNumber</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                </MudItem>
+
+                                <MudItem xs="12" sm="6">
+                                    <MudSelect T="string"
+                                               Label="Room / Area"
+                                               @bind-Value="group.RoomId"
+                                               Variant="Variant.Outlined"
+                                               Disabled="@string.IsNullOrWhiteSpace(group.FloorId)"
+                                               Clearable>
+                                        @foreach (var room in group.AvailableRooms
+                                            .OrderBy(r => r.Name ?? string.Empty, StringComparer.OrdinalIgnoreCase)
+                                            .ThenBy(r => r.Description ?? string.Empty, StringComparer.OrdinalIgnoreCase))
+                                        {
+                                            <MudSelectItem T="string" Value="@room.Id">
+                                                @string.Join(" ", new[] { room.Name, room.Description }.Where(value => !string.IsNullOrWhiteSpace(value)))
+                                            </MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                </MudItem>
+
+                                <MudItem xs="12" sm="6">
+                                    <MudSelect T="string" Label="Area Status" @bind-Value="group.AreaStatus" Variant="Variant.Outlined">
+                                        <MudSelectItem Value="@("Open")">Open</MudSelectItem>
+                                        <MudSelectItem Value="@("Closed")">Closed</MudSelectItem>
+                                    </MudSelect>
+                                </MudItem>
+
+                                <MudItem xs="12">
+                                    <MudTextField @bind-Value="group.Comment" Label="Comment (Optional)" Lines="3" Variant="Variant.Outlined" />
+                                </MudItem>
+                            </MudGrid>
+                        </MudCardContent>
+                    </MudCard>
+                }
+            </MudStack>
+        }
+        else if (_step == 3)
+        {
+            <MudStack Spacing="2">
+                <MudText Typo="Typo.h6">Review &amp; Confirmation</MudText>
+                <MudPaper Outlined Class="pa-3">
+                    <MudText><strong>Building:</strong> @(_selectedBuilding?.Address ?? "-") (@_selectedBuilding?.City, @_selectedBuilding?.Zip)</MudText>
+                    <MudText><strong>Incident:</strong> @(_existingOpenIncident is not null ? $"Existing ({_existingOpenIncident.Id})" : $"New ({_generatedIncidentId})")</MudText>
+                    <MudText><strong>Authenticated User:</strong> @(_currentUserAccountId ?? "Unknown")</MudText>
+                    <MudText><strong>Detail Groups:</strong> @_detailGroups.Count</MudText>
+                </MudPaper>
+
+                @for (int i = 0; i < _detailGroups.Count; i++)
+                {
+                    var g = _detailGroups[i];
+                    <MudPaper Outlined Class="pa-3">
+                        <MudText Typo="Typo.subtitle2">Group #@(i + 1)</MudText>
+                        <MudText Typo="Typo.body2">NFIRS Series: @(GetSeriesDisplayText(g.SelectedSeriesId))</MudText>
+                        <MudText Typo="Typo.body2">NFIRS Incident Type: @(GetNfirsTypeDisplayText(g.SelectedNfirsTypeId))</MudText>
+                        <MudText Typo="Typo.body2">Floor: @(GetFloorDisplayText(g.FloorId)) | Room: @(GetRoomDisplayText(g.RoomId))</MudText>
+                        <MudText Typo="Typo.body2">Area Status: @g.AreaStatus</MudText>
+                        <MudText Typo="Typo.body2">Comment: @(string.IsNullOrWhiteSpace(g.Comment) ? "-" : g.Comment)</MudText>
+                    </MudPaper>
+                }
+            </MudStack>
+        }
+
+        @foreach (var error in _errors)
+        {
+            <MudAlert Severity="Severity.Error">@error</MudAlert>
+        }
+
+        <MudStack Row Justify="Justify.SpaceBetween" Class="mt-2">
+            <MudButton OnClick="Previous" Disabled="@(_step == 1 || (_step == 2 && !string.IsNullOrWhiteSpace(ExistingIncidentId)))">Back</MudButton>
+            <MudStack Row Spacing="2">
+                <MudButton OnClick="() => OnCancelled.InvokeAsync()" Disabled="@_submitting">Cancel</MudButton>
+                @if (_step < 3)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="NextAsync">Next</MudButton>
+                }
+                else
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="SaveAsync" Disabled="@_submitting">
+                        @(_submitting ? "Saving..." : "Save")
+                    </MudButton>
+                }
+            </MudStack>
+        </MudStack>
+    </MudStack>
 </MudPaper>
+
 @code {
+    [Parameter] public string? ExistingIncidentId { get; set; }
+    [Parameter] public int InitialStep { get; set; } = 1;
     [Parameter] public EventCallback<IncidentWizardResult> OnSubmitted { get; set; }
     [Parameter] public EventCallback OnCancelled { get; set; }
-    private readonly IncidentWizardViewModel _model = new(); private readonly List<Incidents> _duplicates = []; private readonly List<string> _errors = [];
-    private int _step = 1; private bool _duplicateChecked; private bool _submitting; private string? _duplicateSearch; private string? _resourceId; private string? _userId; private DateTime? _reportedDate = DateTime.Today;
-    private async Task SearchActiveAsync() { _duplicates.Clear(); var results = await Repository.SearchIncidentsAsync(new IncidentSearchFilter { IncidentNumber = _duplicateSearch, IsOpen = true }); _duplicates.AddRange(results); _duplicateChecked = true; }
-    private async Task NextAsync() { _errors.Clear(); if (_step == 1 && !_duplicateChecked) { Snackbar.Add("Search active incidents before continuing.", Severity.Warning); return; } if (_step == 3 && string.IsNullOrWhiteSpace(_model.BuildingId)) { _errors.Add("A building is required."); return; } _step++; await Task.CompletedTask; }
-    private void Previous() { if (_step > 1) _step--; }
-    private void AddResource() { if (!string.IsNullOrWhiteSpace(_resourceId) && !_model.ResourceIds.Contains(_resourceId)) _model.ResourceIds.Add(_resourceId); _resourceId = null; }
-    private void AddUser() { if (!string.IsNullOrWhiteSpace(_userId) && !_model.UserIds.Contains(_userId)) _model.UserIds.Add(_userId); _userId = null; }
-    private async Task SubmitAsync() { _errors.Clear(); _model.Incident.DetectedAt = _reportedDate; _errors.AddRange(Validator.Validate(_model)); if (_errors.Count > 0) return; _submitting = true; try { var result = await IncidentService.CreateAsync(_model); await OnSubmitted.InvokeAsync(result); } catch (Exception ex) { _errors.Add(ex.Message); } finally { _submitting = false; } }
+
+    private int _step = 1;
+    private bool _loadingInitial;
+    private bool _searchingBuildings;
+    private bool _submitting;
+    private string? _buildingSearchTerm;
+    private string? _currentUserAccountId;
+    private string _generatedIncidentId = GenerateObjectId();
+    private string? _launchKey;
+
+    private Buildings? _selectedBuilding;
+    private Incidents? _existingOpenIncident;
+    private List<BuildingCatalogItemDto> _buildingResults = [];
+    private List<Floors> _floors = [];
+    private List<Rooms> _allRooms = [];
+    private List<NFIRSSeries> _nfirsSeries = [];
+    private bool _nfirsLoaded;
+    private readonly List<ActivityDetailGroup> _detailGroups = [];
+    private readonly List<string> _errors = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var launchKey = $"{ExistingIncidentId}|{InitialStep}";
+        if (string.Equals(_launchKey, launchKey, StringComparison.Ordinal))
+            return;
+
+        _launchKey = launchKey;
+        _step = InitialStep is >= 1 and <= 3 ? InitialStep : 1;
+        _loadingInitial = true;
+        _errors.Clear();
+        _selectedBuilding = null;
+        _existingOpenIncident = null;
+        _buildingResults.Clear();
+        _floors.Clear();
+        _allRooms.Clear();
+        _generatedIncidentId = GenerateObjectId();
+        _detailGroups.Clear();
+        _detailGroups.Add(CreateDetailGroup());
+
+        try
+        {
+            var auth = await AuthStateProvider.GetAuthenticationStateAsync();
+            _currentUserAccountId = await ResolveCurrentUserAccountIdAsync(auth.User);
+
+            await LoadNfirsOptionsAsync();
+
+            if (!string.IsNullOrWhiteSpace(ExistingIncidentId))
+            {
+                var catalog = await Http.GetFromJsonAsync<IncidentCatalogItemDto>($"api/v2/DMS/incidents/{ExistingIncidentId}");
+                if (catalog is not null)
+                {
+                    _existingOpenIncident = catalog.Incident;
+                    _selectedBuilding = catalog.Buildings.FirstOrDefault();
+                    if (_selectedBuilding?.Id is not null)
+                    {
+                        await LoadFloorsForBuildingAsync(_selectedBuilding.Id);
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _errors.Add($"Initialization error: {ex.Message}");
+        }
+        finally
+        {
+            _loadingInitial = false;
+        }
+    }
+
+    private async Task SearchBuildingsAsync()
+    {
+        _searchingBuildings = true;
+        _errors.Clear();
+        try
+        {
+            var variants = NormalizeAddressVariants(_buildingSearchTerm).ToList();
+            if (variants.Count == 0)
+            {
+                _buildingResults = [];
+                return;
+            }
+
+            var results = new List<BuildingCatalogItemDto>();
+            foreach (var variant in variants)
+            {
+                var url = $"api/v2/DMS/buildings?keyword={Uri.EscapeDataString(variant)}&pageSize=20";
+                var result = await Http.GetFromJsonAsync<PagedResult<BuildingCatalogItemDto>>(url);
+                if (result?.Items is not null)
+                    results.AddRange(result.Items);
+            }
+
+            _buildingResults = results
+                .GroupBy(x => x.Building.Id ?? $"{x.Building.Address}|{x.Building.City}|{x.Building.Zip}", StringComparer.OrdinalIgnoreCase)
+                .Select(group => group.First())
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            _errors.Add($"Building search failed: {ex.Message}");
+        }
+        finally
+        {
+            _searchingBuildings = false;
+        }
+    }
+
+    private async Task SelectBuildingAsync(Buildings building)
+    {
+        _selectedBuilding = building;
+        _existingOpenIncident = null;
+        _generatedIncidentId = GenerateObjectId();
+
+        if (!string.IsNullOrWhiteSpace(building.Id))
+        {
+            var url = $"api/v2/DMS/incidents?buildingId={Uri.EscapeDataString(building.Id)}&pageSize=10";
+            var incidents = await Http.GetFromJsonAsync<PagedResult<IncidentCatalogItemDto>>(url);
+            _existingOpenIncident = incidents?.Items
+                .Select(i => i.Incident)
+                .FirstOrDefault(i => !string.Equals(i.Status, "completed", StringComparison.OrdinalIgnoreCase)
+                                  && !string.Equals(i.Status, "closed", StringComparison.OrdinalIgnoreCase)
+                                  && !string.Equals(i.Status, "archived", StringComparison.OrdinalIgnoreCase));
+
+            await LoadFloorsForBuildingAsync(building.Id);
+        }
+    }
+
+    private async Task LoadFloorsForBuildingAsync(string buildingId)
+    {
+        var allFloors = await Http.GetFromJsonAsync<List<Floors>>("api/v2/Floors") ?? [];
+        _floors = allFloors.Where(f => f.BuildingId == buildingId).ToList();
+        _allRooms = await Http.GetFromJsonAsync<List<Rooms>>("api/v2/Rooms") ?? [];
+    }
+
+    private async Task LoadNfirsOptionsAsync()
+    {
+        _nfirsLoaded = false;
+        var nfirsList = await Http.GetFromJsonAsync<List<NFIRS>>("api/v2/NFIRS") ?? [];
+        _nfirsSeries = nfirsList
+            .Where(n => string.Equals(n.field, "Incident Type", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(n => n.series ?? [])
+            .Where(series => !string.IsNullOrWhiteSpace(series.Id))
+            .GroupBy(series => series.Id!, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
+            .ToList();
+
+        foreach (var group in _detailGroups)
+        {
+            group.SelectedSeriesId = _nfirsSeries.FirstOrDefault()?.Id;
+            group.SelectedNfirsTypeId = null;
+            group.SelectedNfirsIds.Clear();
+        }
+
+        _nfirsLoaded = true;
+    }
+
+    private List<NFIRSType> GetTypesForSeries(string? seriesId) =>
+        _nfirsSeries.FirstOrDefault(series => series.Id == seriesId)?.types?
+            .Where(type => !string.IsNullOrWhiteSpace(type.Id))
+            .ToList() ?? [];
+
+    private void OnSeriesChanged(ActivityDetailGroup group, string? seriesId)
+    {
+        group.SelectedSeriesId = seriesId;
+        group.SelectedNfirsTypeId = null;
+        group.SelectedNfirsIds.Clear();
+    }
+
+    private void OnNfirsTypeChanged(ActivityDetailGroup group, string? typeId)
+    {
+        group.SelectedNfirsTypeId = typeId;
+        group.SelectedNfirsIds.Clear();
+        if (!string.IsNullOrWhiteSpace(typeId))
+            group.SelectedNfirsIds.Add(typeId);
+    }
+
+    private Task OnFloorChangedAsync(ActivityDetailGroup group, string? floorId)
+    {
+        group.FloorId = floorId;
+        group.RoomId = null;
+        group.AvailableRooms = string.IsNullOrWhiteSpace(floorId)
+            ? []
+            : _allRooms.Where(r => r.FloorId == floorId).ToList();
+        return Task.CompletedTask;
+    }
+
+    private void AddDetailGroup()
+    {
+        var group = CreateDetailGroup();
+        _detailGroups.Add(group);
+    }
+
+    private ActivityDetailGroup CreateDetailGroup() => new()
+    {
+        SelectedSeriesId = _nfirsSeries.FirstOrDefault()?.Id
+    };
+
+    private void RemoveDetailGroup(int index)
+    {
+        if (_detailGroups.Count > 1 && index >= 0 && index < _detailGroups.Count)
+        {
+            _detailGroups.RemoveAt(index);
+        }
+    }
+
+    private Task NextAsync()
+    {
+        _errors.Clear();
+        if (_step == 1 && _selectedBuilding is null)
+        {
+            _errors.Add("Please search and select a building before continuing.");
+            return Task.CompletedTask;
+        }
+        if (_step == 2 && _detailGroups.Count == 0)
+        {
+            _errors.Add("Add at least one activity detail group before continuing.");
+            return Task.CompletedTask;
+        }
+        if (_step == 2 && _detailGroups.Any(g => string.IsNullOrWhiteSpace(g.SelectedNfirsTypeId)))
+        {
+            _errors.Add("Select one NFIRS incident type in every detail group.");
+            return Task.CompletedTask;
+        }
+        if (_step == 2 && _detailGroups.Any(g => string.IsNullOrWhiteSpace(g.FloorId) || string.IsNullOrWhiteSpace(g.RoomId)))
+        {
+            _errors.Add("Select a floor and room for every detail group.");
+            return Task.CompletedTask;
+        }
+        if (_step == 2 && _detailGroups.Any(g => string.IsNullOrWhiteSpace(g.AreaStatus)))
+        {
+            _errors.Add("Select an area status for every detail group.");
+            return Task.CompletedTask;
+        }
+        _step++;
+        return Task.CompletedTask;
+    }
+
+    private void Previous()
+    {
+        if (_step > 1) _step--;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_submitting) return;
+        _errors.Clear();
+        _submitting = true;
+
+        try
+        {
+            if (!IsMongoObjectId(_currentUserAccountId))
+                throw new InvalidOperationException("The authenticated app account could not be identified. Please sign in again.");
+            if (_selectedBuilding?.Id is null)
+                throw new InvalidOperationException("Please select a building before saving.");
+            if (_detailGroups.Count == 0)
+                throw new InvalidOperationException("Add at least one activity detail group.");
+            if (_detailGroups.Any(g => string.IsNullOrWhiteSpace(g.SelectedNfirsTypeId)))
+                throw new InvalidOperationException("Select one NFIRS incident type in every detail group.");
+
+            var wizardRequest = new CreateIncidentWizardRequest
+            {
+                ExistingIncidentId = _existingOpenIncident?.Id,
+                ProposedIncidentId = _existingOpenIncident is null ? _generatedIncidentId : null,
+                ReportedByAccountId = _currentUserAccountId ?? string.Empty,
+                PrimaryBuildingId = _selectedBuilding?.Id ?? string.Empty,
+                Status = "active",
+                DetailGroups = _detailGroups.Select(g => new IncidentWizardDetailGroupRequest
+                {
+                    NfirsIds = g.SelectedNfirsIds.ToList(),
+                    FloorId = g.FloorId,
+                    RoomId = g.RoomId,
+                    Comment = g.Comment,
+                    AreaStatus = g.AreaStatus
+                }).ToList()
+            };
+
+            var response = await Http.PostAsJsonAsync("api/v2/DMS/incidents/wizard", wizardRequest);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<IncidentWizardResultDto>()
+                ?? throw new InvalidOperationException("Invalid response from incident wizard endpoint.");
+            var activity = result.Activities.FirstOrDefault()
+                ?? throw new InvalidOperationException("The API did not return a created activity.");
+
+            Snackbar.Add("Incident and activity details saved successfully.", Severity.Success);
+            await OnSubmitted.InvokeAsync(new IncidentWizardResult { Incident = result.Incident, Activity = activity });
+        }
+        catch (Exception ex)
+        {
+            _errors.Add($"Failed to save: {ex.Message}");
+        }
+        finally
+        {
+            _submitting = false;
+        }
+    }
+
+    private async Task<string?> ResolveCurrentUserAccountIdAsync(ClaimsPrincipal user)
+    {
+        var candidates = user.Claims
+            .Select(claim => claim.Value)
+            .Append(user.Identity?.Name)
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var directId = candidates.FirstOrDefault(IsMongoObjectId);
+        if (directId is not null)
+            return directId;
+
+        using var response = await Http.GetAsync("api/v2/AppAccounts");
+        response.EnsureSuccessStatusCode();
+        await using var content = await response.Content.ReadAsStreamAsync();
+        using var document = await JsonDocument.ParseAsync(content);
+
+        foreach (var account in document.RootElement.EnumerateArray())
+        {
+            var username = GetJsonString(account, "username");
+            var email = GetJsonString(account, "email");
+            if (!candidates.Any(candidate =>
+                    string.Equals(candidate, username, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(candidate, email, StringComparison.OrdinalIgnoreCase)))
+                continue;
+
+            var accountId = GetJsonObjectId(account, "id") ?? GetJsonObjectId(account, "_id");
+            if (IsMongoObjectId(accountId))
+                return accountId;
+        }
+
+        return null;
+    }
+
+    private static string? GetJsonString(JsonElement element, string propertyName) =>
+        TryGetJsonProperty(element, propertyName, out var property) && property.ValueKind == JsonValueKind.String
+            ? property.GetString()
+            : null;
+
+    private static string? GetJsonObjectId(JsonElement element, string propertyName)
+    {
+        if (!TryGetJsonProperty(element, propertyName, out var property))
+            return null;
+        if (property.ValueKind == JsonValueKind.String)
+            return property.GetString();
+        if (property.ValueKind == JsonValueKind.Object && TryGetJsonProperty(property, "$oid", out var oid))
+            return oid.GetString();
+        return null;
+    }
+
+    private static bool TryGetJsonProperty(JsonElement element, string propertyName, out JsonElement property)
+    {
+        foreach (var candidate in element.EnumerateObject())
+        {
+            if (string.Equals(candidate.Name, propertyName, StringComparison.OrdinalIgnoreCase))
+            {
+                property = candidate.Value;
+                return true;
+            }
+        }
+
+        property = default;
+        return false;
+    }
+
+    private static bool IsMongoObjectId(string? value) =>
+        !string.IsNullOrWhiteSpace(value) && value.Length == 24 && value.All(Uri.IsHexDigit);
+
+    private static string NormalizeAddress(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return string.Empty;
+        var collapsed = string.Join(" ", value.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        return collapsed
+            .Replace(" Street", " St", StringComparison.OrdinalIgnoreCase)
+            .Replace(" Avenue", " Ave", StringComparison.OrdinalIgnoreCase)
+            .Replace(" Boulevard", " Blvd", StringComparison.OrdinalIgnoreCase)
+            .Replace(" Road", " Rd", StringComparison.OrdinalIgnoreCase)
+            .Replace(" Drive", " Dr", StringComparison.OrdinalIgnoreCase)
+            .ToUpperInvariant();
+    }
+
+    private static IEnumerable<string> NormalizeAddressVariants(string? value)
+    {
+        var normalized = NormalizeAddress(value);
+        if (string.IsNullOrWhiteSpace(normalized))
+            yield break;
+
+        var tokens = normalized.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var numericTokens = tokens.Select(token =>
+        {
+            var numberIndex = Array.FindIndex(NumberWords, word =>
+                string.Equals(word, token, StringComparison.OrdinalIgnoreCase));
+            return numberIndex >= 0 ? numberIndex.ToString() : token;
+        });
+        var wordTokens = tokens.Select(token =>
+            int.TryParse(token, out var number) && number >= 0 && number < NumberWords.Length
+                ? NumberWords[number]
+                : token);
+
+        yield return normalized;
+        var numericVariant = string.Join(' ', numericTokens);
+        if (!string.Equals(numericVariant, normalized, StringComparison.OrdinalIgnoreCase))
+            yield return numericVariant;
+
+        var wordVariant = string.Join(' ', wordTokens);
+        if (!string.Equals(wordVariant, normalized, StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(wordVariant, numericVariant, StringComparison.OrdinalIgnoreCase))
+            yield return wordVariant;
+    }
+
+    private static readonly string[] NumberWords =
+    [
+        "ZERO", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE",
+        "TEN", "ELEVEN", "TWELVE", "THIRTEEN", "FOURTEEN", "FIFTEEN", "SIXTEEN", "SEVENTEEN",
+        "EIGHTEEN", "NINETEEN", "TWENTY"
+    ];
+
+    private static string GenerateObjectId() => Guid.NewGuid().ToString("N")[..24];
+
+    private string GetSeriesDisplayText(string? seriesId) =>
+        _nfirsSeries.FirstOrDefault(series => series.Id == seriesId)?.seriesName ?? seriesId ?? "-";
+
+    private string GetNfirsTypeDisplayText(string? typeId)
+    {
+        if (string.IsNullOrWhiteSpace(typeId))
+            return "-";
+
+        var type = _nfirsSeries
+            .SelectMany(series => series.types ?? [])
+            .FirstOrDefault(candidate => candidate.Id == typeId);
+        return type is null ? typeId : FormatNfirsType(type);
+    }
+
+    private static string FormatNfirsType(NFIRSType type)
+    {
+        var code = string.IsNullOrWhiteSpace(type.code) ? type.codeRange : type.code;
+        var description = type.typeDetails?.description;
+        return string.Join(" ", new[] { code, type.type, description }
+            .Where(value => !string.IsNullOrWhiteSpace(value)));
+    }
+
+    private string GetFloorDisplayText(string? id) =>
+        _floors.FirstOrDefault(f => f.Id == id)?.Name ?? id ?? "-";
+
+    private string GetRoomDisplayText(string? id) =>
+        _allRooms.FirstOrDefault(r => r.Id == id)?.Name ?? id ?? "-";
+
+    private static string FormatBuildingAddress(Buildings? building) =>
+        building is null
+            ? "-"
+            : string.Join(" ", new[] { building.Address, building.City, building.State, building.Zip }
+                .Where(value => !string.IsNullOrWhiteSpace(value)));
+
+    private sealed class ActivityDetailGroup
+    {
+        public string? SelectedSeriesId { get; set; }
+        public string? SelectedNfirsTypeId { get; set; }
+        public HashSet<string> SelectedNfirsIds { get; set; } = [];
+        public string? FloorId { get; set; }
+        public string? RoomId { get; set; }
+        public List<Rooms> AvailableRooms { get; set; } = [];
+        public string AreaStatus { get; set; } = "Open";
+        public string? Comment { get; set; }
+    }
 }

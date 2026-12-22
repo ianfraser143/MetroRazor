@@ -1,7 +1,8 @@
 ﻿@using BlazorApp.Web.Components.Account.Shared
+@using BlazorApp.Web.Components.Layout
 <Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
-        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(PublicLayout)">
             <NotAuthorized>
                 <RedirectToLogin />
             </NotAuthorized>

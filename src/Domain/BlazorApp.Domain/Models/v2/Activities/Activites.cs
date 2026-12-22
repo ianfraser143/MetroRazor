@@ -30,6 +30,15 @@ namespace BlazorApp.Domain.Models.v2
         [BsonRepresentation(BsonType.ObjectId)]
         public string? caller_details { get; set; }
 
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? floorId { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? roomId { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? areaStatusId { get; set; }
+
         public string[]? dispatched_units { get; set; }
 
         public string? statusFlag { get; set; }

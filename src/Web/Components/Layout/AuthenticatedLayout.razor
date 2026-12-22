@@ -1,0 +1,50 @@
+@inherits LayoutComponentBase
+
+<MudThemeProvider Theme="AppTheme" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<div class="authenticated-shell">
+    <aside class="authenticated-sidebar">
+        <NavMenu />
+    </aside>
+    <section class="authenticated-content">
+        <header class="workspace-header">
+            <div>
+                <span class="workspace-eyebrow">METRO DMS</span>
+                <span class="workspace-title">Operations workspace</span>
+            </div>
+            <div class="workspace-header-actions">
+                <MudIconButton Icon="@Icons.Material.Outlined.NotificationsNone" Color="Color.Inherit" AriaLabel="Notifications" />
+                <AuthorizeView>
+                    <Authorized>
+                        <MudButton Href="/Account/Manage" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.AccountCircle">Account</MudButton>
+                    </Authorized>
+                </AuthorizeView>
+            </div>
+        </header>
+        <main class="workspace-main">
+            @Body
+        </main>
+    </section>
+</div>
+
+@code {
+    private static readonly MudTheme AppTheme = new()
+    {
+        PaletteLight = new PaletteLight
+        {
+            Primary = "#2F6BFF",
+            Secondary = "#13B8A6",
+            Tertiary = "#F5B544",
+            Background = "#F6F8FC",
+            Surface = "#FFFFFF",
+            TextPrimary = "#12213A",
+            TextSecondary = "#60708B",
+            DrawerBackground = "#0B1730",
+            DrawerText = "#D8E1F1"
+        },
+        LayoutProperties = new LayoutProperties { DefaultBorderRadius = "14px" }
+    };
+}

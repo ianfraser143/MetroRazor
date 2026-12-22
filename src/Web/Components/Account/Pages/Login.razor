@@ -1,80 +1,155 @@
 ﻿@page "/Account/Login"
 
 @using System.ComponentModel.DataAnnotations
-@using BlazorApp.Web.Data
-@using BlazorApp.Domain.Models.v1
+@using System.Security.Claims
+@using BlazorApp.Application.Common.v2.Interfaces.Services
+@using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Authentication
 @using Microsoft.AspNetCore.Identity
 
-@inject UserManager<ApplicationUser> UserManager
-@inject SignInManager<ApplicationUser> SignInManager
+@attribute [AllowAnonymous]
+
+@inject IAppAccountAuthenticator AccountAuthenticator
 @inject ILogger<Login> Logger
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Log in</PageTitle>
+<PageTitle>Log in | BlazorApp</PageTitle>
 
-<h1>Log in</h1>
-<div>
-    <div>
-        <section>
-            <StatusMessage Message="@errorMessage" />
-            <EditForm EditContext="editContext" method="post" OnSubmit="LoginUser" FormName="login">
-                <DataAnnotationsValidator />
-                <h2>Use a local account to log in.</h2>
-                <hr />
-                <ValidationSummary class="text-danger" role="alert" />
-                <div class="form-floating mb-3">
-                    <MudTextField T="string" @bind-Value="Input.Email" id="Input.Email" autocomplete="username webauthn" aria-required="true"  />
-                    <label for="Input.Email" class="form-label">Email</label>
-                    <ValidationMessage For="() => Input.Email" class="text-danger" />
-                </div>
-                <div class="form-floating mb-3">
-                    <MudTextField T="string" type="password" @bind-Value="Input.Password" id="Input.Password" autocomplete="current-password" aria-required="true"  />
-                    <label for="Input.Password" class="form-label">Password</label>
-                    <ValidationMessage For="() => Input.Password" class="text-danger" />
-                </div>
-                <div class="checkbox mb-3">
-                    <label class="form-label">
-                        <MudCheckBox T="bool" @bind-Value="Input.RememberMe"  />
-                        Remember me
-                    </label>
-                </div>
-                <div>
-                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">Log in</MudButton>
-                </div>
-                <hr />
-                <div>
-                    <span class="text-secondary mx-auto mt-2">OR</span>
-                    <PasskeySubmit Operation="PasskeyOperation.Request" Name="Input.Passkey" EmailName="Input.Email">Log in with a passkey</PasskeySubmit>
-                </div>
-                <hr />
-                <div>
-                    <p>
-                        <a href="Account/ForgotPassword">Forgot your password?</a>
-                    </p>
-                    <p>
-                        <a href="@(NavigationManager.GetUriWithQueryParameters("Account/Register", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))">Register as a new user</a>
-                    </p>
-                    <p>
-                        <a href="Account/ResendEmailConfirmation">Resend email confirmation</a>
-                    </p>
-                </div>
-            </EditForm>
-        </section>
-    </div>
-    <div>
-        <section>
-            <h3>Use another service to log in.</h3>
-            <hr />
-            <ExternalLoginPicker />
-        </section>
-    </div>
-</div>
+<MudContainer MaxWidth="MaxWidth.Small" Class="login-page">
+    <MudPaper Class="login-card" Elevation="8">
+        <div class="login-brand-mark" aria-hidden="true">
+            <MudIcon Icon="@Icons.Material.Filled.Lock" Size="Size.Large" />
+        </div>
+        <MudText Typo="Typo.h4" Class="login-title">Welcome back</MudText>
+        <MudText Typo="Typo.body2" Class="login-subtitle">Sign in to your account to continue.</MudText>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <MudAlert Severity="Severity.Error" Variant="Variant.Filled" Dense="true" Class="mb-4" Role="alert">
+                @errorMessage
+            </MudAlert>
+        }
+
+        <EditForm Model="Input" method="post" OnValidSubmit="LoginUser" FormName="login">
+            <DataAnnotationsValidator />
+            <div class="login-field">
+                <label for="login-identifier">Email or username</label>
+                <input id="login-identifier"
+                       name="Input.Identifier"
+                       class="form-control"
+                       @bind="Input.Identifier"
+                       autocomplete="username"
+                       required />
+                <ValidationMessage For="() => Input.Identifier" class="text-danger" />
+            </div>
+            <div class="login-field">
+                <label for="login-password">Password</label>
+                <input id="login-password"
+                       name="Input.Password"
+                       type="password"
+                       class="form-control"
+                       @bind="Input.Password"
+                       autocomplete="current-password"
+                       required />
+                <ValidationMessage For="() => Input.Password" class="text-danger" />
+            </div>
+            <div class="login-options">
+                <label>
+                    <input type="checkbox" name="Input.RememberMe" @bind="Input.RememberMe" />
+                    Remember me
+                </label>
+                <a href="Account/ForgotPassword">Forgot password?</a>
+            </div>
+            <MudButton ButtonType="ButtonType.Submit"
+                        Variant="Variant.Filled"
+                        Color="Color.Primary"
+                        FullWidth="true"
+                        Size="Size.Large"
+                        Class="login-button">
+                Log in
+            </MudButton>
+        </EditForm>
+
+        <MudDivider Class="my-5" />
+        <MudText Typo="Typo.body2" Align="Align.Center" Class="login-footer">
+            Need an account?
+            <a href="@(NavigationManager.GetUriWithQueryParameters("Account/Register", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))">Register</a>
+        </MudText>
+    </MudPaper>
+</MudContainer>
+
+<style>
+    .login-page {
+        min-height: calc(100vh - 8rem);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 1rem;
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 28rem;
+        padding: 2.5rem;
+        border: 1px solid rgba(25, 118, 210, .12);
+        border-radius: 1.25rem;
+    }
+
+    .login-brand-mark {
+        width: 3.5rem;
+        height: 3.5rem;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 1.25rem;
+        border-radius: 1rem;
+        color: white;
+        background: linear-gradient(135deg, #1976d2, #512da8);
+    }
+
+    .login-title,
+    .login-subtitle {
+        text-align: center;
+    }
+
+    .login-subtitle,
+    .login-footer {
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .login-field {
+        margin-top: 1.25rem;
+    }
+
+    .login-options {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin: 1rem 0 1.5rem;
+    }
+
+    .login-options a,
+    .login-footer a {
+        color: var(--mud-palette-primary);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .login-options a:hover,
+    .login-footer a:hover {
+        text-decoration: underline;
+    }
+
+    .login-button {
+        border-radius: .75rem;
+        text-transform: none;
+        font-weight: 700;
+    }
+</style>
 
 @code {
     private string? errorMessage;
-    private EditContext editContext = default!;
 
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
@@ -89,69 +164,65 @@
     {
         Input ??= new();
 
-        editContext = new EditContext(Input);
-
         if (HttpMethods.IsGet(HttpContext.Request.Method))
         {
-            // Clear the existing external cookie to ensure a clean login process
             await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
         }
     }
 
-    public async Task LoginUser()
+    private async Task LoginUser()
     {
-        if (!string.IsNullOrEmpty(Input.Passkey?.Error))
+        var account = await AccountAuthenticator.AuthenticateAsync(Input.Identifier, Input.Password);
+        if (account is null)
         {
-            errorMessage = $"Error: {Input.Passkey.Error}";
+            errorMessage = "Invalid username or password.";
             return;
         }
 
-        SignInResult result;
-        if (!string.IsNullOrEmpty(Input.Passkey?.CredentialJson))
+        var claims = new List<Claim>
         {
-            // When performing passkey sign-in, don't perform form validation.
-            result = await SignInManager.PasskeySignInAsync(Input.Passkey.CredentialJson);
+            new(ClaimTypes.NameIdentifier, account.Id ?? account.username ?? account.email ?? string.Empty),
+            new(ClaimTypes.Name, account.username ?? account.email ?? string.Empty)
+        };
+
+        if (!string.IsNullOrWhiteSpace(account.email))
+        {
+            claims.Add(new Claim(ClaimTypes.Email, account.email));
         }
-        else
+
+        if (!string.IsNullOrWhiteSpace(account.role))
         {
-            // If doing a password sign-in, validate the form.
-            if (!editContext.Validate())
+            claims.Add(new Claim(ClaimTypes.Role, account.role));
+        }
+
+        foreach (var permission in account.permissions ?? [])
+        {
+            if (!string.IsNullOrWhiteSpace(permission))
             {
-                return;
+                claims.Add(new Claim("permission", permission));
             }
-
-            // This doesn't count login failures towards account lockout
-            // To enable password failures to trigger account lockout, set lockoutOnFailure: true
-            result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
         }
 
-        if (result.Succeeded)
-        {
-            Logger.LogInformation("User logged in.");
-            RedirectManager.RedirectTo(ReturnUrl);
-        }
-        else if (result.RequiresTwoFactor)
-        {
-            RedirectManager.RedirectTo(
-                "Account/LoginWith2fa",
-                new() { ["returnUrl"] = ReturnUrl, ["rememberMe"] = Input.RememberMe });
-        }
-        else if (result.IsLockedOut)
-        {
-            Logger.LogWarning("User account locked out.");
-            RedirectManager.RedirectTo("Account/Lockout");
-        }
-        else
-        {
-            errorMessage = "Error: Invalid login attempt.";
-        }
+        var principal = new ClaimsPrincipal(
+            new ClaimsIdentity(claims, IdentityConstants.ApplicationScheme));
+
+        await HttpContext.SignInAsync(
+            IdentityConstants.ApplicationScheme,
+            principal,
+            new AuthenticationProperties
+            {
+                IsPersistent = Input.RememberMe,
+                AllowRefresh = true
+            });
+
+        Logger.LogInformation("App account {AccountId} logged in.", account.Id);
+        RedirectManager.RedirectTo(ReturnUrl);
     }
 
     private sealed class InputModel
     {
         [Required]
-        [EmailAddress]
-        public string Email { get; set; } = "";
+        public string Identifier { get; set; } = "";
 
         [Required]
         [DataType(DataType.Password)]
@@ -159,7 +230,5 @@
 
         [Display(Name = "Remember me?")]
         public bool RememberMe { get; set; }
-
-        public PasskeyInputModel? Passkey { get; set; }
     }
 }

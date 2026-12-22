@@ -18,6 +18,9 @@ public class Buildings : BaseEntity
     [BsonElement("City")]
     public string? City { get; set; }
 
+    [BsonElement("State")]
+    public string? State { get; set; }
+
     [BsonElement("Street")]
     public string? Street { get; set; }
 

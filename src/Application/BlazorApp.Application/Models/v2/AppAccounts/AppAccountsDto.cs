@@ -1,5 +1,3 @@
-using BlazorApp.Domain.Models.v2;
-
 namespace BlazorApp.Application.Models.v2
 {
     public class AppAccountsDto
@@ -16,9 +14,10 @@ namespace BlazorApp.Application.Models.v2
         public string? agenciesId_Id { get; set; }
         public string? department { get; set; }
         public DateTime? lastLoginAt { get; set; }
+        public DateTime? passwordChangedAt { get; set; }
         public DateTime? createdAt { get; set; }
         public DateTime? updatedAt { get; set; }
 
-        public Agencies agencies_Id { get; set; }
+        public string? agencies_Id { get; set; }
     }
 }

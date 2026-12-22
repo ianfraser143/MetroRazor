@@ -1,12 +1,11 @@
 ﻿@inherits LayoutComponentBase
-@layout BlazorApp.Web.Components.Layout.MainLayout
+@layout BlazorApp.Web.Components.Layout.AuthenticatedLayout
 
-<h1>Manage your account</h1>
-
-<div>
-    <h2>Change your account settings</h2>
-    <hr />
-    <div class="row">
+<MudPaper Class="account-management-panel" Elevation="0">
+    <MudText Typo="Typo.h4">Manage your account</MudText>
+    <MudText Class="account-management-subtitle">Update your profile, sign-in methods, and security preferences.</MudText>
+    <MudDivider Class="my-5" />
+    <div class="row g-4">
         <div class="col-lg-3">
             <ManageNavMenu />
         </div>
@@ -14,4 +13,4 @@
             @Body
         </div>
     </div>
-</div>
+</MudPaper>

@@ -1,0 +1,69 @@
+.public-shell {
+    min-height: 100vh;
+    background: #f6f8fc;
+    color: #12213a;
+}
+
+.public-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(11, 23, 48, .94);
+    backdrop-filter: blur(18px);
+    color: #fff;
+}
+
+.public-container {
+    width: min(1180px, calc(100% - 2.5rem));
+    margin: 0 auto;
+}
+
+.public-header-inner {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+}
+
+.brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    color: #fff;
+    text-decoration: none;
+    min-width: 205px;
+}
+
+.brand-lockup strong,
+.brand-lockup small {
+    display: block;
+}
+
+.brand-lockup strong { font-size: 1.08rem; letter-spacing: .02em; }
+.brand-lockup small { color: #aab9d4; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; margin-top: .16rem; }
+.brand-mark {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #2f6bff, #13b8a6);
+}
+
+.public-nav { display: flex; align-items: center; gap: 1.7rem; flex: 1; }
+.public-nav a { color: #aab9d4; text-decoration: none; font-size: .9rem; transition: color .2s ease; }
+.public-nav a:hover, .public-nav a.active { color: #fff; }
+.public-header-actions { display: flex; align-items: center; gap: .35rem; }
+.public-header-actions form { display: contents; }
+.account-label { color: #aab9d4; font-size: .82rem; white-space: nowrap; }
+.public-header-actions .mud-button { text-transform: none; font-weight: 650; }
+.header-cta { box-shadow: 0 10px 24px rgba(47, 107, 255, .25); }
+.public-main { min-height: calc(100vh - 76px); }
+
+@media (max-width: 800px) {
+    .public-header-inner { gap: 1rem; flex-wrap: wrap; padding: .8rem 0; }
+    .public-nav { order: 3; flex-basis: 100%; justify-content: space-between; gap: .75rem; overflow-x: auto; padding-bottom: .2rem; }
+    .public-nav a { white-space: nowrap; font-size: .82rem; }
+    .public-header-actions { margin-left: auto; }
+    .public-header-actions .mud-button { min-width: auto; padding-inline: .6rem; }
+}

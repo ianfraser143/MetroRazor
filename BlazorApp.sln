@@ -35,6 +35,27 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "application", "application"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlazorApp.Api", "BlazorApp.Api\BlazorApp.Api.csproj", "{AA893D8C-A545-43C2-A044-7307A445BA4D}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "readmes", "readmes", "{103E78BE-53D3-4374-8C17-B7274AB3C24A}"
+	ProjectSection(SolutionItems) = preProject
+		Api.txt = Api.txt
+		Command.txt = Command.txt
+		dmsRazor.txt = dmsRazor.txt
+		DMSStore.txt = DMSStore.txt
+		DMSStoreMongo.txt = DMSStoreMongo.txt
+		DTO.txt = DTO.txt
+		Handlers.txt = Handlers.txt
+		helper.txt = helper.txt
+		hexstrings.txt = hexstrings.txt
+		iQueries.txt = iQueries.txt
+		src\Application\BlazorApp.Application\Common\v2\IService helper.txt = src\Application\BlazorApp.Application\Common\v2\IService helper.txt
+		Mappin2.txt = Mappin2.txt
+		mapping.txt = mapping.txt
+		readme.txt = readme.txt
+		repoCommand.txt = repoCommand.txt
+		Service helper.txt = Service helper.txt
+		TextFile1.txt = TextFile1.txt
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -68,6 +89,9 @@ Global
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{103E78BE-53D3-4374-8C17-B7274AB3C24A} = {8CC71CDE-BD87-41DC-B425-838674A4C255}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1FC30CF5-7476-4C30-9A10-EEE156CB40EC}

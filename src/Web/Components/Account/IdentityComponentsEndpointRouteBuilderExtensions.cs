@@ -3,7 +3,6 @@ using BlazorApp.Web.Components.Account.Pages;
 using BlazorApp.Web.Components.Account.Pages.Manage;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;
@@ -47,7 +46,7 @@ namespace Microsoft.AspNetCore.Routing
                 [FromForm] string returnUrl) =>
             {
                 await signInManager.SignOutAsync();
-                return TypedResults.LocalRedirect($"~/{returnUrl}");
+                return TypedResults.LocalRedirect("/");
             });
 
             accountGroup.MapPost("/PasskeyCreationOptions", async (
@@ -149,5 +148,6 @@ namespace Microsoft.AspNetCore.Routing
 
             return accountGroup;
         }
+
     }
 }

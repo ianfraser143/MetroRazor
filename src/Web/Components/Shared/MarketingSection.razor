@@ -1,0 +1,16 @@
+<section class="marketing-section @Class">
+    <div class="marketing-section-heading">
+        @if (!string.IsNullOrWhiteSpace(Eyebrow)) { <span class="section-eyebrow">@Eyebrow</span> }
+        <MudText Typo="Typo.h3">@Title</MudText>
+        @if (!string.IsNullOrWhiteSpace(Description)) { <MudText Class="section-description">@Description</MudText> }
+    </div>
+    @ChildContent
+</section>
+
+@code {
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string? Eyebrow { get; set; }
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

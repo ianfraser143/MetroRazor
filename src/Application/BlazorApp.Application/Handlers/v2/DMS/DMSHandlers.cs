@@ -17,6 +17,14 @@ namespace BlazorApp.Application.Handlers.v2
             _repository.GetIncidentCatalogAsync(query.Filter);
     }
 
+    public class CreateIncidentWizardCommandHandler : IQueryHandler<CreateIncidentWizardCommand, IncidentWizardResultDto>
+    {
+        private readonly IDMSRepository _repository;
+        public CreateIncidentWizardCommandHandler(IDMSRepository repository) => _repository = repository;
+        public Task<IncidentWizardResultDto> HandleAsync(CreateIncidentWizardCommand command) =>
+            _repository.CreateIncidentWizardAsync(command.Request);
+    }
+
     /// <summary>Handles <see cref="GetIncidentCatalogByIdQuery"/>.</summary>
     public class GetIncidentCatalogByIdQueryHandler : IQueryHandler<GetIncidentCatalogByIdQuery, IncidentCatalogItemDto?>
     {

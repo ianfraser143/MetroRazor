@@ -1,4 +1,5 @@
 using BlazorApp.Domain.Entities;
+using MongoDB.Bson.Serialization.Attributes;
 
 namespace BlazorApp.Domain.Models.v2
 {
@@ -9,7 +10,8 @@ namespace BlazorApp.Domain.Models.v2
         public string? system { get; set; }
         public string? field { get; set; }
 
-        public NFIRSSeries[] series { get; set; }
+        [BsonElement("series")]
+        public NFIRSSeries[] series { get; set; } = [];
 
 
 
@@ -18,7 +20,10 @@ namespace BlazorApp.Domain.Models.v2
     public class NFIRSSeries : BaseEntity
     {
 
+        [BsonElement("seriesCode")]
         public string? seriesCode { get; set; }
+
+        [BsonElement("seriesName")]
         public string? seriesName { get; set; }
         public string description { get; set; }
         public NFIRSType[] types { get; set; }

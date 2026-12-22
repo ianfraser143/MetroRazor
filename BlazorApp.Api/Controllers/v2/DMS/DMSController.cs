@@ -6,6 +6,7 @@ using BlazorApp.Application.Queries.v2;
 using BlazorApp.Domain.Models.v2;
 using LiteBus;
 using Microsoft.AspNetCore.Mvc;
+using MongoDB.Bson;
 
 namespace BlazorApp.Api.Controllers.v2
 {
@@ -32,6 +33,16 @@ namespace BlazorApp.Api.Controllers.v2
         public async Task<ActionResult<PagedResult<IncidentCatalogItemDto>>> GetIncidentCatalog([FromQuery] IncidentSearchFilter filter)
         {
             var result = await _bus.QueryAsync(new GetIncidentCatalogQuery(filter));
+            return Ok(result);
+        }
+
+        [HttpPost("incidents/wizard")]
+        public async Task<ActionResult<IncidentWizardResultDto>> CreateIncidentWizard([FromBody] CreateIncidentWizardRequest request)
+        {
+            if (!ObjectId.TryParse(request.ReportedByAccountId, out _))
+                return BadRequest("ReportedByAccountId must be a valid appAccounts ObjectId.");
+
+            var result = await _bus.QueryAsync(new CreateIncidentWizardCommand(request));
             return Ok(result);
         }
 

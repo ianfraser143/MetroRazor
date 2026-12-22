@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Hosting;
-using System.IO;
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;

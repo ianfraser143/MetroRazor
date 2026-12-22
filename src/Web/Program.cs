@@ -2,14 +2,13 @@ using BlazorApp.Application;
 using BlazorApp.Domain.Models.v1;
 using BlazorApp.Infrastructure;
 using BlazorApp.Infrastructure.Services;
+using BlazorApp.Web;
 using BlazorApp.Web.Components;
 using BlazorApp.Web.Components.Account;
 using BlazorApp.Web.Data;
-using Microsoft.AspNetCore.Builder;
+using BlazorApp.Web.Services;
 using Microsoft.AspNetCore.Components.Authorization;
-using Microsoft.Extensions.Hosting;
 using MudBlazor.Services;
-using System.IO;
 
 
 
@@ -22,8 +21,16 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+    .AddInteractiveServerComponents(options =>
+    {
+        options.DetailedErrors = builder.Environment.IsDevelopment();
+    });
 builder.Services.AddMudServices();
+builder.Services.AddHttpClient("BlazorApi", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"] ?? "https://localhost:7069/");
+});
+builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("BlazorApi"));
 
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityRedirectManager>();
@@ -32,6 +39,7 @@ builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuth
 // Clean Architecture - MongoDB & Persistence via Infrastructure
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services.AddRealTimeDataSynchronization();
 
 builder.Services.AddAuthentication(options =>
     {
@@ -92,11 +100,14 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+app.MapHub<DataSyncHub>("/hubs/data-sync");
 
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();
