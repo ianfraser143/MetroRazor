@@ -256,6 +256,9 @@
 @code {
     [Parameter] public string? ExistingIncidentId { get; set; }
     [Parameter] public int InitialStep { get; set; } = 1;
+    [Parameter] public string? BuildingId { get; set; }
+    [Parameter] public string? FloorId { get; set; }
+    [Parameter] public string? RoomId { get; set; }
     [Parameter] public EventCallback<IncidentWizardResult> OnSubmitted { get; set; }
     [Parameter] public EventCallback OnCancelled { get; set; }
 
@@ -280,7 +283,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        var launchKey = $"{ExistingIncidentId}|{InitialStep}";
+        var launchKey = $"{ExistingIncidentId}|{InitialStep}|{BuildingId}|{FloorId}|{RoomId}";
         if (string.Equals(_launchKey, launchKey, StringComparison.Ordinal))
             return;
 
@@ -316,6 +319,22 @@
                         await LoadFloorsForBuildingAsync(_selectedBuilding.Id);
                     }
                 }
+            }
+
+            if (!string.IsNullOrWhiteSpace(BuildingId) && _selectedBuilding?.Id is null)
+            {
+                var buildingResult = await Http.GetFromJsonAsync<PagedResult<BuildingCatalogItemDto>>($"api/v2/DMS/buildings?keyword={Uri.EscapeDataString(BuildingId)}&pageSize=5");
+                _selectedBuilding = buildingResult?.Items.FirstOrDefault(item => item.Building.Id == BuildingId)?.Building;
+                if (_selectedBuilding?.Id is not null)
+                    await LoadFloorsForBuildingAsync(_selectedBuilding.Id);
+            }
+
+            var initialGroup = _detailGroups[0];
+            if (!string.IsNullOrWhiteSpace(FloorId) && _floors.Any(floor => floor.Id == FloorId))
+            {
+                await OnFloorChangedAsync(initialGroup, FloorId);
+                if (!string.IsNullOrWhiteSpace(RoomId) && initialGroup.AvailableRooms.Any(room => room.Id == RoomId))
+                    initialGroup.RoomId = RoomId;
             }
         }
         catch (Exception ex)

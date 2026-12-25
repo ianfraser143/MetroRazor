@@ -27,6 +27,17 @@ namespace BlazorApp.Application.Models.v2.DMS
 
     public sealed record IncidentChangeToken(string? LatestId);
 
+    public sealed class ActivityLocationDisplayDto
+    {
+        public string ActivityId { get; init; } = string.Empty;
+        public string? BuildingId { get; init; }
+        public string? BuildingAddress { get; init; }
+        public string? FloorId { get; init; }
+        public int? FloorNumber { get; init; }
+        public string? RoomId { get; init; }
+        public string? RoomName { get; init; }
+    }
+
     /// <summary>
     /// Filter, sorting, and pagination parameters for searching the Incident Catalog.
     /// </summary>
@@ -37,6 +48,10 @@ namespace BlazorApp.Application.Models.v2.DMS
         public bool? IsOpen { get; set; }
         /// <summary>Gets or sets the active status filter (e.g., "active", "pending", "completed", "cancelled", "archived").</summary>
         public string? Status { get; set; }
+
+        public string? GridIncidentFilter { get; set; }
+        public string? GridStatusFilter { get; set; }
+        public DateTime? GridDetectedAtFilter { get; set; }
 
         /// <summary>Gets or sets a status history filter to match incidents that have ever held this status.</summary>
         public string? StatusHistory { get; set; }
@@ -146,6 +161,21 @@ namespace BlazorApp.Application.Models.v2.DMS
         /// <summary>Gets or sets the core incident record.</summary>
         public Incidents Incident { get; set; } = new();
 
+        /// <summary>Gets or sets the username associated with the incident's reported-by account.</summary>
+        public string? ReportedByUsername { get; set; }
+
+        /// <summary>Gets or sets usernames keyed by activity ID for activities with a matching reported-by account.</summary>
+        public Dictionary<string, string> ActivityReporterUsernames { get; set; } = new();
+
+        /// <summary>Gets or sets activity-specific building, floor, and room display data.</summary>
+        public Dictionary<string, ActivityLocationDisplayDto> ActivityLocations { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Gets or sets caller details keyed by activity ID for activities with matching caller details.</summary>
+        public Dictionary<string, string> ActivityCallerDetails { get; set; } = new();
+
+        /// <summary>Gets or sets NFIRS code and type text keyed by activity ID.</summary>
+        public Dictionary<string, string> ActivityNfirsDescriptions { get; set; } = new();
+
         /// <summary>Gets or sets the primary and associated buildings.</summary>
         public List<Buildings> Buildings { get; set; } = new();
 
@@ -166,6 +196,9 @@ namespace BlazorApp.Application.Models.v2.DMS
 
         /// <summary>Gets or sets the associated NFIRS classifications.</summary>
         public List<NFIRS> NfirsRecords { get; set; } = new();
+
+        /// <summary>Gets or sets tenants associated with the incident's selected buildings.</summary>
+        public List<Tenants> Tenants { get; set; } = new();
 
         /// <summary>Gets or sets the series code resolved from the oldest qualifying activity's NFIRS type.</summary>
         public string? NfirsSeriesCode { get; set; }

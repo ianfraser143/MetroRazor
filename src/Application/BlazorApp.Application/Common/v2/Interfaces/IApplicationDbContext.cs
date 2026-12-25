@@ -70,6 +70,10 @@ namespace BlazorApp.Application.Common.v2.Interfaces
         IMongoCollection<NFIRS> NFIRS { get; }
         Task<List<NFIRS>> GetNFIRSRecordsAsync(CancellationToken cancellationToken = default);
 
+        //Tenants
+        IMongoCollection<Tenants> Tenants { get; }
+        Task<List<Tenants>> GetTenantsRecordsAsync(CancellationToken cancellationToken = default);
+
         //RecordStatus
         IMongoCollection<RecordStatus> RecordStatus { get; }
         Task<List<RecordStatus>> GetRecordStatusRecordsAsync(CancellationToken cancellationToken = default);

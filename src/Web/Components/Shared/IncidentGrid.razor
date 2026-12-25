@@ -1,307 +1,179 @@
 <MudPaper Class="mt-4" Elevation="1">
     <MudStack Row Justify="Justify.FlexEnd" Class="pa-2">
         <MudMenu Icon="@Icons.Material.Filled.ViewColumn" Label="Columns">
-            <MudMenuItem>
-                <MudCheckBox @bind-Value="_showDetected" Label="Detected" />
-            </MudMenuItem>
-            <MudMenuItem>
-                <MudCheckBox @bind-Value="_showBuildings" Label="Buildings" />
-            </MudMenuItem>
-            <MudMenuItem>
-                <MudCheckBox @bind-Value="_showActivities" Label="Activities" />
-            </MudMenuItem>
-            <MudMenuItem>
-                <MudCheckBox @bind-Value="_showBuildingDetails" Label="Building Location" />
-            </MudMenuItem>
-            <MudMenuItem>
-                <MudCheckBox @bind-Value="_showNfirs" Label="NFIRS" />
-            </MudMenuItem>
-            <MudMenuItem>
-                <MudCheckBox @bind-Value="_showComments" Label="Comments" />
-            </MudMenuItem>
+            <MudMenuItem><MudCheckBox @bind-Value="_showDetected" Label="Detected" /></MudMenuItem>
+            <MudMenuItem><MudCheckBox @bind-Value="_showBuildings" Label="Buildings" /></MudMenuItem>
+            <MudMenuItem><MudCheckBox @bind-Value="_showActivities" Label="Activities" /></MudMenuItem>
+            <MudMenuItem><MudCheckBox @bind-Value="_showBuildingDetails" Label="Building Location" /></MudMenuItem>
+            <MudMenuItem><MudCheckBox @bind-Value="_showNfirs" Label="NFIRS" /></MudMenuItem>
+            <MudMenuItem><MudCheckBox @bind-Value="_showComments" Label="Comments" /></MudMenuItem>
         </MudMenu>
 
-
-
-
         <MudTooltip Text="Export CSV" Placement="Placement.Top" Arrow="true">
-        <MudIconButton Icon="@Icons.Material.Filled.Download" 
-                       Text="Delete"
-                       Color="Color.Primary"
+            <MudIconButton Icon="@Icons.Material.Filled.Download"
+                           Color="Color.Primary"
                            Size="Size.Small"
-                       aria-label="Export to CSV"
-                                          Href="@ExportHref"
-                   Download="incidents.csv"
-                        />
-
-</MudTooltip>
-
+                           aria-label="Export to CSV"
+                           Href="@ExportHref"
+                           Download="incidents.csv" />
+        </MudTooltip>
     </MudStack>
 
-    <MudTable Items="Items"
-              Hover
-              Loading="Loading"
-              Breakpoint="Breakpoint.Sm"
-              Dense>
-
-        <HeaderContent>
-            <MudTh></MudTh>
-            <MudTh>Incident</MudTh>
-
-
-
-
-
-@*             @if (_showBuildingDetails)
-            {
-                <MudTh>Address</MudTh>
-                <MudTh>City</MudTh>
-                <MudTh>Street</MudTh>
-                <MudTh>Zip</MudTh>
-            } *@
-
-            @if (_showActivities)
-            {
-                <MudTh>Activities</MudTh>
-            }
-
-            @if (_showNfirs)
-            {
-                <MudTh>NFIRS Series Code</MudTh>
-                <MudTh>NFIRS Series Name</MudTh>
-            }
-
-            @if (_showDetected)
-            {
-                <MudTh>Detected</MudTh>
-            }
-            <MudTh>Status</MudTh>
-
-            <MudTh></MudTh>
-        </HeaderContent>
-
-        <RowTemplate>
-            @{
-                var primaryBuilding = context.Buildings.FirstOrDefault();
-                var rowExpanded = _expandedRows.Contains(context.Incident.Id);
-            }
-
-            <MudTd>
-                <MudIconButton Icon="@(rowExpanded ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)"
-                               Size="Size.Small"
-                               OnClick="@(() => ToggleExpanded(context.Incident.Id))" />
-            </MudTd>
-
-            <MudTd DataLabel="Incident">
-                @IncidentDisplayFormatter.MaskId(context.Incident.Id)
-            </MudTd>
-
-
-
-
-@*             @if (_showBuildingDetails)
-            {
-                <MudTd DataLabel="Address">
-                    @(primaryBuilding?.Address ?? "-")
-                </MudTd>
-
-                <MudTd DataLabel="City">
-                    @(primaryBuilding?.City ?? "-")
-                </MudTd>
-
-                <MudTd DataLabel="Street">
-                    @(primaryBuilding?.Street ?? "-")
-                </MudTd>
-
-                <MudTd DataLabel="Zip">
-                    @(primaryBuilding?.Zip ?? "-")
-                </MudTd>
-            } *@
-
-            @if (_showActivities)
-            {
-                <MudTd DataLabel="Activities">
-                    @context.Activities.Count
-                </MudTd>
-            }
-
-            @if (_showNfirs)
-            {
-                <MudTd DataLabel="NFIRS Series Code">
-                    @(context.NfirsSeriesCode ?? "N/A")
-                </MudTd>
-
-                <MudTd DataLabel="NFIRS Series Name">
-                    @(context.NfirsSeriesName ?? "N/A")
-                </MudTd>
-            }
-
-            @if (_showDetected)
-            {
-                <MudTd DataLabel="Detected">
-                    @context.Incident.DetectedAt?.ToLocalTime().ToString("g")
-                </MudTd>
-            }
-            <MudTd DataLabel="Status">
-                <MudChip T="string"
-                         Color="@StatusColor(context.Incident.Status)"
-                         Size="Size.Small">
-                    @context.Incident.Status
-                </MudChip>
-            </MudTd>
-
-            <MudTd>
-                <MudTooltip Text="Add Activity">
-                    <MudIconButton Icon="@Icons.Material.Filled.AddCircleOutline"
-                                   Color="Color.Success"
+    <MudDataGrid @ref="_grid"
+                 T="IncidentCatalogItemDto"
+                 ServerData="LoadServerDataAsync"
+                 Hover
+                 Dense
+                 SortMode="SortMode.Single"
+                 Sortable="true"
+                 Filterable="true"
+                 ShowFilterIcons="true"
+                 RowStyleFunc="RowStyleFunc">
+        <Columns>
+            <TemplateColumn T="IncidentCatalogItemDto" Title="" Sortable="false" Filterable="false">
+                <CellTemplate>
+                    <MudIconButton Icon="@(IsExpanded(context.Item.Incident.Id) ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)"
                                    Size="Size.Small"
-                               OnClick="@(() => AddActivityAsync(context))" />
-                </MudTooltip>
-                <MudIconButton Icon="@Icons.Material.Filled.OpenInNew"
-                               Color="Color.Primary"
-                               OnClick="@(() => SelectIncidentAsync(context))" />
-            </MudTd>
-        </RowTemplate>
+                                   OnClick="@(() => ToggleExpanded(context.Item.Incident.Id))" />
+                </CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn Property="x => IncidentDisplayFormatter.MaskId(x.Incident.Id)" Title="Incident" Sortable="true" Filterable="true" />
+            @if (_showActivities)
+            {
+                <PropertyColumn Property="x => x.Activities.Count" Title="Activities" Sortable="true" Filterable="true" />
+            }
+            @if (_showNfirs)
+            {
+                <TemplateColumn T="IncidentCatalogItemDto" Title="NFIRS Series Code" Sortable="true" Filterable="true">
+                    <CellTemplate>@(context.Item.NfirsSeriesCode ?? "N/A")</CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="IncidentCatalogItemDto" Title="NFIRS Series Name" Sortable="true" Filterable="true">
+                    <CellTemplate>@(context.Item.NfirsSeriesName ?? "N/A")</CellTemplate>
+                </TemplateColumn>
+            }
+            @if (_showDetected)
+            {
+                <PropertyColumn Property="x => x.Incident.DetectedAt" Title="Detected" Format="g" Sortable="true" Filterable="true" />
+            }
+            <TemplateColumn T="IncidentCatalogItemDto" Title="Status" PropertyName="Incident.Status" Sortable="true" Filterable="true">
+                <CellTemplate>
+                    <MudChip T="string" Color="@StatusColor(context.Item.Incident.Status)" Size="Size.Small">@context.Item.Incident.Status</MudChip>
+                </CellTemplate>
+            </TemplateColumn>
+                <TemplateColumn T="IncidentCatalogItemDto" Title="" Sortable="false" Filterable="false">
+                <CellTemplate>
+                    <MudTooltip Text="Add Activity">
+                        <MudIconButton Icon="@Icons.Material.Filled.AddCircleOutline"
+                                       Color="Color.Success"
+                                       Size="Size.Small"
+                                       OnClick="@(() => AddActivityAsync(context.Item))" />
+                    </MudTooltip>
+                    <MudIconButton Icon="@Icons.Material.Filled.OpenInNew"
+                                   Color="Color.Primary"
+                                   OnClick="@(() => SelectIncidentAsync(context.Item))" />
+                    <MudIconButton Icon="@Icons.Material.Filled.Visibility"
+                                   Color="Color.Secondary"
+                                   OnClick="@(() => OpenLiveSceneAsync(context.Item))" />
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
 
         <ChildRowContent>
-            @if (_expandedRows.Contains(context.Incident.Id))
+            @if (IsExpanded(context.Item.Incident.Id))
             {
-                <MudTr>
-                    <td colspan="99" class="pa-0">
-                        <MudPaper Class="ma-3 pa-4" Elevation="0" Outlined="true">
-
-                            <MudText Typo="Typo.h6" GutterBottom="true">
-                                Building Information
-                            </MudText>
-
-                            @if (context.Buildings.Any())
-                            {
-                                @foreach (var building in context.Buildings)
-                                {
-                                    <MudPaper Class="pa-3 mb-2" Elevation="0" Outlined="true">
-                                        <MudText Typo="Typo.subtitle2" Class="d-inline">
-                                            @(building.Address ?? "Unknown Address")
-                                        </MudText>
-
-                                        <MudText Typo="Typo.body2" Class="d-inline ms-2">
-                                            @building.City, @building.Street @building.Zip
-                                        </MudText>
-                                    </MudPaper>
-                }
-                            }
-
-                            else
-                            {
-                                <MudText Color="Color.Secondary">
-                                    No building information available.
-                                </MudText>
-                            }
-
-                            <MudDivider Class="my-3" />
-
-                            <MudText Typo="Typo.h6" GutterBottom="true">
-                                Comments
-                            </MudText>
-
-                            @if (context.Comments.Any())
-                            {
-                                @foreach (var comment in context.Comments)
-                                {
-                                    var text = comment.Content?
-                                        .FirstOrDefault()?
-                                        .Content?
-                                        .FirstOrDefault()?
-                                        .Text;
-
-                                    <MudPaper Class="pa-3 mb-2" Elevation="0" Outlined="true">
-                                        <MudText Typo="Typo.body2">
-                                            @(string.IsNullOrWhiteSpace(text) ? "No comment text" : text)
-                                        </MudText>
-                                    </MudPaper>
-                                }
-                            }
-                            else
-                            {
-                                <MudText Color="Color.Secondary">
-                                    No comments available.
-                                </MudText>
-                            }
-
-                        </MudPaper>
-                    </td>
-                </MudTr>
+                <MudPaper Class="ma-3 pa-4" Elevation="0" Outlined="true">
+                    <MudText Typo="Typo.h6" GutterBottom="true">Building Information</MudText>
+                    @if (context.Item.Buildings.Any())
+                    {
+                        @foreach (var building in context.Item.Buildings)
+                        {
+                            <MudPaper Class="pa-3 mb-2" Elevation="0" Outlined="true">
+                                <MudText Typo="Typo.subtitle2" Class="d-inline">@(building.Address ?? "Unknown Address")</MudText>
+                                <MudText Typo="Typo.body2" Class="d-inline ms-2">@building.City, @building.Street @building.Zip</MudText>
+                            </MudPaper>
+                        }
+                    }
+                    else
+                    {
+                        <MudText Color="Color.Secondary">No building information available.</MudText>
+                    }
+                    <MudDivider Class="my-3" />
+                    <MudText Typo="Typo.h6" GutterBottom="true">Comments</MudText>
+                    @if (context.Item.Comments.Any())
+                    {
+                        @foreach (var comment in context.Item.Comments)
+                        {
+                            var text = comment.Content?.FirstOrDefault()?.Content?.FirstOrDefault()?.Text;
+                            <MudPaper Class="pa-3 mb-2" Elevation="0" Outlined="true">
+                                <MudText Typo="Typo.body2">@(string.IsNullOrWhiteSpace(text) ? "No comment text" : text)</MudText>
+                            </MudPaper>
+                        }
+                    }
+                    else
+                    {
+                        <MudText Color="Color.Secondary">No comments available.</MudText>
+                    }
+                </MudPaper>
             }
         </ChildRowContent>
 
         <NoRecordsContent>
-            <MudText Class="pa-4">
-                No incidents match the current filters.
-            </MudText>
+            <MudText Class="pa-4">No incidents match the current filters.</MudText>
         </NoRecordsContent>
-
-    </MudTable>
-
-    <MudStack Row
-              Justify="Justify.SpaceBetween"
-              AlignItems="AlignItems.Center"
-              Class="pa-3">
-        <MudText Typo="Typo.caption">
-            @TotalCount incident(s)
-        </MudText>
-
-        <MudPagination Count="@PageCount"
-                       Selected="Page"
-                       SelectedChanged="OnPageChanged" />
-    </MudStack>
+        <PagerContent>
+            <MudDataGridPager T="IncidentCatalogItemDto" />
+        </PagerContent>
+    </MudDataGrid>
 </MudPaper>
 
 @code {
+    [Parameter] public Func<GridState<IncidentCatalogItemDto>, CancellationToken, Task<GridData<IncidentCatalogItemDto>>>? ServerData { get; set; }
     [Parameter] public IReadOnlyList<IncidentCatalogItemDto> Items { get; set; } = [];
-    [Parameter] public long TotalCount { get; set; }
-    [Parameter] public bool Loading { get; set; }
-    [Parameter] public int Page { get; set; } = 1;
-    [Parameter] public int PageSize { get; set; } = 20;
-    [Parameter] public EventCallback<int> OnPageChanged { get; set; }
     [Parameter] public EventCallback<IncidentCatalogItemDto> OnSelected { get; set; }
     [Parameter] public EventCallback<IncidentCatalogItemDto> OnAddActivity { get; set; }
+    [Parameter] public EventCallback<IncidentCatalogItemDto> OnOpenLiveScene { get; set; }
 
-    private int PageCount =>
-        Math.Max(1, (int)Math.Ceiling((double)TotalCount / PageSize));
-
+    private MudDataGrid<IncidentCatalogItemDto>? _grid;
     private bool _showDetected = true;
     private bool _showBuildings = true;
     private bool _showActivities = true;
     private bool _showBuildingDetails = true;
     private bool _showNfirs = true;
     private bool _showComments = true;
-
     private readonly HashSet<string> _expandedRows = [];
 
-    private void ToggleExpanded(string incidentId)
+    public void ReloadServerData() => _grid?.ReloadServerData();
+
+    private Task<GridData<IncidentCatalogItemDto>> LoadServerDataAsync(GridState<IncidentCatalogItemDto> state, CancellationToken cancellationToken) =>
+        ServerData?.Invoke(state, cancellationToken) ?? Task.FromResult(new GridData<IncidentCatalogItemDto> { Items = [], TotalItems = 0 });
+
+    private bool IsExpanded(string? incidentId) => incidentId is not null && _expandedRows.Contains(incidentId);
+
+    private string RowStyleFunc(IncidentCatalogItemDto item, int index) =>
+        index % 2 == 0 ? "background-color: #f0f0f0;" : "background-color: white;";
+
+    private void ToggleExpanded(string? incidentId)
     {
+        if (string.IsNullOrWhiteSpace(incidentId)) return;
         if (!_expandedRows.Add(incidentId))
             _expandedRows.Remove(incidentId);
     }
 
     private Task AddActivityAsync(IncidentCatalogItemDto item) => OnAddActivity.InvokeAsync(item);
-
     private Task SelectIncidentAsync(IncidentCatalogItemDto item) => OnSelected.InvokeAsync(item);
+    private Task OpenLiveSceneAsync(IncidentCatalogItemDto item) => OnOpenLiveScene.InvokeAsync(item);
 
     private string ExportHref =>
-        "data:text/csv;charset=utf-8," +
-        Uri.EscapeDataString(
-            "Incident,Status,Detected\n" +
-            string.Join("\n",
-                Items.Select(x =>
-                    $"{x.Incident.Id},{x.Incident.Status},{x.Incident.DetectedAt:O}")));
+        "data:text/csv;charset=utf-8," + Uri.EscapeDataString(
+            "Incident,Status,Detected\n" + string.Join("\n", Items.Select(x =>
+                $"{x.Incident.Id},{x.Incident.Status},{x.Incident.DetectedAt:O}")));
 
-    private static Color StatusColor(string? status) =>
-        status?.ToLowerInvariant() switch
-        {
-            "closed" or "archived" => Color.Default,
-            "escalated" => Color.Error,
-            "resolved" => Color.Success,
-            _ => Color.Info
-        };
+    private static Color StatusColor(string? status) => status?.ToLowerInvariant() switch
+    {
+        "closed" or "archived" => Color.Default,
+        "escalated" => Color.Error,
+        "resolved" => Color.Success,
+        _ => Color.Info
+    };
 
 }

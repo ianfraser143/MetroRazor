@@ -81,6 +81,8 @@ namespace BlazorApp.Application.Common.v2.Interfaces
         Task<List<StatusTracker>> GetStatusHistoryAsync(string incidentId, CancellationToken cancellationToken = default);
         Task CreateStatusHistoryAsync(StatusTracker statusHistory, CancellationToken cancellationToken = default);
         Task<List<AgenciesResources>> GetAvailableResourcesAsync(string? search = null, CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<LiveSceneBuildingOptionDto>> GetLiveSceneBuildingsAsync(string? search = null, CancellationToken cancellationToken = default);
+        Task<LiveSceneSummaryDto> GetLiveSceneSummaryAsync(LiveSceneFilterDto filter, CancellationToken cancellationToken = default);
         Task ReleaseResourceAsync(string resourceId, CancellationToken cancellationToken = default);
         Task<List<AppAccounts>> SearchUsersAsync(string? search = null, CancellationToken cancellationToken = default);
         Task AssignUserAsync(string incidentId, string userId, string role, CancellationToken cancellationToken = default);

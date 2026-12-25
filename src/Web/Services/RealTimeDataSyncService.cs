@@ -8,6 +8,7 @@ public sealed class RealTimeDataSyncService : IAsyncDisposable
 {
     private readonly NavigationManager _navigationManager;
     private readonly ILogger<RealTimeDataSyncService> _logger;
+    private readonly DataSyncConnectionKey _connectionKey;
     private readonly object _sync = new();
     private readonly Dictionary<Guid, Subscription> _subscriptions = [];
     private readonly CancellationTokenSource _disposeCancellation = new();
@@ -17,10 +18,14 @@ public sealed class RealTimeDataSyncService : IAsyncDisposable
     private bool _enabled = true;
     private bool _started;
 
-    public RealTimeDataSyncService(NavigationManager navigationManager, ILogger<RealTimeDataSyncService> logger)
+    public RealTimeDataSyncService(
+        NavigationManager navigationManager,
+        ILogger<RealTimeDataSyncService> logger,
+        DataSyncConnectionKey connectionKey)
     {
         _navigationManager = navigationManager;
         _logger = logger;
+        _connectionKey = connectionKey;
     }
 
     public async Task StartAsync(CancellationToken cancellationToken = default)
@@ -34,7 +39,8 @@ public sealed class RealTimeDataSyncService : IAsyncDisposable
         }
 
         _connection = new HubConnectionBuilder()
-            .WithUrl(_navigationManager.ToAbsoluteUri("/hubs/data-sync"))
+            .WithUrl(_navigationManager.ToAbsoluteUri("/hubs/data-sync"), options =>
+                options.AccessTokenProvider = () => Task.FromResult<string?>(_connectionKey.Value))
             .WithAutomaticReconnect()
             .Build();
         _connection.On<DataChangeNotification>("DataChanged", notification => DispatchChangeAsync(notification));

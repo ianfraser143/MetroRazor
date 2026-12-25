@@ -20,6 +20,9 @@ public sealed class IncidentSearchViewModel
     public int PageSize { get; set; } = 25;
     public string SortBy { get; set; } = "detectedAt";
     public bool SortDescending { get; set; } = true;
+    public string? GridIncidentFilter { get; set; }
+    public string? GridStatusFilter { get; set; }
+    public DateTime? GridDetectedAtFilter { get; set; }
 
     public IncidentSearchFilter ToFilter() => new()
     {
@@ -40,7 +43,10 @@ public sealed class IncidentSearchViewModel
         Page = Page,
         PageSize = PageSize,
         SortBy = SortBy,
-        SortDescending = SortDescending
+        SortDescending = SortDescending,
+        GridIncidentFilter = GridIncidentFilter,
+        GridStatusFilter = GridStatusFilter,
+        GridDetectedAtFilter = GridDetectedAtFilter
     };
 }
 

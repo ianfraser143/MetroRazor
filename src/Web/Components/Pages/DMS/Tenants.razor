@@ -1,0 +1,91 @@
+@page "/dms/tenants"
+@rendermode InteractiveServer
+@using BlazorApp.Application.Common.v2.Interfaces.Services
+@using EntityItem = BlazorApp.Domain.Models.v2.Tenants
+@inject ITenantsService DataService
+
+<PageTitle>Tenants - DMS</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.False" Class="pa-4">
+    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4">
+        <div>
+            <MudText Typo="Typo.h4"><span class="bi bi-building me-2 text-primary" aria-hidden="true"></span>Tenants</MudText>
+            <MudText Color="Color.Secondary">Tenant records loaded from the MongoDB tenants collection.</MudText>
+        </div>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="LoadDataAsync" Disabled="_isLoading">Refresh</MudButton>
+    </MudStack>
+
+    @if (!string.IsNullOrWhiteSpace(_error))
+    {
+        <MudAlert Severity="Severity.Error" Class="mb-3">@_error</MudAlert>
+    }
+
+    <MudPaper Class="pa-3" Elevation="1">
+        <MudStack Row="true" Spacing="2" Class="mb-3">
+            <MudTextField T="string" @bind-Value="_searchTerm" Immediate="true" Label="Search" Placeholder="Name, building, suite, phone, contact" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+            <MudSelect T="string" @bind-Value="_statusFilter" Label="Status" Style="max-width:180px">
+                <MudSelectItem Value="@("all")">All</MudSelectItem>
+                <MudSelectItem Value="@("active")">Active</MudSelectItem>
+                <MudSelectItem Value="@("inactive")">Inactive</MudSelectItem>
+            </MudSelect>
+        </MudStack>
+
+        @if (_isLoading)
+        {
+            <MudProgressLinear Indeterminate="true" />
+        }
+        else
+        {
+            <MudDataGrid T="EntityItem" Items="FilteredRecords" Dense Hover Sortable="true" Filterable="true" ShowFilterIcons="true">
+                <Columns>
+                    <PropertyColumn Property="x => x.Name" Title="Tenant" Sortable="true" Filterable="true" />
+                    <PropertyColumn Property="x => x.BuildingId" Title="Building ID" Sortable="true" Filterable="true" />
+                    <PropertyColumn Property="x => x.FloorId" Title="Floor ID" Sortable="true" Filterable="true" />
+                    <PropertyColumn Property="x => x.RoomId" Title="Room ID" Sortable="true" Filterable="true" />
+                    <PropertyColumn Property="x => x.FloorNumber" Title="Floor" Sortable="true" Filterable="true" />
+                    <PropertyColumn Property="x => x.SuiteNumber" Title="Suite" Sortable="true" Filterable="true" />
+                    <PropertyColumn Property="x => x.Employees" Title="Employees" Sortable="true" Filterable="true" />
+                    <PropertyColumn Property="x => x.Phone" Title="Phone" Sortable="true" Filterable="true" />
+                    <PropertyColumn Property="x => x.Contact" Title="Contact" Sortable="true" Filterable="true" />
+                    <PropertyColumn Property="x => x.IsActive" Title="Active" Sortable="true" Filterable="true" />
+                    <PropertyColumn Property="x => x.UpdatedAt" Title="Updated" Format="g" Sortable="true" Filterable="true" />
+                </Columns>
+                <PagerContent><MudDataGridPager T="EntityItem" /></PagerContent>
+            </MudDataGrid>
+        }
+    </MudPaper>
+</MudContainer>
+
+@code {
+    private List<EntityItem> _records = [];
+    private bool _isLoading = true;
+    private string? _error;
+    private string _searchTerm = string.Empty;
+    private string _statusFilter = "all";
+
+    private IEnumerable<EntityItem> FilteredRecords => _records.Where(tenant =>
+        (_statusFilter == "all" || (_statusFilter == "active" && tenant.IsActive == true) || (_statusFilter == "inactive" && tenant.IsActive != true)) &&
+        (string.IsNullOrWhiteSpace(_searchTerm) ||
+         string.Join(" ", tenant.Name, tenant.BuildingId, tenant.FloorId, tenant.RoomId, tenant.FloorNumber, tenant.SuiteNumber, tenant.Employees, tenant.Phone, tenant.Contact)
+             .Contains(_searchTerm.Trim(), StringComparison.OrdinalIgnoreCase)));
+
+    protected override async Task OnInitializedAsync() => await LoadDataAsync();
+
+    private async Task LoadDataAsync()
+    {
+        _isLoading = true;
+        _error = null;
+        try
+        {
+            _records = await Task.Run(DataService.Get);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Unable to load tenants: {ex.Message}";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+}

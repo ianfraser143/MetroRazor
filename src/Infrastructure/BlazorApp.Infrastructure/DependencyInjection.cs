@@ -1,14 +1,20 @@
 using BlazorApp.Web.Data;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Driver;
 
 namespace BlazorApp.Infrastructure
 {
     public static class DependencyInjection
     {
+        private static readonly object ConventionLock = new();
+        private static bool _mongoConventionsRegistered;
+
         public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
         {
+            RegisterMongoConventions();
+
             var connectionString = configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
             var databaseName = configuration["MongoDB:DatabaseName"] ?? "Incidents";
@@ -35,6 +41,22 @@ namespace BlazorApp.Infrastructure
             services.AddScoped<BlazorApp.Application.Common.v2.Interfaces.Services.IAppAccountAuthenticator, AppAccountAuthenticator>();
 
             return services;
+        }
+
+        private static void RegisterMongoConventions()
+        {
+            lock (ConventionLock)
+            {
+                if (_mongoConventionsRegistered)
+                    return;
+
+                var conventions = new ConventionPack
+                {
+                    new IgnoreExtraElementsConvention(true)
+                };
+                ConventionRegistry.Register("BlazorApp.IgnoreExtraElements", conventions, _ => true);
+                _mongoConventionsRegistered = true;
+            }
         }
     }
 }

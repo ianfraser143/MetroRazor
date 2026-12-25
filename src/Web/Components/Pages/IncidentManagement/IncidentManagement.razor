@@ -1,12 +1,12 @@
 @page "/incident-management"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
 @inject IncidentManagementService IncidentService
 @inject ISnackbar Snackbar
 @inject RealTimeDataSyncService DataSync
 @using BlazorApp.Web.Components.Pages.DMS
 @using BlazorApp.Web.Components.Shared
-
-<MudPopoverProvider />
 
 <PageTitle>Incident Management</PageTitle>
 <MudContainer MaxWidth="MaxWidth.False" Class="pa-4">
@@ -28,11 +28,15 @@
 
 
 
+            <MudButton Variant="Variant.Outlined" Color="Color.Secondary" StartIcon="@Icons.Material.Filled.Visibility" OnClick="OpenLiveSceneOverviewAsync" Size="Size.Small">Live Scene</MudButton>
             <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenWizard" Size="Size.Small">New Incident</MudButton>
 
-            <MudPopover Open="@_showWizard" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Class="pa-4">
-                <IncidentWizard ExistingIncidentId="@_wizardIncidentId" InitialStep="@_wizardInitialStep" OnSubmitted="IncidentCreatedAsync" OnCancelled="CloseWizard" />
-            </MudPopover>
+            @if (_showWizard)
+            {
+                <MudPopover Open="true" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Class="pa-4">
+                    <IncidentWizard ExistingIncidentId="@_wizardIncidentId" InitialStep="@_wizardInitialStep" OnSubmitted="IncidentCreatedAsync" OnCancelled="CloseWizard" />
+                </MudPopover>
+            }
         </div>
     </MudStack>
     @if (_showSearchPanel)
@@ -90,7 +94,12 @@
     }
     else
     {
-        <IncidentGrid Items="_items" TotalCount="_totalCount" Loading="_loading" Page="_search.Page" PageSize="_search.PageSize" OnPageChanged="ChangePageAsync" OnSelected="OpenDetailsAsync" OnAddActivity="OpenAddActivityWizard" />
+        <IncidentGrid Items="_items"
+                      ServerData="LoadGridDataAsync"
+                      @ref="_incidentGrid"
+                      OnSelected="OpenDetailsAsync"
+                      OnAddActivity="OpenAddActivityWizard"
+                      OnOpenLiveScene="OpenLiveSceneAsync" />
     }
 </MudContainer>
 

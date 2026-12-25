@@ -18,6 +18,7 @@
 	<ProjectReference Include="..\..\Application\BlazorApp.Application\BlazorApp.Application.csproj" />
 	<ProjectReference Include="..\..\Domain\BlazorApp.Domain\BlazorApp.Domain.csproj" />
 	<ProjectReference Include="..\..\Infrastructure\BlazorApp.Infrastructure\BlazorApp.Infrastructure.csproj" />
+	  <ProjectReference Include="..\..\Web\BlazorApp.Web.csproj" />
   </ItemGroup>
 
 </Project>

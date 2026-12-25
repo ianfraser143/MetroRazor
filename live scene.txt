@@ -1,0 +1,79 @@
+generate prompt to do the following. use the higest detail to ensure the interactivity and functionality of the 'Live Scene' page is fully implemented.
+
+Task 1: data managment
+	Add new page under incident portal called 'Live Scene' and use shared components if available.
+	the purpose of the page is to be able to view the following details: about a floor.
+
+	details:
+	details posted to page from incident-management and IncidentDetails can include:
+		buildingid
+		Floorid
+		Roomid
+
+	each property is and or parameter used to filter data for presentation.
+	use signalR and Mongo stream to refresh content anytime mongo data is updated.
+
+	data set example:
+	if buildingid alone:
+		Display all activities for active incident in the building using mongo incident parent id to match downwards.
+	
+	if buildingid and Floorid is present:	
+		Display all activities for active incident in the building using mongo incident parent id to match downwards and limit to only that floor.
+
+	if buildingid, Floor and room is present:	
+		Display all activities for active incident in the building using mongo incident parent id to match downwards and limit to only that floor and highlight the current room in the xml.
+
+	Create easily manageable dataset to handle this situation.
+	Dataset should include the following from mongo:
+	Create repository if needed.
+		Incidents ( selected previously )
+		activites : links to incident by parent id
+		buildings : incident contains  building id
+		floors : links to buildings by buildingId
+		Rooms : links to floors by buildingId and floorid
+		comments : links to activites by resource_id
+		tenants : links to buildings by buildingId , floorid? and roomid?
+
+	Use efficient loading to fetch data as needed.
+
+Task 2: presentation layer
+	update 'Live Scene' use two column layout to manage 5 panels.
+	column 1: width 70%
+		Panel 1: Filter Panel - Allow user to filter by buildings floor, room and by activities nfirs, alarm levels, status. Use dropdowns or search fields as appropriate.  results will update the activities panel and floor panel accordingly. Use compact layout to fit in the panel.
+		Panel 2: Floor panel - display {floornumber}_Fl.xml from MetroRazor\src\Web\wwwroot\images\19_Fl.xml.  xml is svg image that is clickable and will highlight rooms with active incidents or activities. Use color coding to highlight different activity types and statuses. Use compact layout to fit in the panel.   clicking room will display mudblazor hover panel abilty to add new activity for that room. Use hover panel to display room details and allow user to add new activity for that room. Use compact layout to fit in the panel.
+		Panel 3: Navigation Panel - Allow user to zoom in/out and reset image scale. Use buttons or sliders as appropriate. make small and compact and hovers over the floor panel.
+	column 2: width 30%
+		Panel 4: activites panel - display compact list of activities for the selected building/floor/room. Include activity type, timestamp, and a brief description. Allow user to click on an activity to view more details. use smaller font and compact layout to fit in the panel. Use a scrollable list if necessary. Include the following
+			properties to display:
+				activity type
+				NFIRS
+				timestamp
+				description
+				comments count
+				tenant name (if applicable)
+		add icon to initiate add activity. 
+		make sortable.
+		Panel 5: Details panel - display toggle button to show/hide details of the either buildings or tenants. 
+
+
+Task 3: color management system
+	Implement a color management system to visually differentiate between different activity types and statuses. Use a consistent color scheme across all panels and ensure that colors are accessible for users with color vision deficiencies.
+	color mapping:
+		Activity Types:
+			Fire: Red
+			Medical: Blue
+			Police: Yellow
+			Hazardous Material: Orange
+			Other: Gray
+		Status Options:
+			Active: Green
+			Pending: Yellow
+			Resolved: Gray
+			Closed: Black
+Keep track of color usage and ensure that the color scheme is applied consistently across all panels. Use color coding in the activities panel to highlight different activity types and statuses. Use color coding in the floor panel to highlight rooms with active incidents or activities. For example, set room 19-007 to red if there is an active fire incident in that room.
+use statusTracker, areaStatus to track color coding for activities and rooms. Ensure that the color coding is updated in real-time as incidents and activities change status. both of these resources are ment to show the higest level status of the incident and the areas within the building. Use these resources to determine the appropriate color coding for activities and rooms in the Live Scene page.  suggest json changes if needed to support this functionality.
+
+use color coding in the activities panel to highlight different activity types and statuses.
+use color coding in the floor panel to highlight rooms with active incidents or activities. example set 19-007 to red if there is an active fire incident in that room.
+
+

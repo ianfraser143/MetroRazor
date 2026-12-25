@@ -1,5 +1,6 @@
 ﻿@inherits LayoutComponentBase
 @inject NavigationManager NavigationManager
+@inject NavigationContextService NavigationContext
 
 <MudThemeProvider Theme="AppTheme" />
 <MudPopoverProvider />
@@ -26,7 +27,7 @@
                         <Authorized>
                             <span class="account-label">mongo appAccounts: @context.User.Identity?.Name</span>
                             <MudButton Href="/Account/Manage" Variant="Variant.Text" Color="Color.Inherit">Account</MudButton>
-                            <form action="/Account/Logout" method="post">
+                            <form action="/Account/Logout" method="post" @onsubmit="ClearNavigationContextAsync">
                                 <AntiforgeryToken />
                                 <input type="hidden" name="ReturnUrl" value="@NavigationManager.ToBaseRelativePath(NavigationManager.Uri)" />
                                 <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Text" Color="Color.Inherit">Logout</MudButton>
@@ -66,6 +67,8 @@
 </div>
 
 @code {
+    private Task ClearNavigationContextAsync() => NavigationContext.ClearAsync();
+
     private void Recover() => NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
 
     private static readonly MudTheme AppTheme = new()

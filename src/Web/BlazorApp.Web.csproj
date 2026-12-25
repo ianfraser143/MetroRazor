@@ -18,6 +18,9 @@
 
   <ItemGroup>
     <Content Remove="Components\Shared\IncidentGrid - Copy.razor" />
+	  <Content Update="seedJson\**" CopyToPublishDirectory="Never" />
+	  <Content Update="oldJson \**" CopyToPublishDirectory="Never" />
+	  <Content Update="seedJsonunaltered \**" CopyToPublishDirectory="Never" />
   </ItemGroup>
 
   <ItemGroup>
@@ -30,4 +33,8 @@
     <ProjectReference Include="..\Infrastructure\BlazorApp.Infrastructure\BlazorApp.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Update="seedJson\**;oldJson\**;Scripts\**;*.http;appsettings.Development.json" CopyToPublishDirectory="Never" />
+    <Content Update="wwwroot\**\*.map;wwwroot\lib\bootstrap\**\*.rtl.*" CopyToPublishDirectory="Never" />
+  </ItemGroup>
 </Project>

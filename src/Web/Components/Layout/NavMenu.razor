@@ -10,7 +10,7 @@
 
 <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler')?.dispatchEvent(new Event('click'))">
     <nav class="nav flex-column">
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
@@ -72,6 +72,9 @@
                 <NavLink class="nav-link py-1" href="dms/nfirs">
                     <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> nfirs
                 </NavLink>
+                <NavLink class="nav-link py-1" href="dms/tenants">
+                    <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> tenants
+                </NavLink>
                 <NavLink class="nav-link py-1" href="dms/recordstatus">
                     <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> record status
                 </NavLink>
@@ -103,6 +106,9 @@
                 </NavLink>
  *@                <NavLink class="nav-link py-1" href="incident-management">
                     <span class="bi bi-list-check" aria-hidden="true"></span> home
+                </NavLink>
+                <NavLink class="nav-link py-1" href="incident-management/live-scene">
+                    <span class="bi bi-eye" aria-hidden="true"></span> Live Scene
                 </NavLink>
                 <NavLink class="nav-link py-1" href="incident-management/admin/statuses">
                     <span class="bi bi-list-check" aria-hidden="true"></span> Status Administration
@@ -187,7 +193,7 @@
                     </NavLink>
                 </div>
                 <div class="nav-item px-3">
-                    <form action="Account/Logout" method="post">
+                    <form action="Account/Logout" method="post" @onsubmit="ClearNavigationContextAsync">
                         <AntiforgeryToken />
                         <input type="hidden" name="ReturnUrl" value="@currentUrl" />
                         <button type="submit" class="nav-link">
@@ -216,6 +222,10 @@
 
 
 @code {
+    [Inject] private NavigationContextService NavigationContext { get; set; } = default!;
+
+    private Task ClearNavigationContextAsync() => NavigationContext.ClearAsync();
+
     private string? currentUrl;
     private bool isAdminToolsExpanded = false;
     private bool isDMSToolsExpanded = false;

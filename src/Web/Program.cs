@@ -8,7 +8,9 @@ using BlazorApp.Web.Components.Account;
 using BlazorApp.Web.Data;
 using BlazorApp.Web.Services;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using MudBlazor.Services;
+using BlazorApp.Web.State;
 
 
 
@@ -25,6 +27,9 @@ builder.Services.AddRazorComponents()
     {
         options.DetailedErrors = builder.Environment.IsDevelopment();
     });
+builder.Services.AddScoped<ProtectedSessionStorage>();
+builder.Services.AddScoped<NavigationContextState>();
+builder.Services.AddScoped<NavigationContextService>();
 builder.Services.AddMudServices();
 builder.Services.AddHttpClient("BlazorApi", client =>
 {

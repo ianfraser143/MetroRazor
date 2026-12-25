@@ -1,6 +1,7 @@
 #nullable enable
 using Asp.Versioning;
 using BlazorApp.Application.Commands.v2;
+using BlazorApp.Application.Common.v2.Interfaces.Services;
 using BlazorApp.Application.Models.v2.DMS;
 using BlazorApp.Application.Queries.v2;
 using BlazorApp.Domain.Models.v2;
@@ -21,11 +22,25 @@ namespace BlazorApp.Api.Controllers.v2
     public class DMSController : ControllerBase
     {
         private readonly ILiteBus _bus;
+        private readonly ILiveSceneService _liveSceneService;
 
         /// <summary>Initializes a new instance of <see cref="DMSController"/>.</summary>
-        public DMSController(ILiteBus bus)
+        public DMSController(ILiteBus bus, ILiveSceneService liveSceneService)
         {
             _bus = bus;
+            _liveSceneService = liveSceneService;
+        }
+
+        [HttpGet("live-scene/buildings")]
+        public async Task<ActionResult<IReadOnlyList<LiveSceneBuildingOptionDto>>> GetLiveSceneBuildings([FromQuery] string? search = null, CancellationToken cancellationToken = default)
+        {
+            return Ok(await _liveSceneService.GetBuildingsAsync(search, cancellationToken));
+        }
+
+        [HttpPost("live-scene/summary")]
+        public async Task<ActionResult<LiveSceneSummaryDto>> GetLiveSceneSummary([FromBody] LiveSceneFilterDto filter, CancellationToken cancellationToken = default)
+        {
+            return Ok(await _liveSceneService.GetSummaryAsync(filter, cancellationToken));
         }
 
         /// <summary>Searches and retrieves a paginated Incident Catalog.</summary>

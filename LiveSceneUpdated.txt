@@ -1,0 +1,2038 @@
+ROLE:
+Act as a senior .NET solution architect, Blazor developer,
+MudBlazor UI specialist, MongoDB engineer, and real-time
+application developer.
+
+PROJECT:
+MetroRazor
+
+OBJECTIVE:
+Fully implement a new interactive "Live Scene" page within
+the existing Incident Portal.
+
+Live Scene must provide a real-time operational view of
+incidents, activities, building floors, rooms, tenants,
+resources, comments, and area statuses.
+
+This is a COMPLETE IMPLEMENTATION task, not a prototype.
+
+Implement all necessary frontend components, backend APIs,
+repositories, services, DTOs, mappings, event handlers,
+SignalR integrations, MongoDB Change Streams, and UI
+interactions.
+
+Do not leave placeholder methods, mock data, TODO comments,
+nonfunctional buttons, or partially implemented features.
+
+============================================================
+1. ARCHITECTURE AND EXISTING CODE INTEGRATION
+============================================================
+
+Before implementing:
+
+1. Inspect the existing MetroRazor solution.
+2. Identify existing projects and Clean Architecture layers.
+3. Locate existing implementations of:
+   - IncidentManagement.razor
+   - IncidentDetails
+   - IncidentGrid.razor
+   - ActivityGrid.razor
+   - IncidentWizard
+   - Activity creation components
+   - Building repositories
+   - Floor repositories
+   - Room repositories
+   - Tenant repositories
+   - Activity repositories
+   - Comment repositories
+   - statusTracker
+   - areaStatus
+   - SignalR hubs
+   - MongoDB Change Stream services
+   - Mapster configurations
+   - API controllers
+   - Existing MudBlazor components
+
+4. Reuse existing domain models, DTOs, repositories,
+   services, handlers, and shared components wherever possible.
+
+5. Preserve existing:
+   - Namespaces
+   - Naming conventions
+   - Dependency injection patterns
+   - Authentication and authorization
+   - API response conventions
+   - MongoDB BSON serialization
+   - ObjectId handling
+   - Existing navigation patterns
+
+6. Avoid duplicate repositories, services, models,
+   or components.
+
+7. Follow the existing Clean Architecture structure.
+
+8. Keep MongoDB access in the appropriate infrastructure
+   layer and business logic in the application layer.
+
+9. Ensure the Blazor frontend communicates through
+   existing application/API abstractions.
+
+10. Do not introduce unnecessary dependencies.
+
+11. Do not modify unrelated functionality.
+
+12. Compile and validate all affected projects.
+
+============================================================
+2. CREATE LIVE SCENE PAGE
+============================================================
+
+Create a new page named:
+
+LiveScene.razor
+
+Navigation title:
+
+Live Scene
+
+Place the page under the existing Incident Portal navigation.
+
+Suggested route:
+
+/incident-management/live-scene
+
+Support navigation from:
+
+- IncidentManagement.razor
+- IncidentDetails
+- IncidentGrid.razor
+- ActivityGrid.razor
+- Existing building/floor/room navigation where appropriate
+
+The page must support these optional parameters:
+
+buildingId
+floorId
+roomId
+incidentId
+
+Example URLs:
+
+/incident-management/live-scene?buildingId={buildingId}
+
+/incident-management/live-scene?buildingId={buildingId}&floorId={floorId}
+
+/incident-management/live-scene?buildingId={buildingId}&floorId={floorId}&roomId={roomId}
+
+/incident-management/live-scene?incidentId={incidentId}&buildingId={buildingId}&floorId={floorId}&roomId={roomId}
+
+Requirements:
+
+1. Parse query parameters automatically.
+2. Validate MongoDB ObjectId values where applicable.
+3. Resolve the selected incident.
+4. Preserve navigation context.
+5. Support browser refresh.
+6. Support browser back/forward navigation.
+7. Update page state when parameters change.
+8. Prevent unnecessary duplicate database requests.
+9. Handle missing or invalid parameters gracefully.
+10. Never display unrelated incident information.
+11. Enforce existing authorization and data-access rules.
+
+IMPORTANT:
+
+incidentId should be preferred when explicitly provided.
+
+When incidentId is missing, resolve active incidents associated
+with the selected building according to the existing domain model.
+
+Do not arbitrarily select the first active incident.
+
+If multiple active incidents exist, display all relevant activities
+or provide an incident selector.
+
+Ensure activity ownership remains associated with the correct
+parent incident.
+
+============================================================
+3. DATA MANAGEMENT AND RELATIONSHIPS
+============================================================
+
+Create an efficient LiveScene dataset using existing MongoDB
+collections.
+
+Required collections:
+
+Incidents
+Activities
+Buildings
+Floors
+Rooms
+Comments
+Tenants
+statusTracker
+areaStatus
+
+Use actual collection names from the existing solution.
+
+Do not assume collection names or property casing.
+
+Inspect existing BSON mappings and relationship definitions.
+
+Required relationships:
+
+Incidents:
+- Incident identifier
+- Building identifier
+- Incident status
+- Incident classification
+- Incident timestamps
+
+Activities:
+- Activity identifier
+- Parent incident identifier
+- Building identifier if available
+- Floor identifier if available
+- Room identifier if available
+- Activity type
+- NFIRS classification
+- Alarm level
+- Status
+- Description
+- Created timestamp
+- Updated timestamp
+- Resource identifier
+
+Buildings:
+- Building identifier
+- Building name
+- Address
+- Relevant building metadata
+
+Floors:
+- Floor identifier
+- Building identifier
+- Floor number
+- Floor name
+- SVG floor plan reference
+
+Rooms:
+- Room identifier
+- Building identifier
+- Floor identifier
+- Room number
+- Room name
+- Room metadata
+
+Comments:
+- Comment identifier
+- Associated resource identifier
+- Associated activity identifier if supported
+- Created timestamp
+
+Tenants:
+- Tenant identifier
+- Building identifier
+- Floor identifier if available
+- Room identifier if available
+- Tenant name
+- Relevant occupancy information
+
+statusTracker:
+- Existing incident status tracking fields
+- Status history
+- Status severity or priority if supported
+
+areaStatus:
+- Existing building/floor/room status fields
+- Area status
+- Area severity or priority if supported
+- Related incident/activity references
+
+IMPORTANT:
+
+Inspect actual MongoDB documents and C# models before
+implementing relationships.
+
+Do not invent relationship fields that conflict with
+existing data.
+
+If additional fields are necessary, propose backward-compatible
+schema extensions and implement required mappings.
+
+============================================================
+4. DATA FILTERING RULES
+============================================================
+
+Implement the following filtering scenarios.
+
+SCENARIO A:
+buildingId only
+
+Retrieve:
+
+- Selected building
+- Relevant active incidents
+- Activities belonging to those incidents
+- Related floors
+- Relevant rooms
+- Activity comment counts
+- Related tenant information
+- Relevant statusTracker records
+- Relevant areaStatus records
+
+Display activities across all floors of the building.
+
+Provide a floor selector.
+
+Default to an overview of all floors rather than silently
+filtering activities to one floor.
+
+SCENARIO B:
+buildingId + floorId
+
+Retrieve:
+
+- Selected building
+- Selected floor
+- Relevant active incidents
+- Activities belonging to those incidents on that floor
+- Rooms belonging to the selected floor
+- Relevant tenants
+- Activity comment counts
+- Status information
+
+Display the selected floor SVG.
+
+Only display activities matching the selected floor.
+
+SCENARIO C:
+buildingId + floorId + roomId
+
+Retrieve the same contextual information as Scenario B.
+
+Additionally:
+
+- Select the specified room.
+- Highlight the selected room in the SVG.
+- Display room details.
+- Filter the activities list to the selected room.
+- Display associated tenant information.
+- Display room status.
+- Enable creation of an activity for the selected room.
+
+The room must belong to the specified floor and building.
+
+SCENARIO D:
+incidentId explicitly supplied
+
+Restrict incident-related activities and statuses to the
+specified incident.
+
+Validate that the incident belongs to the selected building.
+
+SCENARIO E:
+No parameters supplied
+
+Display an empty-state building selector.
+
+Do not query all incidents, activities, rooms, and tenants.
+
+============================================================
+5. LIVE SCENE DATASET AND STATE MANAGEMENT
+============================================================
+
+Create a strongly typed LiveScene dataset.
+
+Suggested conceptual structure:
+
+LiveSceneData
+{
+    SelectedIncident
+    RelevantIncidents
+    SelectedBuilding
+    SelectedFloor
+    SelectedRoom
+
+    Floors
+    Rooms
+    Activities
+    Tenants
+
+    CommentCounts
+
+    IncidentStatuses
+    AreaStatuses
+
+    FloorPlanReference
+    LastUpdated
+}
+
+Adapt this structure to existing domain models.
+
+Use separate DTOs for:
+
+- LiveSceneSummaryDto
+- LiveSceneActivityDto
+- LiveSceneRoomDto
+- LiveSceneFloorDto
+- LiveSceneTenantDto
+- LiveSceneStatusDto
+- LiveSceneFilterDto
+- LiveSceneRoomSelectionDto
+
+Avoid returning complete MongoDB documents when only
+summary properties are needed.
+
+Create a scoped frontend state service if appropriate.
+
+Suggested responsibilities:
+
+- Current incident selection
+- Current building selection
+- Current floor selection
+- Current room selection
+- Active filters
+- Selected activity
+- Current floor plan
+- Zoom state
+- Real-time update state
+- Loading state
+- Error state
+- Last successful refresh timestamp
+
+Ensure state is synchronized between panels.
+
+Changing a filter must update all dependent components.
+
+Changing floors must clear invalid room selections.
+
+Changing buildings must clear invalid floor and room selections.
+
+Changing incidents must invalidate stale activity data.
+
+Use cancellation tokens to prevent stale responses from
+overwriting newer selections.
+
+============================================================
+6. EFFICIENT MONGODB DATA ACCESS
+============================================================
+
+Implement efficient server-side querying.
+
+Requirements:
+
+1. Never load entire MongoDB collections into memory.
+
+2. Apply incident, building, floor, room, and activity
+   filters at the database level.
+
+3. Use projection to retrieve only necessary properties.
+
+4. Use pagination or incremental loading for large
+   activity collections.
+
+5. Retrieve comment counts using aggregation.
+
+6. Avoid N+1 queries.
+
+7. Batch related tenant and room lookups.
+
+8. Use existing indexes where possible.
+
+9. Recommend additional compound indexes where justified.
+
+10. Avoid repeatedly loading static building/floor metadata.
+
+11. Cache static metadata when appropriate.
+
+12. Invalidate affected cache entries after updates.
+
+13. Avoid unnecessary polling when SignalR is connected.
+
+14. Support cancellation during navigation.
+
+15. Handle MongoDB connection errors gracefully.
+
+16. Avoid expensive aggregation pipelines on every
+    UI interaction.
+
+17. Keep filters consistent between activity queries
+    and floor visualization queries.
+
+18. Return lightweight summary data for initial rendering.
+
+19. Fetch detailed activity information only when selected.
+
+20. Fetch tenant details only when needed.
+
+Suggested service operations:
+
+GetLiveSceneSummaryAsync()
+GetLiveSceneActivitiesAsync()
+GetLiveSceneFloorsAsync()
+GetLiveSceneRoomsAsync()
+GetLiveSceneRoomDetailsAsync()
+GetLiveSceneActivityDetailsAsync()
+GetLiveSceneStatusesAsync()
+
+Use existing service and repository naming conventions.
+
+============================================================
+7. PRESENTATION LAYOUT
+============================================================
+
+Implement a professional, compact, responsive MudBlazor UI.
+
+Desktop layout:
+
+COLUMN 1: 70%
+
+Panel 1:
+Filter Panel
+
+Panel 2:
+Interactive Floor Panel
+
+Panel 3:
+Floating Navigation Panel
+
+COLUMN 2: 30%
+
+Panel 4:
+Activities Panel
+
+Panel 5:
+Details Panel
+
+Suggested layout:
+
+MudGrid
+    MudItem xs="12" lg="8"
+        Filters
+        Floor visualization
+        Floating navigation
+
+    MudItem xs="12" lg="4"
+        Activities
+        Details
+
+For desktop, implement the actual 70/30 proportions
+using CSS Grid or another responsive layout mechanism.
+
+Do not rely on an 8/4 MudGrid split if exact 70/30
+proportions are required.
+
+Mobile behavior:
+
+- Stack panels vertically.
+- Preserve filter accessibility.
+- Make activities collapsible if appropriate.
+- Maintain usable SVG zoom and pan controls.
+- Prevent horizontal page overflow.
+
+Use compact MudBlazor components.
+
+Avoid excessive padding and oversized typography.
+
+Use consistent spacing, borders, typography, and elevation.
+
+============================================================
+8. PANEL 1: FILTER PANEL
+============================================================
+
+Create a compact filtering toolbar.
+
+Required filters:
+
+- Building
+- Floor
+- Room
+- Activity type
+- NFIRS classification
+- Alarm level
+- Activity status
+- Incident status
+
+Use existing shared components where available.
+
+Suggested MudBlazor components:
+
+MudSelect
+MudAutocomplete
+MudTextField
+MudChip
+MudButton
+MudIconButton
+MudTooltip
+
+Features:
+
+1. Searchable building selector.
+2. Floor dropdown filtered by building.
+3. Room dropdown filtered by floor.
+4. Activity type multi-select.
+5. NFIRS searchable selector.
+6. Alarm level selector.
+7. Status multi-select.
+8. Clear filters button.
+9. Refresh button.
+10. Display active filter chips.
+11. Show filtered activity count.
+
+Filtering behavior:
+
+- Update activities immediately.
+- Update floor highlights.
+- Update room status overlays.
+- Preserve selected incident context.
+- Debounce text searches.
+- Cancel obsolete requests.
+- Prevent duplicate API calls.
+
+Define whether each filter affects:
+
+A. Visible activities
+B. Visible room overlays
+C. Overall incident/area status
+
+IMPORTANT:
+
+Filtering activities must not silently change the
+authoritative status of a room or incident.
+
+Provide a distinction between:
+
+- Actual operational status
+- Status represented by currently filtered activities
+
+============================================================
+9. PANEL 2: INTERACTIVE SVG FLOOR PLAN
+============================================================
+
+Implement an interactive floor visualization.
+
+Existing floor plan example:
+
+MetroRazor\src\Web\wwwroot\images\19_Fl.xml
+
+The file contains SVG content.
+
+IMPORTANT:
+
+Inspect the actual XML/SVG structure before implementation.
+
+Do not assume room element identifiers.
+
+Determine how rooms are represented using:
+
+- SVG element IDs
+- Group IDs
+- Path IDs
+- Polygon IDs
+- Data attributes
+- Existing labels
+
+Create a reliable mapping between MongoDB Rooms and
+SVG room elements.
+
+Preferred approach:
+
+Use explicit room-to-SVG identifiers.
+
+For example:
+
+Room:
+{
+    roomNumber: "19-007",
+    svgElementId: "room-19-007"
+}
+
+This is a suggested extension, not an assumption about
+the current schema.
+
+If mappings are absent:
+
+- Propose a migration strategy.
+- Preserve existing room identifiers.
+- Do not guess mappings from SVG ordering.
+- Report unmapped rooms.
+- Do not assign incorrect colors.
+
+SVG LOADING:
+
+Resolve floor plan files dynamically.
+
+Example:
+
+Floor 19:
+19_Fl.xml
+
+Do not hardcode floor 19.
+
+Prefer an explicit floor plan reference stored with
+the Floor record when available.
+
+Validate that the referenced asset exists.
+
+Handle missing floor plans gracefully.
+
+Load the SVG in a way that supports interaction with
+individual SVG elements.
+
+Do not use a plain image element if DOM-level SVG
+interaction is required.
+
+Use an appropriate Blazor component and JavaScript
+interop module.
+
+Treat SVG content as untrusted input unless it is
+a controlled, validated application asset.
+
+Sanitize SVG content and prevent script execution,
+external resource loading, and unsafe event attributes.
+
+SVG INTERACTIVITY:
+
+Implement:
+
+1. Room hover.
+2. Room click.
+3. Room selection.
+4. Room highlighting.
+5. Room status overlays.
+6. Activity type colors.
+7. Activity status indicators.
+8. Selected room outlines.
+9. Room tooltips.
+10. Zoom.
+11. Pan.
+12. Reset zoom.
+13. Fit-to-screen.
+14. Real-time color updates.
+15. Keyboard accessibility where practical.
+
+ROOM HOVER:
+
+When hovering over a room, display:
+
+- Room number
+- Room name
+- Floor number
+- Tenant name if available
+- Current area status
+- Active activity count
+- Highest-priority activity type
+- Latest activity timestamp
+
+Use MudBlazor popovers or tooltips where appropriate.
+
+ROOM CLICK:
+
+Clicking a room must:
+
+1. Select the room.
+2. Highlight its SVG element.
+3. Update the Details Panel.
+4. Update the Activities Panel.
+5. Display a contextual room action panel.
+6. Offer an Add Activity action.
+7. Preserve incident/building/floor context.
+
+ROOM ACTION PANEL:
+
+Display:
+
+- Room number
+- Room details
+- Tenant details
+- Current room status
+- Active activities
+- Add Activity button
+- View Activities button
+- Close button
+
+Use a MudPopover, MudMenu, or appropriate anchored
+MudBlazor component.
+
+Ensure the panel is usable on touch devices.
+
+Do not make activity creation dependent on hover alone.
+
+ADD ACTIVITY:
+
+Reuse the existing activity creation workflow.
+
+Prepopulate:
+
+- Incident ID
+- Building ID
+- Floor ID
+- Room ID
+
+Do not create a separate incompatible activity model.
+
+After successful creation:
+
+- Close or reset the creation interface appropriately.
+- Update activity counts.
+- Refresh the room overlay.
+- Refresh the Activities Panel.
+- Update applicable statuses.
+- Display a success notification.
+
+Do not insert an optimistic activity as authoritative
+unless the existing application supports that behavior.
+
+============================================================
+10. PANEL 3: FLOATING NAVIGATION CONTROLS
+============================================================
+
+Create a compact navigation toolbar positioned over
+the floor visualization.
+
+Required controls:
+
+- Zoom In
+- Zoom Out
+- Reset Zoom
+- Fit to Screen
+- Optional zoom slider
+
+Suggested MudBlazor controls:
+
+MudIconButton
+MudSlider
+MudTooltip
+MudPaper
+
+Requirements:
+
+1. Smooth zooming.
+2. Mouse wheel zoom.
+3. Mouse drag panning.
+4. Touch pinch zoom where supported.
+5. Touch drag panning.
+6. Zoom around cursor or viewport center.
+7. Configurable minimum and maximum zoom.
+8. Prevent excessive zoom.
+9. Prevent the SVG from becoming permanently inaccessible.
+10. Reset restores original position.
+11. Fit-to-screen adjusts to container dimensions.
+12. Zoom state should not reset after every SignalR event.
+13. Floor changes should initialize appropriate viewport state.
+14. Room selection should remain visible.
+15. Controls must not block room interaction.
+
+Use JavaScript interop for SVG transformations if needed.
+
+Implement proper initialization and disposal.
+
+Do not register duplicate event handlers.
+
+============================================================
+11. PANEL 4: ACTIVITIES PANEL
+============================================================
+
+Create a compact, scrollable activity list.
+
+Display activities associated with the selected:
+
+- Incident
+- Building
+- Floor
+- Room
+
+Apply current activity filters.
+
+Each activity item must display:
+
+- Activity type
+- NFIRS code
+- NFIRS description if available
+- Timestamp
+- Brief description
+- Comment count
+- Tenant name if applicable
+- Activity status
+- Alarm level if applicable
+
+Use compact MudBlazor components.
+
+Suggested presentation:
+
+- Small activity type icon
+- Colored activity type indicator
+- Colored status badge
+- Compact timestamp
+- Truncated description
+- Comment count icon
+- Tenant label
+
+Use smaller typography while maintaining readability.
+
+SORTING:
+
+Allow sorting by:
+
+- Newest first
+- Oldest first
+- Activity type
+- NFIRS
+- Status
+- Alarm level
+- Tenant
+- Comment count
+
+Default:
+
+Newest first.
+
+Sorting must be applied consistently to server-side
+pagination.
+
+ACTIVITY SELECTION:
+
+Clicking an activity must:
+
+1. Select the activity.
+2. Display detailed information.
+3. Highlight the associated room in the SVG.
+4. Update the Details Panel.
+5. Preserve existing filters.
+6. Optionally center the selected room in the viewport.
+
+ACTIVITY DETAILS:
+
+Display:
+
+- Activity identifier
+- Parent incident
+- Activity type
+- NFIRS classification
+- Alarm level
+- Status
+- Description
+- Building
+- Floor
+- Room
+- Tenant
+- Created timestamp
+- Updated timestamp
+- Related comments
+
+Reuse existing activity detail components where available.
+
+ADD ACTIVITY:
+
+Add a visible Add Activity icon in the Activities Panel header.
+
+Clicking the icon must launch the existing activity
+creation workflow.
+
+Prepopulate available context.
+
+If no room is selected, allow room selection.
+
+Use existing validation and authorization rules.
+
+PAGINATION:
+
+Use incremental loading, virtualization, or server-side
+pagination as appropriate.
+
+Avoid loading thousands of activities into the browser.
+
+Provide:
+
+- Loading indicator
+- Empty state
+- Error state
+- Retry action
+- Total matching count where supported
+
+============================================================
+12. PANEL 5: DETAILS PANEL
+============================================================
+
+Create a compact Details Panel.
+
+Provide toggle controls for:
+
+- Building Details
+- Tenant Details
+
+Also support contextual details for:
+
+- Selected Floor
+- Selected Room
+- Selected Activity
+
+Use a compact tab, segmented control, or toggle interface.
+
+BUILDING DETAILS:
+
+Display available fields such as:
+
+- Building name
+- Address
+- Building identifier
+- Number of floors
+- Active incident count
+- Current building status
+- Relevant building metadata
+
+TENANT DETAILS:
+
+Display:
+
+- Tenant name
+- Building
+- Floor
+- Room
+- Available contact information if authorized
+- Available occupancy information
+- Relevant tenant metadata
+
+ROOM DETAILS:
+
+Display:
+
+- Room number
+- Room name
+- Floor
+- Building
+- Tenant
+- Current status
+- Active activity count
+
+ACTIVITY DETAILS:
+
+Reuse the existing activity detail presentation.
+
+DETAIL PANEL BEHAVIOR:
+
+1. Show/hide details.
+2. Switch between building and tenant views.
+3. React to room selection.
+4. React to activity selection.
+5. Preserve current context.
+6. Avoid unnecessary data retrieval.
+7. Support missing tenant information.
+8. Do not expose unauthorized tenant information.
+
+============================================================
+13. COLOR MANAGEMENT SYSTEM
+============================================================
+
+Implement a centralized color management service.
+
+Suggested name:
+
+LiveSceneColorService
+
+Reuse existing status/color infrastructure if available.
+
+Do not scatter hardcoded colors throughout Razor components.
+
+Define a shared color mapping used by:
+
+- Floor SVG
+- Activities Panel
+- Status badges
+- Room tooltips
+- Details Panel
+- Legend
+
+ACTIVITY TYPE COLORS:
+
+Fire:
+Red
+
+Medical:
+Blue
+
+Police:
+Yellow
+
+Hazardous Material:
+Orange
+
+Other:
+Gray
+
+STATUS COLORS:
+
+Active:
+Green
+
+Pending:
+Yellow
+
+Resolved:
+Gray
+
+Closed:
+Black
+
+IMPORTANT:
+
+Activity type and activity status are separate dimensions.
+
+Do not use one color property to represent both.
+
+Suggested visual representation:
+
+Room fill:
+Activity type color.
+
+Room border:
+Status color.
+
+Activity list icon:
+Activity type color.
+
+Activity status badge:
+Status color.
+
+Selected room:
+Distinct selection outline.
+
+This allows a room to display both activity type
+and status without losing information.
+
+Example:
+
+Room 19-007
+
+Activity:
+Fire
+
+Status:
+Active
+
+Expected visualization:
+
+Room fill:
+Red
+
+Room border:
+Green
+
+Selected outline:
+Distinct high-contrast selection indicator.
+
+Ensure accessibility:
+
+1. Do not rely on color alone.
+2. Include text labels.
+3. Include icons or patterns.
+4. Maintain sufficient contrast.
+5. Support color vision deficiencies.
+6. Provide an accessible color legend.
+7. Use consistent semantic colors.
+8. Ensure selection remains visually distinct.
+
+Use CSS variables or centralized theme tokens.
+
+Suggested tokens:
+
+--live-fire
+--live-medical
+--live-police
+--live-hazmat
+--live-other
+
+--live-status-active
+--live-status-pending
+--live-status-resolved
+--live-status-closed
+
+--live-selection
+--live-room-default
+
+Validate colors against the existing MudBlazor theme.
+
+============================================================
+14. STATUSTRACKER AND AREASTATUS INTEGRATION
+============================================================
+
+Integrate the existing:
+
+statusTracker
+areaStatus
+
+These resources represent operational status at different
+levels.
+
+statusTracker:
+
+Determine the authoritative incident-level status.
+
+areaStatus:
+
+Determine authoritative status for:
+
+- Building
+- Floor
+- Room
+
+Inspect their actual schemas and existing business rules.
+
+Do not assume that statusTracker and areaStatus have
+identical semantics.
+
+Implement a centralized status resolution service.
+
+Suggested name:
+
+LiveSceneStatusResolver
+
+Responsibilities:
+
+1. Resolve incident-level status.
+2. Resolve building-level status.
+3. Resolve floor-level status.
+4. Resolve room-level status.
+5. Determine highest-priority active activity.
+6. Resolve effective display colors.
+7. Handle conflicting statuses.
+8. Handle missing status records.
+9. Handle multiple simultaneous incidents.
+10. Handle resolved and closed activities.
+11. Update derived status when data changes.
+
+IMPORTANT:
+
+Do not assume the status enum order defines severity.
+
+Inspect existing priority/severity rules.
+
+If no priority rules exist, define an explicit
+configurable severity ranking.
+
+Suggested initial ranking for review:
+
+Critical
+High
+Moderate
+Low
+Normal
+
+Map existing domain values to these levels only where
+semantically appropriate.
+
+Do not automatically treat all Fire activities as more
+severe than all Medical activities.
+
+A high-severity Medical activity may take precedence
+over a low-severity Fire activity.
+
+ROOM COLOR RESOLUTION:
+
+For each room:
+
+1. Retrieve relevant active activities.
+2. Determine the highest-priority activity.
+3. Determine the effective area status.
+4. Resolve activity type color.
+5. Resolve status border color.
+6. Apply selection styling independently.
+
+If multiple activities share the highest priority,
+apply a deterministic tie-breaking rule.
+
+Suggested tie-breaking:
+
+- Highest severity
+- Most recent authoritative status update
+- Most recent activity timestamp
+- Stable activity identifier
+
+Where multiple activity types remain relevant,
+display a multi-activity indicator.
+
+Do not hide other active activities.
+
+BUILDING/FLOOR STATUS:
+
+Aggregate area statuses using existing domain rules.
+
+Never infer that a building is closed simply because
+one room is closed.
+
+Do not overwrite authoritative areaStatus documents
+with UI-derived values.
+
+============================================================
+15. REAL-TIME SIGNALR INTEGRATION
+============================================================
+
+Implement real-time updates using:
+
+ASP.NET Core SignalR
+MongoDB Change Streams
+
+Reuse existing SignalR infrastructure if available.
+
+Suggested architecture:
+
+MongoDB Change Streams
+        |
+        v
+Backend Change Stream Service
+        |
+        v
+Change Event Processor
+        |
+        v
+SignalR Hub
+        |
+        v
+Blazor Live Scene
+        |
+        v
+State Update
+        |
+        v
+Affected UI Components
+
+MONITOR COLLECTIONS:
+
+- Incidents
+- Activities
+- Comments
+- Rooms
+- Floors
+- Buildings
+- Tenants
+- statusTracker
+- areaStatus
+
+Only subscribe to collections that affect Live Scene.
+
+Use a backend hosted service for MongoDB Change Streams.
+
+Do not open MongoDB Change Streams directly from Blazor
+browser code.
+
+SIGNALR HUB:
+
+Reuse an existing hub if appropriate.
+
+Otherwise create a dedicated LiveSceneHub.
+
+Suggested groups:
+
+live-scene:building:{buildingId}
+
+live-scene:incident:{incidentId}
+
+live-scene:floor:{floorId}
+
+Validate authorization before joining groups.
+
+Do not trust arbitrary client-provided identifiers.
+
+EVENT TYPES:
+
+IncidentCreated
+IncidentUpdated
+IncidentStatusChanged
+
+ActivityCreated
+ActivityUpdated
+ActivityDeleted
+ActivityStatusChanged
+
+RoomUpdated
+RoomStatusChanged
+
+FloorUpdated
+BuildingUpdated
+
+TenantUpdated
+
+CommentCreated
+CommentUpdated
+CommentDeleted
+
+AreaStatusChanged
+StatusTrackerChanged
+
+Use actual event names consistent with the project.
+
+EVENT PAYLOAD:
+
+Use a lightweight event contract.
+
+Suggested fields:
+
+{
+    "eventId": "...",
+    "eventType": "ActivityUpdated",
+    "entityType": "Activity",
+    "entityId": "...",
+    "incidentId": "...",
+    "buildingId": "...",
+    "floorId": "...",
+    "roomId": "...",
+    "timestamp": "...",
+    "version": "..."
+}
+
+Treat this as a proposed event contract.
+
+Use existing identifier and timestamp conventions.
+
+Do not transmit full sensitive documents over SignalR.
+
+CLIENT UPDATE BEHAVIOR:
+
+On receiving a relevant event:
+
+1. Determine which entity changed.
+2. Determine whether it affects current filters.
+3. Invalidate affected cached data.
+4. Retrieve only necessary updated data.
+5. Update the corresponding state.
+6. Refresh affected components.
+7. Recalculate room highlights.
+8. Recalculate activity counts.
+9. Refresh status indicators.
+10. Update last-refresh timestamp.
+
+Avoid full-page reloads.
+
+Avoid reloading static floor SVG files for activity changes.
+
+Preserve:
+
+- Selected building
+- Selected floor
+- Selected room
+- Selected activity
+- Active filters
+- Sort order
+- Scroll position where practical
+- SVG zoom and pan position
+
+REAL-TIME RELIABILITY:
+
+Implement:
+
+- Automatic SignalR reconnection
+- Connection state indicator
+- Reconnection notifications
+- Duplicate event suppression
+- Event ordering/version checks
+- Cancellation handling
+- Debounced update batching
+- Proper subscription disposal
+- Resynchronization after reconnect
+- Error logging
+
+Handle MongoDB Change Stream resume tokens.
+
+Persist resume tokens if required by the existing
+deployment architecture.
+
+Handle invalid or expired resume tokens safely.
+
+Do not silently lose updates.
+
+IMPORTANT:
+
+MongoDB Change Streams require a compatible MongoDB
+deployment configuration.
+
+Inspect existing deployment and infrastructure settings.
+
+Ensure Change Stream support is available.
+
+For horizontally scaled deployments, account for
+multiple application instances and SignalR distribution.
+
+Avoid assuming that an in-memory SignalR group registry
+provides cross-instance event delivery.
+
+============================================================
+16. SVG REAL-TIME ROOM HIGHLIGHTING
+============================================================
+
+Implement incremental SVG updates.
+
+Maintain a room visualization state model.
+
+Suggested structure:
+
+RoomVisualState
+{
+    RoomId
+    SvgElementId
+    ActivityType
+    ActivityStatus
+    AreaStatus
+    Severity
+    ActivityCount
+    IsSelected
+    FillColor
+    BorderColor
+    LastUpdated
+}
+
+Use existing naming conventions.
+
+When an activity changes:
+
+1. Identify affected room.
+2. Recalculate room status.
+3. Update room visual state.
+4. Apply the updated SVG classes/styles.
+5. Update the room tooltip.
+6. Update activity count.
+7. Update the Activities Panel.
+
+Do not reload the entire SVG.
+
+EXAMPLE:
+
+Room:
+19-007
+
+New activity:
+Fire
+
+Status:
+Active
+
+Expected:
+
+- Room becomes red.
+- Status border becomes green.
+- Activity count updates.
+- Tooltip displays Fire / Active.
+- Activity appears in the Activities Panel.
+
+When the activity becomes Resolved:
+
+- Recalculate room state.
+- Update status indicators.
+- Remove active highlighting if no other active
+  activities remain.
+- Preserve historical activity records.
+- Reflect authoritative areaStatus information.
+
+When another active activity remains:
+
+- Do not clear the room highlight.
+- Recalculate the highest-priority activity.
+
+============================================================
+17. ADD ACTIVITY WORKFLOW
+============================================================
+
+Integrate the existing Add Activity functionality.
+
+Entry points:
+
+1. Activities Panel Add icon.
+2. Room contextual action panel.
+3. Existing incident navigation.
+
+Requirements:
+
+- Reuse existing forms/wizards.
+- Prepopulate incident context.
+- Prepopulate building context.
+- Prepopulate floor context.
+- Prepopulate room context.
+- Validate required identifiers.
+- Respect user permissions.
+- Prevent duplicate submissions.
+- Display validation errors.
+- Save through existing application services.
+- Update related statuses using existing business rules.
+- Publish or observe real-time change events.
+- Refresh affected UI state.
+
+Do not create duplicate activity creation logic.
+
+============================================================
+18. MONGODB SCHEMA REVIEW
+============================================================
+
+Inspect existing MongoDB models and documents.
+
+Evaluate whether the following additions are needed.
+
+These are suggestions, not mandatory changes.
+
+ROOMS:
+
+{
+    "svgElementId": "room-19-007"
+}
+
+FLOORS:
+
+{
+    "floorPlanPath": "/images/19_Fl.xml"
+}
+
+ACTIVITIES:
+
+{
+    "buildingId": "...",
+    "floorId": "...",
+    "roomId": "...",
+    "severity": "High"
+}
+
+AREA STATUS:
+
+{
+    "buildingId": "...",
+    "floorId": "...",
+    "roomId": "...",
+    "effectiveStatus": "Active",
+    "severity": "High",
+    "dominantActivityType": "Fire",
+    "sourceActivityId": "...",
+    "lastCalculatedAt": "..."
+}
+
+STATUS TRACKER:
+
+{
+    "incidentId": "...",
+    "effectiveStatus": "Active",
+    "severity": "High",
+    "lastUpdatedAt": "..."
+}
+
+IMPORTANT:
+
+Do not automatically write these fields into MongoDB.
+
+First:
+
+1. Inspect existing schemas.
+2. Identify missing capabilities.
+3. Explain required changes.
+4. Prefer backward-compatible additions.
+5. Update C# models and BSON mappings.
+6. Update DTOs and Mapster configurations.
+7. Update repository queries.
+8. Update indexes if needed.
+9. Provide migration scripts separately.
+10. Preserve existing data.
+
+If derived status fields are stored, ensure that they
+cannot silently diverge from authoritative source data.
+
+============================================================
+19. PERFORMANCE REQUIREMENTS
+============================================================
+
+Optimize for responsiveness and efficient resource usage.
+
+Requirements:
+
+- Fast initial rendering.
+- Lazy loading.
+- Server-side filtering.
+- Server-side sorting.
+- Server-side pagination.
+- Minimal MongoDB round trips.
+- Efficient projections.
+- Targeted SignalR updates.
+- Debounced filter changes.
+- Reusable cached metadata.
+- Minimal unnecessary component rendering.
+- Efficient SVG DOM updates.
+- Proper event disposal.
+- CancellationToken support.
+- Avoid repeated full-page refreshes.
+
+Use asynchronous APIs throughout.
+
+Avoid blocking calls.
+
+Avoid loading unrelated buildings, floors, rooms,
+activities, or tenants.
+
+Avoid unnecessary database requests during component
+initialization.
+
+Ensure all filters are correctly scoped.
+
+============================================================
+20. USER EXPERIENCE REQUIREMENTS
+============================================================
+
+Provide a polished operational dashboard.
+
+Include:
+
+- Loading skeletons
+- Empty states
+- Error states
+- Retry buttons
+- Connection indicator
+- Last updated timestamp
+- Status legend
+- Activity counts
+- Selected room indicator
+- Active filter chips
+- Contextual actions
+- Responsive layout
+- Accessible tooltips
+- Keyboard navigation
+- Clear selection controls
+
+Use compact spacing.
+
+Ensure activity information remains readable.
+
+Avoid excessive dialogs.
+
+Use MudBlazor drawers, popovers, tooltips, and dialogs
+appropriately.
+
+Do not obscure the floor visualization unnecessarily.
+
+============================================================
+21. ERROR HANDLING
+============================================================
+
+Handle:
+
+- Missing building
+- Missing floor
+- Missing room
+- Missing incident
+- Invalid ObjectId
+- Invalid parent relationships
+- Missing SVG file
+- Invalid SVG markup
+- Missing room-to-SVG mapping
+- Missing tenant information
+- No active incidents
+- No activities
+- Unauthorized access
+- MongoDB connection failures
+- SignalR disconnection
+- Change Stream interruption
+- Concurrent updates
+- Activity creation failures
+- Stale API responses
+- Component disposal during asynchronous operations
+
+Display useful messages.
+
+Do not expose internal exceptions or sensitive details
+to end users.
+
+Log diagnostic information using existing logging patterns.
+
+============================================================
+22. TESTING REQUIREMENTS
+============================================================
+
+Implement or update tests for:
+
+DATA FILTERING:
+
+- Building-only filtering
+- Building + floor filtering
+- Building + floor + room filtering
+- Explicit incident filtering
+- Multiple active incidents
+- Invalid relationships
+- Missing identifiers
+
+STATUS RESOLUTION:
+
+- Active Fire
+- Active Medical
+- Pending Police
+- Resolved Hazardous Material
+- Closed activity
+- Multiple activities in one room
+- Conflicting statuses
+- Highest-severity activity selection
+- Status changes
+- Missing areaStatus records
+
+SVG INTERACTION:
+
+- Room selection
+- Room highlighting
+- Hover details
+- Add Activity action
+- Zoom in/out
+- Reset zoom
+- Pan
+- Floor changes
+- Missing SVG mappings
+
+REAL-TIME:
+
+- Activity creation
+- Activity updates
+- Activity deletion
+- Status changes
+- Comment changes
+- Tenant changes
+- SignalR reconnect
+- Duplicate events
+- Out-of-order events
+- Event bursts
+- Reconnect resynchronization
+
+UI:
+
+- Filter synchronization
+- Activity sorting
+- Activity selection
+- Details toggling
+- Responsive layout
+- Loading states
+- Empty states
+- Error recovery
+
+Use existing testing frameworks.
+
+============================================================
+23. ACCEPTANCE CRITERIA
+============================================================
+
+The implementation is complete only when:
+
+[ ] Live Scene appears under Incident Portal.
+
+[ ] Navigation from IncidentManagement works.
+
+[ ] Navigation from IncidentDetails works.
+
+[ ] Query parameters are validated and applied.
+
+[ ] Building-only filtering works.
+
+[ ] Building/floor filtering works.
+
+[ ] Building/floor/room filtering works.
+
+[ ] Explicit incident filtering works.
+
+[ ] Multiple active incidents are handled correctly.
+
+[ ] Existing MongoDB relationships are respected.
+
+[ ] SVG floor plans load dynamically.
+
+[ ] Rooms are mapped to SVG elements correctly.
+
+[ ] Rooms are clickable.
+
+[ ] Room hover details work.
+
+[ ] Selected rooms are highlighted.
+
+[ ] Add Activity works from a selected room.
+
+[ ] Add Activity works from the Activities Panel.
+
+[ ] Activity lists are sortable.
+
+[ ] Activity lists support efficient pagination.
+
+[ ] Comment counts display correctly.
+
+[ ] Tenant information displays correctly.
+
+[ ] Building and tenant details toggle correctly.
+
+[ ] Zoom controls work.
+
+[ ] Pan controls work.
+
+[ ] Reset zoom works.
+
+[ ] Activity type colors are correct.
+
+[ ] Activity status colors are correct.
+
+[ ] statusTracker is integrated.
+
+[ ] areaStatus is integrated.
+
+[ ] Highest-priority activity resolution works.
+
+[ ] Room colors update when activity statuses change.
+
+[ ] SignalR receives relevant change notifications.
+
+[ ] MongoDB Change Streams detect relevant updates.
+
+[ ] UI updates without a full-page reload.
+
+[ ] SVG zoom and selection survive real-time updates.
+
+[ ] SignalR reconnection works.
+
+[ ] Reconnection triggers data resynchronization.
+
+[ ] All event subscriptions are disposed correctly.
+
+[ ] Authorization is enforced.
+
+[ ] No duplicate repositories or services are introduced.
+
+[ ] No placeholder methods remain.
+
+[ ] No mock data is used in production functionality.
+
+[ ] No unrelated existing functionality is broken.
+
+[ ] Solution builds successfully.
+
+[ ] Relevant tests pass.
+
+============================================================
+24. IMPLEMENTATION WORKFLOW
+============================================================
+
+Complete implementation in the following order.
+
+PHASE 1:
+Inspect existing solution architecture and MongoDB models.
+
+PHASE 2:
+Identify reusable components and existing infrastructure.
+
+PHASE 3:
+Implement missing DTOs, repository operations,
+services, and API endpoints.
+
+PHASE 4:
+Implement Live Scene state management.
+
+PHASE 5:
+Create the responsive LiveScene.razor page.
+
+PHASE 6:
+Implement all five panels.
+
+PHASE 7:
+Implement SVG loading, mapping, interaction,
+zoom, pan, and room selection.
+
+PHASE 8:
+Implement centralized color and status resolution.
+
+PHASE 9:
+Integrate statusTracker and areaStatus.
+
+PHASE 10:
+Implement MongoDB Change Stream event processing.
+
+PHASE 11:
+Integrate SignalR and incremental UI updates.
+
+PHASE 12:
+Integrate Add Activity workflows.
+
+PHASE 13:
+Implement filtering, sorting, and pagination.
+
+PHASE 14:
+Implement error handling and accessibility.
+
+PHASE 15:
+Add tests and validate all interactions.
+
+PHASE 16:
+Build the complete solution and resolve errors.
+
+Do not stop after implementing only the page layout.
+
+Do not stop after creating backend services.
+
+Do not stop after implementing SignalR.
+
+Complete the full end-to-end workflow.
+
+============================================================
+25. REQUIRED FINAL OUTPUT
+============================================================
+
+After implementation, provide:
+
+1. Summary of implemented functionality.
+
+2. List of created files.
+
+3. List of modified files.
+
+4. New or modified API endpoints.
+
+5. MongoDB repository changes.
+
+6. MongoDB indexes added or recommended.
+
+7. SignalR hub changes.
+
+8. MongoDB Change Stream configuration changes.
+
+9. New shared MudBlazor components.
+
+10. SVG mapping implementation details.
+
+11. Color management implementation details.
+
+12. statusTracker and areaStatus integration details.
+
+13. Recommended MongoDB schema changes.
+
+14. Required database migration scripts, if applicable.
+
+15. Dependency injection registrations.
+
+16. Configuration changes.
+
+17. Build results.
+
+18. Test results.
+
+19. Remaining limitations, if any.
+
+20. Instructions for testing the complete Live Scene
+    workflow in the running application.
+
+FINAL INSTRUCTION:
+
+Implement the complete Live Scene feature using the
+existing MetroRazor architecture and coding conventions.
+
+Prioritize:
+
+- Fully working interactivity
+- Correct MongoDB relationships
+- Real-time updates
+- Accurate room status visualization
+- Efficient database access
+- Consistent color management
+- Reusable components
+- Clean Architecture compliance
+- Maintainable production-quality code
+
+Do not provide only a design or implementation outline.
+
+Make the actual code changes throughout the solution.
+
+Verify that all five panels function together and that
+changes to incidents, activities, and area statuses are
+reflected correctly in the Live Scene interface.

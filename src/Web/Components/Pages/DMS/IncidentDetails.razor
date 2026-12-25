@@ -1,240 +1,284 @@
-@page "/incident-management/incidents/{IncidentId}"
+@page "/incident-management/incidents"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @implements IDisposable
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @inject IncidentManagementService IncidentService
+@inject NavigationContextService NavigationContext
+@inject NavigationContextState NavigationState
 @using BlazorApp.Web.Components.Shared
+@using BlazorApp.Web.Services
+@using BlazorApp.Web.State
 
 <MudContainer MaxWidth="MaxWidth.False" Class="pa-4">@if (_loading) { <MudProgressLinear Indeterminate Color="Color.Primary" /> }
     else if (!string.IsNullOrWhiteSpace(_error)) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
     else if (_details is null) { <div>Incident not found.</div> }
     else
     {
-        <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4"><MudText Typo="Typo.h4">Incident @IncidentDisplayFormatter.MaskId(IncidentId)</MudText><MudStack Row><MudButton OnClick="CloseAsync" Color="Color.Error">Close</MudButton><MudButton OnClick="ReopenAsync" Color="Color.Warning">Reopen</MudButton></MudStack></MudStack>
-        <IncidentSummaryCard Incident="_details.Catalog.Incident" />
+        <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4"><MudText Typo="Typo.h4">Incident @IncidentDisplayFormatter.MaskId(CurrentIncidentId)</MudText><MudStack Row><MudButton OnClick="OpenLiveSceneAsync" StartIcon="@Icons.Material.Filled.Visibility" Color="Color.Primary">Live Scene</MudButton><MudButton OnClick="CloseAsync" Color="Color.Error">Close</MudButton><MudButton OnClick="ReopenAsync" Color="Color.Warning">Reopen</MudButton></MudStack></MudStack>
+        <IncidentSummaryCard Incident="_details.FirstOrDefault()?.Catalog.Incident" ReportedByDisplay="@GetIncidentReporterDisplay()" />
         <MudTabs Rounded Elevation="1" Class="mt-4">
 
 
 
 
-            <MudTabPanel Text="@($"Activities ({_details.Catalog.Activities.Count})")">
+            <MudTabPanel Text="@($"Activities ({_details.FirstOrDefault()?.Catalog.Activities.Count})")">
                 <MudStack Spacing="2" Class="pa-4">
-                    @if (_details.Catalog.Activities.Count == 0)
+                    @if (_details.FirstOrDefault()?.Catalog.Activities.Count == 0)
                     {
                         <MudText Color="Color.Secondary">No activities associated.</MudText>
                     }
                     else
                     {
-                        <MudTable Items="_details.Catalog.Activities" Dense Hover>
-                            <HeaderContent><MudTh>ID</MudTh><MudTh>Parent ID</MudTh><MudTh>Dispatch ID</MudTh><MudTh>Status</MudTh><MudTh>Alarm Level</MudTh><MudTh>Reported By</MudTh><MudTh>Caller Details</MudTh><MudTh>NFIRS IDs</MudTh><MudTh>Created At</MudTh><MudTh>Updated At</MudTh></HeaderContent>
-                            <RowTemplate>
-                                <MudTd>@IncidentDisplayFormatter.MaskId(context.Id)</MudTd>
-                                <MudTd>@IncidentDisplayFormatter.MaskId(context.parentId)</MudTd>
-                                <MudTd>@context.dispatch_id</MudTd>
-                                <MudTd>@context.status</MudTd>
-                                <MudTd>@context.alarm_level</MudTd>
-                                <MudTd>@context.reportedBy</MudTd>
-                                <MudTd>@context.caller_details</MudTd>
-                                <MudTd>@IncidentDisplayFormatter.MaskId(context.NFIRSIds != null ? string.Join(", ", context.NFIRSIds) : "-")</MudTd>
-                                <MudTd>@context.CreatedAt</MudTd>
-                                <MudTd>@context.UpdatedAt</MudTd>
-                            </RowTemplate>
-                        </MudTable>
+                        <MudDataGrid T="BlazorApp.Domain.Models.v2.Activites"
+                                     Items="_details.FirstOrDefault()?.Catalog.Activities"
+                                     Dense Hover
+                                     Sortable="true"
+                                     Filterable="true"
+                                     ShowFilterIcons="true">
+                            <Columns>
+                                <PropertyColumn Property="x => x.Id" Title="ID" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.parentId" Title="Parent ID" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.dispatch_id" Title="Dispatch ID" Sortable="true" Filterable="true" />
+                                <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="Building" Sortable="true" Filterable="true"><CellTemplate>@GetActivityBuildingDisplay(context.Item.Id)</CellTemplate></TemplateColumn>
+                                <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="Floor" Sortable="true" Filterable="true"><CellTemplate>@GetActivityFloorDisplay(context.Item.Id)</CellTemplate></TemplateColumn>
+                                <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="Room" Sortable="true" Filterable="true"><CellTemplate>@GetActivityRoomDisplay(context.Item.Id)</CellTemplate></TemplateColumn>
+                                <PropertyColumn Property="x => x.status" Title="Status" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.alarm_level" Title="Alarm Level" Sortable="true" Filterable="true" />
+                                <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="Reported By" Sortable="true" Filterable="true"><CellTemplate>@GetActivityReporterDisplay(context.Item.Id, context.Item.reportedBy)</CellTemplate></TemplateColumn>
+                                <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="NFIRS IDs" Sortable="true" Filterable="true"><CellTemplate>@GetActivityNfirsDisplay(context.Item.Id, context.Item.NFIRSIds)</CellTemplate></TemplateColumn>
+                                <PropertyColumn Property="x => x.CreatedAt" Title="Created At" Format="g" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.UpdatedAt" Title="Updated At" Format="g" Sortable="true" Filterable="true" />
+                            </Columns>
+                            <ChildRowContent>
+                                <MudPaper Class="pa-3" Elevation="0">
+                                    <MudStack Row Spacing="2" AlignItems="AlignItems.Start">
+                                        <MudText Typo="Typo.subtitle2">Caller Details:</MudText>
+                                        <MudText Typo="Typo.body2">@GetActivityCallerDetailsDisplay(context.Item.Id, context.Item.caller_details)</MudText>
+                                    </MudStack>
+                                </MudPaper>
+                            </ChildRowContent>
+                        </MudDataGrid>
                     }
                 </MudStack>
             </MudTabPanel>
-            <MudTabPanel Text="@($"Resources ({_details.Catalog.AssignedResources.Count})")">
+            <MudTabPanel Text="@($"Resources ({_details.FirstOrDefault()?.Catalog.AssignedResources.Count})")">
                 <MudStack Spacing="2" Class="pa-4">
-                    @if (_details.Catalog.AssignedResources.Count == 0)
+                    @if (_details.FirstOrDefault()?.Catalog.AssignedResources.Count == 0)
                     {
                         <MudText Color="Color.Secondary">No resources assigned.</MudText>
                     }
                     else
                     {
-                        <MudTable Items="_details.Catalog.AssignedResources" Dense Hover>
-                            <HeaderContent><MudTh>ID</MudTh><MudTh>Active</MudTh><MudTh>Created At</MudTh><MudTh>Updated At</MudTh></HeaderContent>
-                            <RowTemplate>
-                                <MudTd>@context.Id</MudTd>
-                                <MudTd>@context.IsActive</MudTd>
-                                <MudTd>@context.CreatedAt</MudTd>
-                                <MudTd>@context.UpdatedAt</MudTd>
-                            </RowTemplate>
-                        </MudTable>
+                        <MudDataGrid T="BlazorApp.Domain.Models.v2.ResourceTracker" Items="_details.FirstOrDefault()?.Catalog.AssignedResources" Dense Hover Sortable="true" Filterable="true" ShowFilterIcons="true">
+                            <Columns>
+                                <PropertyColumn Property="x => x.Id" Title="ID" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.IsActive" Title="Active" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.CreatedAt" Title="Created At" Format="g" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.UpdatedAt" Title="Updated At" Format="g" Sortable="true" Filterable="true" />
+                            </Columns>
+                        </MudDataGrid>
                     }
                 </MudStack>
             </MudTabPanel>
-            <MudTabPanel Text="@($"Status History ({_details.Catalog.StatusHistory.Count})")">
+            <MudTabPanel Text="@($"Status History ({_details.FirstOrDefault()?.Catalog.StatusHistory.Count})")">
                 <MudStack Spacing="2" Class="pa-4">
-                    @if (_details.Catalog.StatusHistory.Count == 0)
+                    @if (_details.FirstOrDefault()?.Catalog.StatusHistory.Count == 0)
                     {
                         <MudText Color="Color.Secondary">No status history recorded.</MudText>
                     }
                     else
                     {
-                        <MudTable Items="_details.Catalog.StatusHistory" Dense Hover>
-                            <HeaderContent><MudTh>ID</MudTh><MudTh>Label</MudTh><MudTh>Description</MudTh><MudTh>Category</MudTh><MudTh>Sort Order</MudTh><MudTh>Is Terminal</MudTh><MudTh>Active</MudTh><MudTh>Created At</MudTh><MudTh>Updated At</MudTh></HeaderContent>
-                            <RowTemplate>
-                                <MudTd>@context.Id</MudTd>
-                                <MudTd>@context.Label</MudTd>
-                                <MudTd>@context.Description</MudTd>
-                                <MudTd>@context.Category</MudTd>
-                                <MudTd>@context.SortOrder</MudTd>
-                                <MudTd>@context.IsTerminal</MudTd>
-                                <MudTd>@context.IsActive</MudTd>
-                                <MudTd>@context.CreatedAt</MudTd>
-                                <MudTd>@context.UpdatedAt</MudTd>
-                            </RowTemplate>
-                        </MudTable>
+                        <MudDataGrid T="BlazorApp.Domain.Models.v2.RecordStatus" Items="_details.FirstOrDefault()?.Catalog.StatusHistory" Dense Hover Sortable="true" Filterable="true" ShowFilterIcons="true">
+                            <Columns>
+                                <PropertyColumn Property="x => x.Id" Title="ID" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.Label" Title="Label" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.Description" Title="Description" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.Category" Title="Category" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.SortOrder" Title="Sort Order" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.IsTerminal" Title="Is Terminal" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.IsActive" Title="Active" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.CreatedAt" Title="Created At" Format="g" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.UpdatedAt" Title="Updated At" Format="g" Sortable="true" Filterable="true" />
+                            </Columns>
+                        </MudDataGrid>
                     }
                 </MudStack>
             </MudTabPanel>
-            <MudTabPanel Text="@($"Comments ({_details.Catalog.Comments.Count})")">
+            <MudTabPanel Text="@($"Comments ({_details.FirstOrDefault()?.Catalog.Comments.Count})")">
                 <MudStack Spacing="2" Class="pa-4">
-                    @if (_details.Catalog.Comments.Count == 0)
+                    @if (_details.FirstOrDefault()?.Catalog.Comments.Count == 0)
                     {
                         <MudText Color="Color.Secondary">No comments recorded.</MudText>
                     }
                     else
                     {
-                        <MudTable Items="_details.Catalog.Comments" Dense Hover>
-                            <HeaderContent><MudTh>ID</MudTh><MudTh>Resource ID</MudTh><MudTh>User ID</MudTh><MudTh>Content</MudTh><MudTh>Created At</MudTh><MudTh>Updated At</MudTh></HeaderContent>
-                            <RowTemplate>
-                                <MudTd>@context.Id</MudTd>
-                                <MudTd>@context.ResourceId</MudTd>
-                                <MudTd>@context.UserId</MudTd>
-                                <MudTd>@(context.Content != null ? string.Join(" | ", context.Content.SelectMany(c => c.Content ?? []).Select(t => t.Text)) : "-")</MudTd>
-                                <MudTd>@context.CreatedAt</MudTd>
-                                <MudTd>@context.UpdatedAt</MudTd>
-                            </RowTemplate>
-                        </MudTable>
+                        <MudDataGrid T="BlazorApp.Domain.Models.v2.Comments" Items="_details.FirstOrDefault()?.Catalog.Comments" Dense Hover Sortable="true" Filterable="true" ShowFilterIcons="true">
+                            <Columns>
+                                <PropertyColumn Property="x => x.Id" Title="ID" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.ResourceId" Title="Resource ID" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.UserId" Title="User ID" Sortable="true" Filterable="true" />
+                                <TemplateColumn T="BlazorApp.Domain.Models.v2.Comments" Title="Content" Sortable="true" Filterable="true"><CellTemplate>@(context.Item.Content != null ? string.Join(" | ", context.Item.Content.SelectMany(c => c.Content ?? []).Select(t => t.Text)) : "-")</CellTemplate></TemplateColumn>
+                                <PropertyColumn Property="x => x.CreatedAt" Title="Created At" Format="g" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.UpdatedAt" Title="Updated At" Format="g" Sortable="true" Filterable="true" />
+                            </Columns>
+                        </MudDataGrid>
                     }
                 </MudStack>
             </MudTabPanel>
-            <MudTabPanel Text="@($"NFIRS ({_details.Catalog.NfirsRecords.Count})")">
+            <MudTabPanel Text="@($"NFIRS ({_details.FirstOrDefault()?.Catalog.NfirsRecords.Count})")">
                 <MudStack Spacing="2" Class="pa-4">
-                    @if (_details.Catalog.NfirsRecords.Count == 0)
+                    @if (_details.FirstOrDefault()?.Catalog.NfirsRecords.Count == 0)
                     {
                         <MudText Color="Color.Secondary">No NFIRS records associated.</MudText>
                     }
                     else
                     {
-                        <MudTable Items="_details.Catalog.NfirsRecords" Dense Hover>
-                            <HeaderContent><MudTh>ID</MudTh><MudTh>System</MudTh><MudTh>Field</MudTh><MudTh>NFIRS Series Code</MudTh><MudTh>NFIRS Series Name</MudTh><MudTh>Created At</MudTh><MudTh>Updated At</MudTh></HeaderContent>
-                            <RowTemplate>
-                                <MudTd>@IncidentDisplayFormatter.MaskId(context.Id)</MudTd>
-                                <MudTd>@context.system</MudTd>
-                                <MudTd>@context.field</MudTd>
-                                <MudTd>@(_details.Catalog.NfirsSeriesCode ?? "N/A")</MudTd>
-                                <MudTd>@(_details.Catalog.NfirsSeriesName ?? "N/A")</MudTd>
-                                <MudTd>@context.CreatedAt</MudTd>
-                                <MudTd>@context.UpdatedAt</MudTd>
-                            </RowTemplate>
-                        </MudTable>
+                        <MudDataGrid T="BlazorApp.Domain.Models.v2.NFIRS" Items="_details.FirstOrDefault()?.Catalog.NfirsRecords" Dense Hover Sortable="true" Filterable="true" ShowFilterIcons="true">
+                            <Columns>
+                                <PropertyColumn Property="x => x.Id" Title="ID" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.system" Title="System" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.field" Title="Field" Sortable="true" Filterable="true" />
+                                <TemplateColumn T="BlazorApp.Domain.Models.v2.NFIRS" Title="NFIRS Series Code2" Sortable="true" Filterable="true"><CellTemplate>@(_details.FirstOrDefault()?.Catalog.NfirsSeriesCode ?? "N/A")</CellTemplate></TemplateColumn>
+                                <TemplateColumn T="BlazorApp.Domain.Models.v2.NFIRS" Title="NFIRS Series Name" Sortable="true" Filterable="true"><CellTemplate>@(_details.FirstOrDefault()?.Catalog.NfirsSeriesName ?? "N/A")</CellTemplate></TemplateColumn>
+                                <PropertyColumn Property="x => x.CreatedAt" Title="Created At" Format="g" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.UpdatedAt" Title="Updated At" Format="g" Sortable="true" Filterable="true" />
+                            </Columns>
+                        </MudDataGrid>
                     }
                 </MudStack>
             </MudTabPanel>
 
 
-            <MudTabPanel Text="@($"Buildings ({_details.Catalog.Buildings.Count})")">
+            <MudTabPanel Text="@($"Buildings ({_details.FirstOrDefault()?.Catalog.Buildings.Count})")">
                 <MudStack Spacing="2" Class="pa-4">
-                    @if (_details.Catalog.Buildings.Count == 0)
+                    @if (_details.FirstOrDefault()?.Catalog.Buildings.Count == 0)
                     {
                         <MudText Color="Color.Secondary">No buildings associated.</MudText>
                     }
                     else
                     {
-                        <MudTable Items="_details.Catalog.Buildings" Dense Hover>
-                            <HeaderContent><MudTh style="width:48px;"></MudTh><MudTh>ID</MudTh><MudTh>Address</MudTh><MudTh>Street</MudTh><MudTh>City</MudTh><MudTh>Zip</MudTh></HeaderContent>
-                            <RowTemplate>
-                                @{
-                                    var isExpanded = context.Id != null && _expandedBuildingIds.Contains(context.Id);
-                                }
-                                <MudTd>
-                                    <MudIconButton Icon="@(isExpanded ? Icons.Material.Filled.KeyboardArrowDown : Icons.Material.Filled.KeyboardArrowRight)"
-                                                   Size="Size.Small"
-                                                   OnClick="() => ToggleBuildingRow(context.Id)" />
-                                </MudTd>
-                                <MudTd>@context.Id</MudTd>
-                                <MudTd>@context.Address</MudTd>
-                                <MudTd>@context.Street</MudTd>
-                                <MudTd>@context.City</MudTd>
-                                <MudTd>@context.Zip</MudTd>
-                            </RowTemplate>
-
-
+                        <MudDataGrid T="BlazorApp.Domain.Models.v2.Buildings" Items="_details.FirstOrDefault()?.Catalog.Buildings" Dense Hover Sortable="true" Filterable="true" ShowFilterIcons="true">
+                            <Columns>
+                                <TemplateColumn T="BlazorApp.Domain.Models.v2.Buildings" Title="" Sortable="false" Filterable="false">
+                                    <CellTemplate>
+                                        <MudIconButton Icon="@(context.Item.Id != null && _expandedBuildingIds.Contains(context.Item.Id) ? Icons.Material.Filled.KeyboardArrowDown : Icons.Material.Filled.KeyboardArrowRight)"
+                                                       Size="Size.Small"
+                                                       OnClick="@(() => ToggleBuildingRow(context.Item.Id))" />
+                                    </CellTemplate>
+                                </TemplateColumn>
+                                <PropertyColumn Property="x => x.Id" Title="ID" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.Address" Title="Address" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.Street" Title="Street" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.City" Title="City" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.Zip" Title="Zip" Sortable="true" Filterable="true" />
+                            </Columns>
+                            @* Existing expansion content is retained below. *@
+                            @* RowTemplate is replaced by the grid columns above. *@
+                            @* The original body follows only as context for the child content replacement. *@
                             <ChildRowContent>
-                                @if (context.Id != null && _expandedBuildingIds.Contains(context.Id))
+                                @if (context.Item.Id != null && _expandedBuildingIds.Contains(context.Item.Id))
                                 {
-                                    <MudTr>
-                                        <td colspan="6" class="pa-3 bg-light">
-                                            <MudText Typo="Typo.subtitle2" Class="mb-1">Building Type</MudText>
-                                            <MudText Typo="Typo.body2">
-                                                @(context.BuildingTypes != null && context.BuildingTypes.Any()
-                                                    ? string.Join(", ", context.BuildingTypes.Select(x => x.Name))
-                                                    : "-")
-                                            </MudText>
-                                        </td>
-                                    </MudTr>
+                                    <MudPaper Class="pa-3" Elevation="0">
+                                        <MudText Typo="Typo.subtitle2" Class="mb-1">Building Type</MudText>
+                                        <MudText Typo="Typo.body2">
+                                            @(context.Item.BuildingTypes != null && context.Item.BuildingTypes.Any()
+                                                ? string.Join(", ", context.Item.BuildingTypes.Select(x => x.Name))
+                                                : "-")
+                                        </MudText>
+                                    </MudPaper>
                                 }
                             </ChildRowContent>
-
-
-                        </MudTable>
+                        </MudDataGrid>
                     }
                 </MudStack>
             </MudTabPanel>
-            <MudTabPanel Text="@($"Floors ({_details.Catalog.Floors.Count})")">
+@*             <MudTabPanel Text="@($"Floors ({_details.FirstOrDefault()?.Catalog.Floors.Count})")">
                 <MudStack Spacing="2" Class="pa-4">
-                    @if (_details.Catalog.Floors.Count == 0)
+                    @if (_details.FirstOrDefault()?.Catalog.Floors.Count == 0)
                     {
                         <MudText Color="Color.Secondary">No floors associated.</MudText>
                     }
                     else
                     {
-                        <MudTable Items="_details.Catalog.Floors" Dense Hover>
+                        <MudTable Items="_details.FirstOrDefault()?.Catalog.Floors" Dense Hover>
                             <HeaderContent><MudTh>ID</MudTh><MudTh>Building ID</MudTh></HeaderContent>
                             <RowTemplate>
-                                <MudTd>@context.Id</MudTd>
-                                <MudTd>@context.BuildingId</MudTd>
+                                <MudTd>@IncidentDisplayFormatter.MaskId(context.Id)</MudTd>
+                                <MudTd>@IncidentDisplayFormatter.MaskId(context.BuildingId)</MudTd>
+                                <MudTd>@context.FloorNumber</MudTd>
+
+
+
                             </RowTemplate>
                         </MudTable>
                     }
                 </MudStack>
-            </MudTabPanel>
-            <MudTabPanel Text="@($"Rooms ({_details.Catalog.Rooms.Count})")">
+            </MudTabPanel> *@
+@*             <MudTabPanel Text="@($"Rooms ({_details.FirstOrDefault()?.Catalog.Rooms.Count})")">
                 <MudStack Spacing="2" Class="pa-4">
-                    @if (_details.Catalog.Rooms.Count == 0)
+                    @if (_details.FirstOrDefault()?.Catalog.Rooms.Count == 0)
                     {
                         <MudText Color="Color.Secondary">No rooms associated.</MudText>
                     }
                     else
                     {
-                        <MudTable Items="_details.Catalog.Rooms" Dense Hover>
+                        <MudTable Items="_details.FirstOrDefault()?.Catalog.Rooms" Dense Hover>
                             <HeaderContent><MudTh>ID</MudTh><MudTh>Floor ID</MudTh></HeaderContent>
                             <RowTemplate>
-                                <MudTd>@context.Id</MudTd>
-                                <MudTd>@context.FloorId</MudTd>
+                                <MudTd>@IncidentDisplayFormatter.MaskId(context.Id)</MudTd>
+                                <MudTd>@IncidentDisplayFormatter.MaskId(context.FloorId)</MudTd>
+                                <MudTd>@context.Name</MudTd>
                             </RowTemplate>
                         </MudTable>
                     }
                 </MudStack>
-            </MudTabPanel>
+            </MudTabPanel> *@
 
             
             @* gg *@
 
 
             <MudTabPanel Text="Audit history"><MudText Class="pa-4">Status transitions and workflow actions are recorded in the status history.</MudText></MudTabPanel>
+            <MudTabPanel Text="@($"Tenants ({_details.FirstOrDefault()?.Catalog.Tenants.Count})")">
+                <MudStack Spacing="2" Class="pa-4">
+                    @if (_details.FirstOrDefault()?.Catalog.Tenants.Count == 0)
+                    {
+                        <MudText Color="Color.Secondary">No tenants are associated with the selected building.</MudText>
+                    }
+                    else
+                    {
+                        <MudDataGrid T="BlazorApp.Domain.Models.v2.Tenants" Items="_details.FirstOrDefault()?.Catalog.Tenants" Dense Hover Sortable="true" Filterable="true" ShowFilterIcons="true">
+                            <Columns>
+                                <PropertyColumn Property="x => x.Name" Title="Tenant" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.FloorNumber" Title="Floor" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.SuiteNumber" Title="Suite" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.Employees" Title="Employees" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.Phone" Title="Phone" Sortable="true" Filterable="true" />
+                                <PropertyColumn Property="x => x.Contact" Title="Contact" Sortable="true" Filterable="true" />
+                            </Columns>
+                        </MudDataGrid>
+                    }
+                </MudStack>
+            </MudTabPanel>
         </MudTabs>
     }
 </MudContainer>
 
 @code {
-    [Parameter] public string IncidentId { get; set; } = string.Empty;
-    private IncidentDetailsViewModel? _details;
+    // private IncidentDetailsViewModel? _details;
+    [Parameter] public IReadOnlyList<IncidentDetailsViewModel> _details { get; set; } = [];
+
+
+
+
     private bool _loading;
     private string? _error;
     private CancellationTokenSource? _loadCancellation;
     private readonly HashSet<string> _expandedBuildingIds = new();
+    private bool _restoreAttempted;
+    private string? _loadedIncidentId;
+
+    private string CurrentIncidentId => NavigationState.IncidentId ?? string.Empty;
 
     private void ToggleBuildingRow(string? buildingId)
     {
@@ -245,8 +289,110 @@
         }
     }
 
-    protected override async Task OnParametersSetAsync()
+    private Task OpenLiveSceneAsync()
     {
+        var buildingId = _details?.FirstOrDefault()?.Catalog.Buildings.FirstOrDefault()?.Id;
+        return NavigationContext.NavigateToLiveSceneAsync(CurrentIncidentId, buildingId);
+    }
+
+    private string GetActivityReporterDisplay(string? activityId, string? reporterId)
+    {
+        if (!string.IsNullOrWhiteSpace(activityId) &&
+            _details?.FirstOrDefault()?.Catalog.ActivityReporterUsernames.TryGetValue(activityId, out var username) == true)
+            return username;
+
+        return reporterId ?? "-";
+    }
+
+    private string GetIncidentReporterDisplay()
+    {
+        var activity = _details?.FirstOrDefault()?.Catalog.Activities.FirstOrDefault(activity => !string.IsNullOrWhiteSpace(activity.reportedBy));
+        if (activity is not null)
+            return GetActivityReporterDisplay(activity.Id, activity.reportedBy);
+
+        var incident = _details?.FirstOrDefault()?.Catalog.Incident;
+        return string.IsNullOrWhiteSpace(_details?.FirstOrDefault()?.Catalog.ReportedByUsername)
+            ? incident?.ReportedBy ?? "-"
+            : _details.FirstOrDefault()?.Catalog.ReportedByUsername;
+    }
+
+    private string GetActivityCallerDetailsDisplay(string? activityId, string? callerDetailsId)
+    {
+        if (!string.IsNullOrWhiteSpace(activityId) &&
+            _details?.FirstOrDefault()?.Catalog.ActivityCallerDetails.TryGetValue(activityId, out var callerDetails) == true)
+            return callerDetails;
+
+        return callerDetailsId ?? "-";
+    }
+
+    private string GetActivityNfirsDisplay(string? activityId, string[]? nfirsIds)
+    {
+        var display = !string.IsNullOrWhiteSpace(activityId) &&
+            _details?.FirstOrDefault()?.Catalog.ActivityNfirsDescriptions.TryGetValue(activityId, out var description) == true
+                ? description
+                : IncidentDisplayFormatter.MaskId(nfirsIds is { Length: > 0 } ? string.Join(", ", nfirsIds) : "-");
+
+        return display.Length > 30 ? display[..30] : display;
+    }
+
+    private string GetActivityBuildingDisplay(string? activityId)
+    {
+        var location = GetActivityLocation(activityId);
+        return string.IsNullOrWhiteSpace(location?.BuildingAddress) ? "Unknown Building" : location.BuildingAddress;
+    }
+
+    private string GetActivityFloorDisplay(string? activityId)
+    {
+        var location = GetActivityLocation(activityId);
+        return location?.FloorNumber is int floorNumber ? floorNumber.ToString() : "Unknown Floor";
+    }
+
+    private string GetActivityRoomDisplay(string? activityId)
+    {
+        var location = GetActivityLocation(activityId);
+        return string.IsNullOrWhiteSpace(location?.RoomName) ? "Unknown Room" : location.RoomName;
+    }
+
+    private ActivityLocationDisplayDto? GetActivityLocation(string? activityId)
+    {
+        return !string.IsNullOrWhiteSpace(activityId) &&
+            _details.FirstOrDefault()?.Catalog.ActivityLocations.TryGetValue(activityId, out var location) == true
+                ? location
+                : null;
+    }
+
+    protected override void OnInitialized()
+    {
+        NavigationState.OnChange += OnNavigationContextChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || _restoreAttempted)
+            return;
+
+        _restoreAttempted = true;
+        await NavigationContext.RestoreAsync();
+        await LoadForCurrentContextAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void OnNavigationContextChanged(object? sender, EventArgs args)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await LoadForCurrentContextAsync();
+            StateHasChanged();
+        });
+    }
+
+    private async Task LoadForCurrentContextAsync()
+    {
+        var incidentId = CurrentIncidentId.Trim();
+        if (string.Equals(_loadedIncidentId, incidentId, StringComparison.Ordinal))
+            return;
+
+        _loadedIncidentId = incidentId;
         _loadCancellation?.Cancel();
         _loadCancellation?.Dispose();
         _loadCancellation = new CancellationTokenSource();
@@ -255,8 +401,11 @@
         _error = null;
         try
         {
-            var id = IncidentId?.Trim() ?? string.Empty;
-            _details = string.IsNullOrEmpty(id) ? null : await IncidentService.GetDetailsAsync(id, cancellationToken);
+            var id = incidentId;
+            var details = string.IsNullOrEmpty(id)
+                ? null
+                : await IncidentService.GetDetailsAsync(id, cancellationToken);
+            _details = details is null ? [] : [details];
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
         catch (Exception ex)
@@ -272,10 +421,15 @@
 
     public void Dispose()
     {
+        NavigationState.OnChange -= OnNavigationContextChanged;
         _loadCancellation?.Cancel();
         _loadCancellation?.Dispose();
     }
+    private string RowStyleFunc(object item, int index)
+    {
+        return index % 2 == 0 ? "background-color: #f0f0f0;" : "background-color: white;";
+    }
 
-    private async Task CloseAsync() { await IncidentService.CloseAsync(IncidentId, "current-user"); await OnParametersSetAsync(); }
-    private async Task ReopenAsync() { await IncidentService.ReopenAsync(IncidentId, "current-user"); await OnParametersSetAsync(); }
+    private async Task CloseAsync() { await IncidentService.CloseAsync(CurrentIncidentId, "current-user"); _loadedIncidentId = null; await LoadForCurrentContextAsync(); }
+    private async Task ReopenAsync() { await IncidentService.ReopenAsync(CurrentIncidentId, "current-user"); _loadedIncidentId = null; await LoadForCurrentContextAsync(); }
 }

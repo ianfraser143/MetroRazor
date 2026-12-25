@@ -38,6 +38,8 @@ namespace BlazorApp.Application
             services.AddScoped<AppSrvV2.IncidentWorkflowService>();
             services.AddScoped<AppSrvV2.ResourceAssignmentService>();
             services.AddScoped<AppSrvV2.StatusTrackingService>();
+            services.AddScoped<AppSrvV2.LiveSceneService>();
+            services.AddScoped<IntSrvV2.ILiveSceneService, AppSrvV2.LiveSceneService>();
             services.AddScoped<IncidentValidator>();
             services.AddScoped<StatusValidator>();
 
@@ -206,6 +208,7 @@ namespace BlazorApp.Application
             services.AddScoped<IntSrvV2.IFloorsService, AppSrvV2.FloorsService>();
             services.AddScoped<IntSrvV2.IIncidentsService, AppSrvV2.IncidentsService>();
             services.AddScoped<IntSrvV2.INFIRSService, AppSrvV2.NFIRSService>();
+            services.AddScoped<IntSrvV2.ITenantsService, AppSrvV2.TenantsService>();
             services.AddScoped<IntSrvV2.IRecordStatusService, AppSrvV2.RecordStatusService>();
             services.AddScoped<IntSrvV2.IResourceTrackerService, AppSrvV2.ResourceTrackerService>();
             services.AddScoped<IntSrvV2.IRoomsService, AppSrvV2.RoomsService>();
@@ -316,6 +319,13 @@ namespace BlazorApp.Application
             services.AddTransient<ICommandHandler<AppCmdV2.CreateNFIRSCommand>, HandlersV2.CreateNFIRSCommandHandler>();
             services.AddTransient<ICommandHandler<AppCmdV2.UpdateNFIRSCommand>, HandlersV2.UpdateNFIRSCommandHandler>();
             services.AddTransient<ICommandHandler<AppCmdV2.DeleteNFIRSCommand>, HandlersV2.DeleteNFIRSCommandHandler>();
+
+            // Note Tenants Handlers
+            services.AddTransient<IQueryHandler<AppQryV2.GetAllTenantsQuery, List<ModelsV2.Tenants>>, HandlersV2.GetAllTenantsQueryHandler>();
+            services.AddTransient<IQueryHandler<AppQryV2.GetTenantsByIdQuery, ModelsV2.Tenants?>, HandlersV2.GetTenantsByIdQueryHandler>();
+            services.AddTransient<ICommandHandler<AppCmdV2.CreateTenantsCommand>, HandlersV2.CreateTenantsCommandHandler>();
+            services.AddTransient<ICommandHandler<AppCmdV2.UpdateTenantsCommand>, HandlersV2.UpdateTenantsCommandHandler>();
+            services.AddTransient<ICommandHandler<AppCmdV2.DeleteTenantsCommand>, HandlersV2.DeleteTenantsCommandHandler>();
 
             // Note RecordStatus Handlers
             services.AddTransient<IQueryHandler<AppQryV2.GetAllRecordStatusQuery, List<ModelsV2.RecordStatus>>, HandlersV2.GetAllRecordStatusQueryHandler>();

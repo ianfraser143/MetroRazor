@@ -56,6 +56,9 @@ namespace BlazorApp.Web.Data
         public IMongoCollection<NFIRS> NFIRS =>
             _dmsDatabase.GetCollection<NFIRS>("nfirs");
 
+        public IMongoCollection<Tenants> Tenants =>
+            _dmsDatabase.GetCollection<Tenants>("tenants");
+
         public IMongoCollection<RecordStatus> RecordStatus =>
             _dmsDatabase.GetCollection<RecordStatus>("recordStatus");
 
@@ -147,6 +150,11 @@ namespace BlazorApp.Web.Data
         public Task<List<NFIRS>> GetNFIRSRecordsAsync(CancellationToken cancellationToken = default) =>
             _dmsDatabase.GetCollection<V2Models.NFIRS>("nfirs")
                 .Find(Builders<V2Models.NFIRS>.Filter.Empty)
+                .ToListAsync(cancellationToken);
+
+        public Task<List<Tenants>> GetTenantsRecordsAsync(CancellationToken cancellationToken = default) =>
+            _dmsDatabase.GetCollection<V2Models.Tenants>("tenants")
+                .Find(Builders<V2Models.Tenants>.Filter.Empty)
                 .ToListAsync(cancellationToken);
 
         public Task<List<RecordStatus>> GetRecordStatusRecordsAsync(CancellationToken cancellationToken = default) =>
