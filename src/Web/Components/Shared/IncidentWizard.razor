@@ -3,13 +3,14 @@
 @using System.Text.Json
 @using BlazorApp.Application.Models.v2.DMS
 @using BlazorApp.Domain.Models.v2
+@using BlazorApp.Web.Components.Shared
 @using Microsoft.AspNetCore.Components.Authorization
 @inject HttpClient Http
 @inject AuthenticationStateProvider AuthStateProvider
 @inject ISnackbar Snackbar
 
-<MudPaper Class="pa-4" Elevation="2" Style="min-width: 720px; max-width: 960px;">
-    <MudStack Spacing="3">
+<MudPaper Class="pa-3 compact-form compact-card" Elevation="2" Style="min-width: 720px; max-width: 960px;">
+    <MudStack Spacing="1">
         <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
             <MudText Typo="Typo.h5">
                 @(_step == 1 ? "New Incident" : _step == 2 ? "Activity Details" : "Review & Save")
@@ -18,7 +19,7 @@
         </MudStack>
 
         @* Visible 3-Step Indicator *@
-        <MudStack Row Justify="Justify.SpaceAround" Class="py-2">
+        <MudStack Row Justify="Justify.SpaceAround" Class="compact-step-indicator">
             <MudChip T="string" Color="@(_step == 1 ? Color.Primary : Color.Default)" Variant="@(_step == 1 ? Variant.Filled : Variant.Outlined)">1. New Incident</MudChip>
             <MudChip T="string" Color="@(_step == 2 ? Color.Primary : Color.Default)" Variant="@(_step == 2 ? Variant.Filled : Variant.Outlined)">2. Activity Details</MudChip>
             <MudChip T="string" Color="@(_step == 3 ? Color.Primary : Color.Default)" Variant="@(_step == 3 ? Variant.Filled : Variant.Outlined)">3. Review &amp; Save</MudChip>
@@ -32,10 +33,10 @@
         }
         else if (_step == 1)
         {
-            <MudStack Spacing="2">
+            <MudStack Spacing="1">
                 <MudText Typo="Typo.subtitle1">Building Search</MudText>
                 <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
-                    <MudTextField @bind-Value="_buildingSearchTerm" Label="Search Building (Address, City, Zip)" Variant="Variant.Outlined" Class="flex-grow-1" Clearable />
+                    <MudTextField @bind-Value="_buildingSearchTerm" Label="Search Building (Address, City, Zip)" Variant="Variant.Text" Margin="Margin.Dense" Class="flex-grow-1 compact-field" Clearable />
                     <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SearchBuildingsAsync" Disabled="@_searchingBuildings" StartIcon="@Icons.Material.Filled.Search">
                         @(_searchingBuildings ? "Searching..." : "Search")
                     </MudButton>
@@ -70,14 +71,14 @@
                     @if (_existingOpenIncident is not null)
                     {
                         <MudAlert Severity="Severity.Warning">
-                            An open incident already exists for this building (<strong>@_existingOpenIncident.Id</strong>, Status: @_existingOpenIncident.Status).
+                            An open incident already exists for this building (<strong>@IncidentDisplayFormatter.MaskId(_existingOpenIncident.Id)</strong>, Status: @_existingOpenIncident.Status).
                             Continuing will associate the new activity with this existing incident.
                         </MudAlert>
                     }
                     else
                     {
                         <MudAlert Severity="Severity.Success">
-                            No open incident found. A new incident (ID: <code>@_generatedIncidentId</code>) will be created upon saving.
+                            No open incident found. A new incident (ID: <code>@IncidentDisplayFormatter.MaskId(_generatedIncidentId)</code>) will be created upon saving.
                         </MudAlert>
                     }
                 }
@@ -85,7 +86,7 @@
         }
         else if (_step == 2)
         {
-            <MudStack Spacing="3">
+            <MudStack Spacing="1">
                 <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
                     <MudText Typo="Typo.subtitle1">Activity Detail Groups (@_detailGroups.Count)</MudText>
                     <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AddDetailGroup">
@@ -93,7 +94,7 @@
                     </MudButton>
                 </MudStack>
                 <MudPaper Outlined="true" Class="pa-3">
-                    <MudText><strong>Incident ID:</strong> @(_existingOpenIncident?.Id ?? _generatedIncidentId)</MudText>
+                    <MudText><strong>Incident ID:</strong> @IncidentDisplayFormatter.MaskId(_existingOpenIncident?.Id ?? _generatedIncidentId)</MudText>
                     <MudText><strong>Building:</strong> @FormatBuildingAddress(_selectedBuilding)</MudText>
                 </MudPaper>
 
@@ -114,7 +115,7 @@
                             </CardHeaderActions>
                         </MudCardHeader>
                         <MudCardContent>
-                            <MudGrid>
+                            <MudGrid Spacing="1" Class="compact-form">
                                 <MudItem xs="12">
                                     <MudText Typo="Typo.subtitle2" Class="mb-1">NFIRS Series</MudText>
                                     @if (_nfirsSeries.Count > 0)
@@ -141,8 +142,9 @@
                                                Placeholder="Select Incident Type"
                                                Value="group.SelectedNfirsTypeId"
                                                ValueChanged="(value) => OnNfirsTypeChanged(group, value)"
-                                               Variant="Variant.Outlined"
-                                               Class="mt-2"
+                                                Variant="Variant.Text"
+                                                Margin="Margin.Dense"
+                                                Class="compact-field"
                                                Disabled="@(!_nfirsLoaded || GetTypesForSeries(group.SelectedSeriesId).Count == 0)">
                                         @foreach (var type in GetTypesForSeries(group.SelectedSeriesId))
                                         {
@@ -160,7 +162,8 @@
                                                Label="Floor"
                                                Value="group.FloorId"
                                                ValueChanged="(val) => OnFloorChangedAsync(group, val)"
-                                               Variant="Variant.Outlined"
+                                                Variant="Variant.Text"
+                                                Margin="Margin.Dense"
                                                Clearable>
                                         @foreach (var floor in _floors.OrderBy(f => f.FloorNumber))
                                         {
@@ -173,7 +176,8 @@
                                     <MudSelect T="string"
                                                Label="Room / Area"
                                                @bind-Value="group.RoomId"
-                                               Variant="Variant.Outlined"
+                                                Variant="Variant.Text"
+                                                Margin="Margin.Dense"
                                                Disabled="@string.IsNullOrWhiteSpace(group.FloorId)"
                                                Clearable>
                                         @foreach (var room in group.AvailableRooms
@@ -188,14 +192,14 @@
                                 </MudItem>
 
                                 <MudItem xs="12" sm="6">
-                                    <MudSelect T="string" Label="Area Status" @bind-Value="group.AreaStatus" Variant="Variant.Outlined">
+                                    <MudSelect T="string" Label="Area Status" @bind-Value="group.AreaStatus" Variant="Variant.Text" Margin="Margin.Dense">
                                         <MudSelectItem Value="@("Open")">Open</MudSelectItem>
                                         <MudSelectItem Value="@("Closed")">Closed</MudSelectItem>
                                     </MudSelect>
                                 </MudItem>
 
                                 <MudItem xs="12">
-                                    <MudTextField @bind-Value="group.Comment" Label="Comment (Optional)" Lines="3" Variant="Variant.Outlined" />
+                                    <MudTextField @bind-Value="group.Comment" Label="Comment (Optional)" Lines="3" Variant="Variant.Text" Margin="Margin.Dense" />
                                 </MudItem>
                             </MudGrid>
                         </MudCardContent>
@@ -205,11 +209,11 @@
         }
         else if (_step == 3)
         {
-            <MudStack Spacing="2">
+            <MudStack Spacing="1">
                 <MudText Typo="Typo.h6">Review &amp; Confirmation</MudText>
                 <MudPaper Outlined Class="pa-3">
                     <MudText><strong>Building:</strong> @(_selectedBuilding?.Address ?? "-") (@_selectedBuilding?.City, @_selectedBuilding?.Zip)</MudText>
-                    <MudText><strong>Incident:</strong> @(_existingOpenIncident is not null ? $"Existing ({_existingOpenIncident.Id})" : $"New ({_generatedIncidentId})")</MudText>
+                     <MudText><strong>Incident:</strong> @(_existingOpenIncident is not null ? $"Existing ({IncidentDisplayFormatter.MaskId(_existingOpenIncident.Id)})" : $"New ({IncidentDisplayFormatter.MaskId(_generatedIncidentId)})")</MudText>
                     <MudText><strong>Authenticated User:</strong> @(_currentUserAccountId ?? "Unknown")</MudText>
                     <MudText><strong>Detail Groups:</strong> @_detailGroups.Count</MudText>
                 </MudPaper>

@@ -221,7 +221,7 @@ namespace BlazorApp.Web.Components.Pages.IncidentManagement
             _showWizard = false;
             _pendingDataRefresh = false;
             _error = null;
-            Snackbar.Add($"Activity {result.Activity.Id} saved for incident {result.Incident.Id}.", Severity.Success);
+            Snackbar.Add($"Activity {IncidentDisplayFormatter.MaskId(result.Activity.Id)} saved for incident {IncidentDisplayFormatter.MaskId(result.Incident.Id)}.", Severity.Success);
             await LoadIncidentsAsync();
         }
         private Task OpenDetailsAsync(IncidentCatalogItemDto item)

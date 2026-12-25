@@ -1,4 +1,12 @@
 <MudPaper Class="mt-4" Elevation="1">
+    <MudExpansionPanels Class="px-2 pt-2" Elevation="0">
+        <MudExpansionPanel Text="Filters" Expanded="false">
+            <ChildContent>
+                <IncidentSearchPanel Model="SearchModel" OnSearch="OnSearch" />
+            </ChildContent>
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+
     <MudStack Row Justify="Justify.FlexEnd" Class="pa-2">
         <MudMenu Icon="@Icons.Material.Filled.ViewColumn" Label="Columns">
             <MudMenuItem><MudCheckBox @bind-Value="_showDetected" Label="Detected" /></MudMenuItem>
@@ -26,8 +34,8 @@
                  Dense
                  SortMode="SortMode.Single"
                  Sortable="true"
-                 Filterable="true"
-                 ShowFilterIcons="true"
+                 Filterable="false"
+                 ShowFilterIcons="false"
                  RowStyleFunc="RowStyleFunc">
         <Columns>
             <TemplateColumn T="IncidentCatalogItemDto" Title="" Sortable="false" Filterable="false">
@@ -44,10 +52,10 @@
             }
             @if (_showNfirs)
             {
-                <TemplateColumn T="IncidentCatalogItemDto" Title="NFIRS Series Code" Sortable="true" Filterable="true">
+                <TemplateColumn T="IncidentCatalogItemDto" Title="NFIRS Code" Sortable="true" Filterable="true">
                     <CellTemplate>@(context.Item.NfirsSeriesCode ?? "N/A")</CellTemplate>
                 </TemplateColumn>
-                <TemplateColumn T="IncidentCatalogItemDto" Title="NFIRS Series Name" Sortable="true" Filterable="true">
+                <TemplateColumn T="IncidentCatalogItemDto" Title="NFIRS Name" Sortable="true" Filterable="true">
                     <CellTemplate>@(context.Item.NfirsSeriesName ?? "N/A")</CellTemplate>
                 </TemplateColumn>
             }
@@ -60,7 +68,7 @@
                     <MudChip T="string" Color="@StatusColor(context.Item.Incident.Status)" Size="Size.Small">@context.Item.Incident.Status</MudChip>
                 </CellTemplate>
             </TemplateColumn>
-                <TemplateColumn T="IncidentCatalogItemDto" Title="" Sortable="false" Filterable="false">
+            <TemplateColumn T="IncidentCatalogItemDto" Title="" Sortable="false" Filterable="false" CellStyle="white-space: nowrap; width: 1%;">
                 <CellTemplate>
                     <MudTooltip Text="Add Activity">
                         <MudIconButton Icon="@Icons.Material.Filled.AddCircleOutline"
@@ -68,12 +76,23 @@
                                        Size="Size.Small"
                                        OnClick="@(() => AddActivityAsync(context.Item))" />
                     </MudTooltip>
+
+                    <MudTooltip Text="Open Details">
                     <MudIconButton Icon="@Icons.Material.Filled.OpenInNew"
                                    Color="Color.Primary"
+                                   Size="Size.Small"
                                    OnClick="@(() => SelectIncidentAsync(context.Item))" />
+                    </MudTooltip>
+
+                    <MudTooltip Text="Live Scene">
                     <MudIconButton Icon="@Icons.Material.Filled.Visibility"
                                    Color="Color.Secondary"
+                                   Size="Size.Small"
                                    OnClick="@(() => OpenLiveSceneAsync(context.Item))" />
+                    </MudTooltip>
+
+
+
                 </CellTemplate>
             </TemplateColumn>
         </Columns>
@@ -129,6 +148,8 @@
 @code {
     [Parameter] public Func<GridState<IncidentCatalogItemDto>, CancellationToken, Task<GridData<IncidentCatalogItemDto>>>? ServerData { get; set; }
     [Parameter] public IReadOnlyList<IncidentCatalogItemDto> Items { get; set; } = [];
+    [Parameter, EditorRequired] public IncidentSearchViewModel SearchModel { get; set; } = new();
+    [Parameter] public EventCallback OnSearch { get; set; }
     [Parameter] public EventCallback<IncidentCatalogItemDto> OnSelected { get; set; }
     [Parameter] public EventCallback<IncidentCatalogItemDto> OnAddActivity { get; set; }
     [Parameter] public EventCallback<IncidentCatalogItemDto> OnOpenLiveScene { get; set; }
@@ -166,7 +187,7 @@
     private string ExportHref =>
         "data:text/csv;charset=utf-8," + Uri.EscapeDataString(
             "Incident,Status,Detected\n" + string.Join("\n", Items.Select(x =>
-                $"{x.Incident.Id},{x.Incident.Status},{x.Incident.DetectedAt:O}")));
+                $"{IncidentDisplayFormatter.MaskId(x.Incident.Id)},{x.Incident.Status},{x.Incident.DetectedAt:O}")));
 
     private static Color StatusColor(string? status) => status?.ToLowerInvariant() switch
     {

@@ -1,5 +1,3 @@
-using System;
-
 namespace BlazorApp.Web.State;
 
 public sealed record NavigationContextSnapshot

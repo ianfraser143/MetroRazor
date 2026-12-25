@@ -14,20 +14,6 @@
         <MudText Typo="Typo.h4">Incident Management</MudText>
         <div class="d-flex gap-2">
 
-            <MudTooltip Text="@(_showSearchPanel ? "Hide Search" : "Show Search")"
-                        Placement="Placement.Top"
-                        Arrow="true">
-                <MudToggleIconButton Toggled="_showSearchPanel"
-                                     ToggledChanged="ToggleSearchPanel"
-                                     Icon="@Icons.Material.Filled.Search"
-                                     ToggledIcon="@Icons.Material.Filled.SearchOff"
-                                     Color="Color.Secondary"
-                                     ToggledColor="Color.Primary"
-                                     Size="Size.Small" />
-            </MudTooltip>
-
-
-
             <MudButton Variant="Variant.Outlined" Color="Color.Secondary" StartIcon="@Icons.Material.Filled.Visibility" OnClick="OpenLiveSceneOverviewAsync" Size="Size.Small">Live Scene</MudButton>
             <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenWizard" Size="Size.Small">New Incident</MudButton>
 
@@ -39,10 +25,6 @@
             }
         </div>
     </MudStack>
-    @if (_showSearchPanel)
-    {
-        <IncidentSearchPanel Model="_search" OnSearch="LoadIncidentsAsync" />
-    }
     @if (!string.IsNullOrWhiteSpace(_error))
     {
         <MudAlert Severity="Severity.Error">@_error</MudAlert>
@@ -95,6 +77,8 @@
     else
     {
         <IncidentGrid Items="_items"
+                      SearchModel="_search"
+                      OnSearch="LoadIncidentsAsync"
                       ServerData="LoadGridDataAsync"
                       @ref="_incidentGrid"
                       OnSelected="OpenDetailsAsync"
@@ -102,10 +86,4 @@
                       OnOpenLiveScene="OpenLiveSceneAsync" />
     }
 </MudContainer>
-
-@code {
-    private bool _showSearchPanel = false;
-    private void ToggleSearchPanel(bool value) => _showSearchPanel = value;
-}
-
 

@@ -24,7 +24,7 @@
 
 <PageTitle>Live Scene</PageTitle>
 
-<MudContainer MaxWidth="MaxWidth.False" Class="live-scene pa-3">
+<MudContainer MaxWidth="MaxWidth.False" Class="live-scene compact-form pa-3">
     <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-2">
         <MudStack Row AlignItems="AlignItems.Center" Spacing="1">
             <MudIcon Icon="@Icons.Material.Filled.Visibility" Color="Color.Primary" />
@@ -58,35 +58,35 @@
             <section class="live-scene-main">
                 <MudPaper Class="live-scene-panel pa-2" Outlined>
                     <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="1">
-                        <MudAutocomplete T="LiveSceneBuildingOptionDto" Label="Building" Dense Variant="Variant.Outlined" Clearable
+                        <MudAutocomplete T="LiveSceneBuildingOptionDto" Label="Building" Dense Margin="Margin.Dense" Variant="Variant.Text" Clearable
                                          Value="@_selectedBuildingOption" ValueChanged="SelectBuildingAsync" SearchFunc="SearchBuildingsAsync"
                                          ToStringFunc="@(x => x?.DisplayName ?? string.Empty)" Class="live-scene-building" />
                         @if (_summary is not null)
                         {
-                            <MudSelect T="string" Label="Floor" Dense Variant="Variant.Outlined" Clearable Value="@_floorId" ValueChanged="SelectFloorAsync" Class="live-scene-filter live-scene-status-select" Style="@Colors.StatusVariables(SelectedFloorStatus)">
+                            <MudSelect T="string" Label="Floor" Dense Margin="Margin.Dense" Variant="Variant.Text" Clearable Value="@_floorId" ValueChanged="SelectFloorAsync" Class="live-scene-filter live-scene-status-select" Style="@Colors.StatusVariables(SelectedFloorStatus)">
                                 @foreach (var floor in _summary.Floors)
                                 {
                                     <MudSelectItem Value="@floor.Id" Class="live-scene-status-item" Style="@Colors.StatusStyle(floor.Status)">Floor @floor.FloorNumber</MudSelectItem>
                                 }
                             </MudSelect>
-                            <MudSelect T="string" Label="Room" Dense Variant="Variant.Outlined" Clearable Value="@_roomId" ValueChanged="SelectRoomAsync" Class="live-scene-filter live-scene-status-select" Style="@Colors.StatusVariables(SelectedRoomStatus)" Disabled="@string.IsNullOrWhiteSpace(_floorId)">
+                            <MudSelect T="string" Label="Room" Dense Margin="Margin.Dense" Variant="Variant.Text" Clearable Value="@_roomId" ValueChanged="SelectRoomAsync" Class="live-scene-filter live-scene-status-select" Style="@Colors.StatusVariables(SelectedRoomStatus)" Disabled="@string.IsNullOrWhiteSpace(_floorId)">
                                 @foreach (var room in FilteredRooms)
                                 {
                                     <MudSelectItem Value="@room.Id" Class="live-scene-status-item" Style="@Colors.StatusStyle(room.Status)">@room.Name</MudSelectItem>
                                 }
                             </MudSelect>
-                            <MudSelect T="string" Label="Activity type" Dense Variant="Variant.Outlined" MultiSelection="true" SelectedValues="@_activityTypes" SelectedValuesChanged="OnActivityTypesChanged" Class="live-scene-filter">
+                            <MudSelect T="string" Label="Activity type" Dense Margin="Margin.Dense" Variant="Variant.Text" MultiSelection="true" SelectedValues="@_activityTypes" SelectedValuesChanged="OnActivityTypesChanged" Class="live-scene-filter">
                                 @foreach (var type in ActivityTypes) { <MudSelectItem T="string" Value="@type">@type</MudSelectItem> }
                             </MudSelect>
-                            <MudSelect T="string" Label="Status" Dense Variant="Variant.Outlined" MultiSelection="true" SelectedValues="@_statuses" SelectedValuesChanged="OnStatusesChanged" Class="live-scene-filter">
+                            <MudSelect T="string" Label="Status" Dense Margin="Margin.Dense" Variant="Variant.Text" MultiSelection="true" SelectedValues="@_statuses" SelectedValuesChanged="OnStatusesChanged" Class="live-scene-filter">
                                 @foreach (var status in Statuses) { <MudSelectItem T="string" Value="@status">@status</MudSelectItem> }
                             </MudSelect>
-                            <MudSelect T="int?" Label="Alarm" Dense Variant="Variant.Outlined" Clearable Value="@_alarmLevel" ValueChanged="SetAlarmLevel" Class="live-scene-filter">
+                            <MudSelect T="int?" Label="Alarm" Dense Margin="Margin.Dense" Variant="Variant.Text" Clearable Value="@_alarmLevel" ValueChanged="SetAlarmLevel" Class="live-scene-filter">
                                 <MudSelectItem T="int?" Value="@((int?)1)">1</MudSelectItem>
                                 <MudSelectItem T="int?" Value="@((int?)2)">2</MudSelectItem>
                                 <MudSelectItem T="int?" Value="@((int?)3)">3</MudSelectItem>
                             </MudSelect>
-                            <MudSelect T="string" Label="Sort" Dense Variant="Variant.Outlined" Value="@_sort" ValueChanged="SetSort" Class="live-scene-filter">
+                            <MudSelect T="string" Label="Sort" Dense Margin="Margin.Dense" Variant="Variant.Text" Value="@_sort" ValueChanged="SetSort" Class="live-scene-filter">
                                 <MudSelectItem Value="@("newest")">Newest</MudSelectItem>
                                 <MudSelectItem Value="@("oldest")">Oldest</MudSelectItem>
                                 <MudSelectItem Value="@("type")">Activity type</MudSelectItem>
@@ -224,7 +224,7 @@
                         <MudText Typo="Typo.caption">Selected activity</MudText>
                         <MudText Typo="Typo.body2"><b>@_selectedActivity.ActivityType</b> · @_selectedActivity.Status</MudText>
                         <MudText Typo="Typo.body2">@_selectedActivity.Description</MudText>
-                        <MudText Typo="Typo.caption">Incident @_selectedActivity.IncidentId · Room @_selectedActivity.RoomId</MudText>
+                        <MudText Typo="Typo.caption">Incident @IncidentDisplayFormatter.MaskId(_selectedActivity.IncidentId) · Room @IncidentDisplayFormatter.MaskId(_selectedActivity.RoomId)</MudText>
                     }
                     else if (_selectedRoom is not null)
                     {
@@ -553,7 +553,7 @@
     }
 
     private Task CloseWizardAsync() { _showWizard = false; return Task.CompletedTask; }
-    private async Task ActivityCreatedAsync(IncidentWizardResult result) { _showWizard = false; Snackbar.Add($"Activity {result.Activity.Id} saved.", Severity.Success); await RefreshAsync(); }
+    private async Task ActivityCreatedAsync(IncidentWizardResult result) { _showWizard = false; Snackbar.Add($"Activity {IncidentDisplayFormatter.MaskId(result.Activity.Id)} saved.", Severity.Success); await RefreshAsync(); }
     private void ClearError() => _error = null;
     private static string FormatTimestamp(DateTime? value) => value?.ToLocalTime().ToString("g") ?? "Unknown time";
 
