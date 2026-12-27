@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://w3.org"
+     xmlns:xlink="http://w3.org"
+     viewBox="0 0 400 950"
+     width="400"
+     height="950">
+
+	<defs>
+		<style>
+			.floor-zone {
+			fill: transparent;
+			stroke: rgba(255, 255, 255, 0.25);
+			stroke-width: 1;
+			transition: fill 0.15s ease;
+			cursor: pointer;
+			}
+			.floor-zone:hover {
+			fill: rgba(0, 150, 255, 0.35);
+			}
+			.floor-4 {
+			fill: rgba(255, 165, 0, 0.55);
+			stroke: #ff8c00;
+			stroke-width: 2;
+			}
+			.floor-4:hover {
+			fill: rgba(255, 140, 0, 0.75);
+			}
+			.label {
+			font-family: Arial, sans-serif;
+			font-size: 10px;
+			fill: #ffffff;
+			pointer-events: none;
+			}
+		</style>
+	</defs>
+
+	<!-- Sky Background -->
+	<rect width="400" height="950" fill="#1e293b" />
+
+	<!-- Optional: Embed the downloaded raster image here and align coordinates -->
+	<!-- <image href="1-embarcadero.png" x="0" y="0" width="400" height="950" /> -->
+
+	<!-- Building Silhouette Base (45 Floors: y=40 to y=940, 20px per floor) -->
+	<rect x="110" y="40" width="180" height="900" fill="#475569" stroke="#94a3b8" stroke-width="2" />
+
+	<!-- Clickable Floors (Top to Bottom: Floor 45 down to Floor 1) -->
+	<g id="floors">
+		<a xlink:href="#floor-45">
+			<rect class="floor-zone" x="110" y="40" width="180" height="20"/>
+			<text class="label" x="116" y="54">45</text>
+		</a>
+		<a xlink:href="#floor-44">
+			<rect class="floor-zone" x="110" y="60" width="180" height="20"/>
+			<text class="label" x="116" y="74">44</text>
+		</a>
+		<a xlink:href="#floor-43">
+			<rect class="floor-zone" x="110" y="80" width="180" height="20"/>
+			<text class="label" x="116" y="94">43</text>
+		</a>
+		<a xlink:href="#floor-42">
+			<rect class="floor-zone" x="110" y="100" width="180" height="20"/>
+			<text class="label" x="116" y="114">42</text>
+		</a>
+		<a xlink:href="#floor-41">
+			<rect class="floor-zone" x="110" y="120" width="180" height="20"/>
+			<text class="label" x="116" y="134">41</text>
+		</a>
+		<a xlink:href="#floor-40">
+			<rect class="floor-zone" x="110" y="140" width="180" height="20"/>
+			<text class="label" x="116" y="154">40</text>
+		</a>
+		<a xlink:href="#floor-39">
+			<rect class="floor-zone" x="110" y="160" width="180" height="20"/>
+			<text class="label" x="116" y="174">39</text>
+		</a>
+		<a xlink:href="#floor-38">
+			<rect class="floor-zone" x="110" y="180" width="180" height="20"/>
+			<text class="label" x="116" y="194">38</text>
+		</a>
+		<a xlink:href="#floor-37">
+			<rect class="floor-zone" x="110" y="200" width="180" height="20"/>
+			<text class="label" x="116" y="214">37</text>
+		</a>
+		<a xlink:href="#floor-36">
+			<rect class="floor-zone" x="110" y="220" width="180" height="20"/>
+			<text class="label" x="116" y="234">36</text>
+		</a>
+		<a xlink:href="#floor-35">
+			<rect class="floor-zone" x="110" y="240" width="180" height="20"/>
+			<text class="label" x="116" y="254">35</text>
+		</a>
+		<a xlink:href="#floor-34">
+			<rect class="floor-zone" x="110" y="260" width="180" height="20"/>
+			<text class="label" x="116" y="274">34</text>
+		</a>
+		<a xlink:href="#floor-33">
+			<rect class="floor-zone" x="110" y="280" width="180" height="20"/>
+			<text class="label" x="116" y="294">33</text>
+		</a>
+		<a xlink:href="#floor-32">
+			<rect class="floor-zone" x="110" y="300" width="180" height="20"/>
+			<text class="label" x="116" y="314">32</text>
+		</a>
+		<a xlink:href="#floor-31">
+			<rect class="floor-zone" x="110" y="320" width="180" height="20"/>
+			<text class="label" x="116" y="334">31</text>
+		</a>
+		<a xlink:href="#floor-30">
+			<rect class="floor-zone" x="110" y="340" width="180" height="20"/>
+			<text class="label" x="116" y="354">30</text>
+		</a>
+		<a xlink:href="#floor-29">
+			<rect class="floor-zone" x="110" y="360" width="180" height="20"/>
+			<text class="label" x="116" y="374">29</text>
+		</a>
+		<a xlink:href="#floor-28">
+			<rect class="floor-zone" x="110" y="380" width="180" height="20"/>
+			<text class="label" x="116" y="394">28</text>
+		</a>
+		<a xlink:href="#floor-27">
+			<rect class="floor-zone" x="110" y="400" width="180" height="20"/>
+			<text class="label" x="116" y="414">27</text>
+		</a>
+		<a xlink:href="#floor-26">
+			<rect class="floor-zone" x="110" y="420" width="180" height="20"/>
+			<text class="label" x="116" y="434">26</text>
+		</a>
+		<a xlink:href="#floor-25">
+			<rect class="floor-zone" x="110" y="440" width="180" height="20"/>
+			<text class="label" x="116" y="454">25</text>
+		</a>
+		<a xlink:href="#floor-24">
+			<rect class="floor-zone" x="110" y="460" width="180" height="20"/>
+			<text class="label" x="116" y="474">24</text>
+		</a>
+		<a xlink:href="#floor-23">
+			<rect class="floor-zone" x="110" y="480" width="180" height="20"/>
+			<text class="label" x="116" y="494">23</text>
+		</a>
+		<a xlink:href="#floor-22">
+			<rect class="floor-zone" x="110" y="500" width="180" height="20"/>
+			<text class="label" x="116" y="514">22</text>
+		</a>
+		<a xlink:href="#floor-21">
+			<rect class="floor-zone" x="110" y="520" width="180" height="20"/>
+			<text class="label" x="116" y="534">21</text>
+		</a>
+		<a xlink:href="#floor-20">
+			<rect class="floor-zone" x="110" y="540" width="180" height="20"/>
+			<text class="label" x="116" y="554">20</text>
+		</a>
+		<a xlink:href="#floor-19">
+			<rect class="floor-zone" x="110" y="560" width="180" height="20"/>
+			<text class="label" x="116" y="574">19</text>
+		</a>
+		<a xlink:href="#floor-18">
+			<rect class="floor-zone" x="110" y="580" width="180" height="20"/>
+			<text class="label" x="116" y="594">18</text>
+		</a>
+		<a xlink:href="#floor-17">
+			<rect class="floor-zone" x="110" y="600" width="180" height="20"/>
+			<text class="label" x="116" y="614">17</text>
+		</a>
+		<a xlink:href="#floor-16">
+			<rect class="floor-zone" x="110" y="620" width="180" height="20"/>
+			<text class="label" x="116" y="634">16</text>
+		</a>
+		<a xlink:href="#floor-15">
+			<rect class="floor-zone" x="110" y="640" width="180" height="20"/>
+			<text class="label" x="116" y="654">15</text>
+		</a>
+		<a xlink:href="#floor-14">
+			<rect class="floor-zone" x="110" y="660" width="180" height="20"/>
+			<text class="label" x="116" y="674">14</text>
+		</a>
+		<a xlink:href="#floor-13">
+			<rect class="floor-zone" x="110" y="680" width="180" height="20"/>
+			<text class="label" x="116" y="694">13</text>
+		</a>
+		<a xlink:href="#floor-12">
+			<rect class="floor-zone" x="110" y="700" width="180" height="20"/>
+			<text class="label" x="116" y="714">12</text>
+		</a>
+		<a xlink:href="#floor-11">
+			<rect class="floor-zone" x="110" y="720" width="180" height="20"/>
+			<text class="label" x="116" y="734">11</text>
+		</a>
+		<a xlink:href="#floor-10">
+			<rect class="floor-zone" x="110" y="740" width="180" height="20"/>
+			<text class="label" x="116" y="754">10</text>
+		</a>
+		<a xlink:href="#floor-9">
+			<rect class="floor-zone" x="110" y="760" width="180" height="20"/>
+			<text class="label" x="116" y="774">9</text>
+		</a>
+		<a xlink:href="#floor-8">
+			<rect class="floor-zone" x="110" y="780" width="180" height="20"/>
+			<text class="label" x="116" y="794">8</text>
+		</a>
+		<a xlink:href="#floor-7">
+			<rect class="floor-zone" x="110" y="800" width="180" height="20"/>
+			<text class="label" x="116" y="814">7</text>
+		</a>
+		<a xlink:href="#floor-6">
+			<rect class="floor-zone" x="110" y="820" width="180" height="20"/>
+			<text class="label" x="116" y="834">6</text>
+		</a>
+		<a xlink:href="#floor-5">
+			<rect class="floor-zone" x="110" y="840" width="180" height="20"/>
+			<text class="label" x="116" y="854">5</text>
+		</a>
+
+		<!-- Highlighted 4th Floor -->
+		<a xlink:href="#floor-4">
+			<rect class="floor-zone floor-4" x="110" y="860" width="180" height="20"/>
+			<text class="label" x="116" y="874" font-weight="bold">4 (Highlighted)</text>
+		</a>
+
+		<a xlink:href="#floor-3">
+			<rect class="floor-zone" x="110" y="880" width="180" height="20"/>
+			<text class="label" x="116" y="894">3 (Promenade)</text>
+		</a>
+		<a xlink:href="#floor-2">
+			<rect class="floor-zone" x="110" y="900" width="180" height="20"/>
+			<text class="label" x="116" y="914">2 (Lobby)</text>
+		</a>
+		<a xlink:href="#floor-1">
+			<rect class="floor-zone" x="110" y="920" width="180" height="20"/>
+			<text class="label" x="116" y="934">1 (Street Level)</text>
+		</a>
+	</g>
+</svg>

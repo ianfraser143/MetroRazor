@@ -70,6 +70,8 @@ public sealed class NavigationContextService
                     return false;
                 }
 
+                ValidateContextIdentifiers(stored.Context);
+
                 if (!_state.HasContext)
                     _state.SetNavigationContext(stored.Context);
 
@@ -79,6 +81,13 @@ public sealed class NavigationContextService
             catch (JsonException ex)
             {
                 _logger.LogWarning(ex, "Navigation context storage was invalid and has been cleared.");
+                await ClearStorageAsync();
+                _restored = true;
+                return false;
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogWarning(ex, "Navigation context storage contained invalid identifiers and has been cleared.");
                 await ClearStorageAsync();
                 _restored = true;
                 return false;
@@ -155,6 +164,38 @@ public sealed class NavigationContextService
             FloorId = ValidateOptionalId(floorId, nameof(floorId)),
             RoomId = ValidateOptionalId(roomId, nameof(roomId))
         }, "/incident-management/live-scene", cancellationToken);
+
+    public Task NavigateToSceneExplorerAsync(
+        string? buildingId = null,
+        string? floorId = null,
+        string? roomId = null,
+        string? tenantId = null,
+        string? incidentId = null,
+        string? activityId = null,
+        string? nfirsId = null,
+        CancellationToken cancellationToken = default) =>
+        NavigateAsync(new NavigationContextSnapshot
+        {
+            BuildingId = ValidateOptionalId(buildingId, nameof(buildingId)),
+            FloorId = ValidateOptionalId(floorId, nameof(floorId)),
+            RoomId = ValidateOptionalId(roomId, nameof(roomId)),
+            TenantId = ValidateOptionalId(tenantId, nameof(tenantId)),
+            IncidentId = ValidateOptionalId(incidentId, nameof(incidentId)),
+            ActivityId = ValidateOptionalId(activityId, nameof(activityId)),
+            NfirsId = ValidateOptionalId(nfirsId, nameof(nfirsId))
+        }, "/incident-management/scene-explorer", cancellationToken);
+
+    public Task NavigateToIncidentNfirsAsync(
+        string incidentId,
+        string? buildingId,
+        string nfirsId,
+        CancellationToken cancellationToken = default) =>
+        NavigateAsync(new NavigationContextSnapshot
+        {
+            IncidentId = ValidateId(incidentId, nameof(incidentId)),
+            BuildingId = ValidateOptionalId(buildingId, nameof(buildingId)),
+            NfirsId = ValidateId(nfirsId, nameof(nfirsId))
+        }, "/incident-management/incidents", cancellationToken);
 
     public Task NavigateToBuildingAsync(string buildingId, CancellationToken cancellationToken = default) =>
         NavigateAsync(new NavigationContextSnapshot { BuildingId = ValidateId(buildingId, nameof(buildingId)) }, "/dms/buildings", cancellationToken);
@@ -248,6 +289,7 @@ public sealed class NavigationContextService
         ValidateOptionalId(context.RoomId, nameof(context.RoomId));
         ValidateOptionalId(context.ActivityId, nameof(context.ActivityId));
         ValidateOptionalId(context.TenantId, nameof(context.TenantId));
+        ValidateOptionalId(context.NfirsId, nameof(context.NfirsId));
     }
 
     private sealed record StoredNavigationContext

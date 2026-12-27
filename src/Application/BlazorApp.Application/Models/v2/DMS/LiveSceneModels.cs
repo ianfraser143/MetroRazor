@@ -106,6 +106,7 @@ public sealed class LiveSceneActivityDto
     public string? FloorId { get; init; }
     public string? RoomId { get; init; }
     public string ActivityType { get; init; } = "Other";
+    public IReadOnlyList<string> NfirsIds { get; init; } = [];
     public IReadOnlyList<string> NfirsCodes { get; init; } = [];
     public string? NfirsDescription { get; init; }
     public int? AlarmLevel { get; init; }

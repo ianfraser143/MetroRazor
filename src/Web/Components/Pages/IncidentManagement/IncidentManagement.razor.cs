@@ -237,6 +237,11 @@ namespace BlazorApp.Web.Components.Pages.IncidentManagement
             return NavigationContext.NavigateToLiveSceneAsync();
         }
 
+        private Task OpenSceneExplorerAsync()
+        {
+            return NavigationContext.NavigateToSceneExplorerAsync();
+        }
+
         private Task OpenLiveSceneAsync(IncidentCatalogItemDto item)
         {
             var incidentId = item.Incident.Id;

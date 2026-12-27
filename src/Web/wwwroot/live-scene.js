@@ -1,7 +1,16 @@
 window.liveScene = (() => {
     const state = new WeakMap();
 
+    function resolveHost(host) {
+        if (host && typeof host.querySelector === 'function') return host;
+        if (typeof host === 'string') return document.querySelector(host);
+        if (host && typeof host.id === 'string' && host.id) return document.getElementById(host.id);
+        return document.querySelector('.live-scene-svg-frame');
+    }
+
     function get(host) {
+        host = resolveHost(host);
+        if (!host) return null;
         let value = state.get(host);
         if (!value) {
             value = { scale: 1, x: 0, y: 0, dotNet: null, cleanup: [] };
@@ -10,15 +19,21 @@ window.liveScene = (() => {
         return value;
     }
 
-    function svg(host) { return host?.querySelector('svg'); }
+    function svg(host) {
+        host = resolveHost(host);
+        return host?.querySelector('svg');
+    }
 
     function transform(host) {
+        host = resolveHost(host);
         const value = get(host);
+        if (!value) return;
         const root = svg(host);
         if (root) root.style.transform = `translate(${value.x}px, ${value.y}px) scale(${value.scale})`;
     }
 
     function attach(host, dotNet) {
+        host = resolveHost(host);
         if (!host) return;
         dispose(host);
         const value = get(host);
@@ -52,6 +67,7 @@ window.liveScene = (() => {
     }
 
     function applyStates(host, rooms) {
+        host = resolveHost(host);
         if (!host) return;
         const byId = new Map((rooms || []).map(room => [room.svgElementId, room]));
         host.querySelectorAll('[id]').forEach(element => {
@@ -67,14 +83,27 @@ window.liveScene = (() => {
     }
 
     function zoom(host, factor) {
+        host = resolveHost(host);
         const value = get(host);
+        if (!value) return;
         value.scale = Math.max(0.35, Math.min(6, value.scale * factor));
         transform(host);
     }
 
-    function reset(host) { const value = get(host); value.scale = 1; value.x = 0; value.y = 0; transform(host); }
+    function reset(host) {
+        host = resolveHost(host);
+        const value = get(host);
+        if (!value) return;
+        value.scale = 1; value.x = 0; value.y = 0; transform(host);
+    }
     function fit(host) { reset(host); }
-    function dispose(host) { const value = state.get(host); if (!value) return; value.cleanup.splice(0).forEach(cleanup => cleanup()); state.delete(host); }
+    function dispose(host) {
+        host = resolveHost(host);
+        if (!host) return;
+        const value = state.get(host);
+        if (!value) return;
+        value.cleanup.splice(0).forEach(cleanup => cleanup()); state.delete(host);
+    }
 
     return { attach, applyStates, zoom, reset, fit, dispose };
 })();

@@ -1,0 +1,33 @@
+<MudGrid Spacing="2" Class="mb-3">
+    <MudItem xs="12" sm="6" lg="3">
+        <MudPaper Class="pa-3" Elevation="1">
+            <MudText Typo="Typo.caption" Class="text-uppercase">Total Records</MudText>
+            <MudText Typo="Typo.h5" Class="mb-0">@TotalRecords</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" lg="3">
+        <MudPaper Class="pa-3" Elevation="1">
+            <MudText Typo="Typo.caption" Class="text-uppercase">Active</MudText>
+            <MudText Typo="Typo.h5" Color="Color.Success" Class="mb-0">@ActiveRecords</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" lg="3">
+        <MudPaper Class="pa-3" Elevation="1">
+            <MudText Typo="Typo.caption" Class="text-uppercase">Inactive</MudText>
+            <MudText Typo="Typo.h5" Color="Color.Secondary" Class="mb-0">@InactiveRecords</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" lg="3">
+        <MudPaper Class="pa-3" Elevation="1">
+            <MudText Typo="Typo.caption" Class="text-uppercase">Filtered Matches</MudText>
+            <MudText Typo="Typo.h5" Color="Color.Primary" Class="mb-0">@FilteredRecords</MudText>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    [Parameter] public int TotalRecords { get; set; }
+    [Parameter] public int ActiveRecords { get; set; }
+    [Parameter] public int InactiveRecords { get; set; }
+    [Parameter] public int FilteredRecords { get; set; }
+}

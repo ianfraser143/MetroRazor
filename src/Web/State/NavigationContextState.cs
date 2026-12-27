@@ -8,6 +8,7 @@ public sealed record NavigationContextSnapshot
     public string? RoomId { get; init; }
     public string? ActivityId { get; init; }
     public string? TenantId { get; init; }
+    public string? NfirsId { get; init; }
     public int Version { get; init; } = NavigationContextState.CurrentVersion;
 }
 
@@ -25,12 +26,14 @@ public sealed class NavigationContextState
     public string? RoomId => _context.RoomId;
     public string? ActivityId => _context.ActivityId;
     public string? TenantId => _context.TenantId;
+    public string? NfirsId => _context.NfirsId;
     public bool HasContext => _context.IncidentId is not null ||
                               _context.BuildingId is not null ||
                               _context.FloorId is not null ||
                               _context.RoomId is not null ||
                               _context.ActivityId is not null ||
-                              _context.TenantId is not null;
+                              _context.TenantId is not null ||
+                              _context.NfirsId is not null;
 
     public NavigationContextSnapshot GetNavigationContext() => _context;
 
@@ -53,6 +56,9 @@ public sealed class NavigationContextState
             IncidentId = NormalizeId(incidentId),
             ActivityId = string.Equals(_context.IncidentId, NormalizeId(incidentId), StringComparison.OrdinalIgnoreCase)
                 ? _context.ActivityId
+                : null,
+            NfirsId = string.Equals(_context.IncidentId, NormalizeId(incidentId), StringComparison.OrdinalIgnoreCase)
+                ? _context.NfirsId
                 : null
         };
         SetNavigationContext(next);
@@ -68,7 +74,8 @@ public sealed class NavigationContextState
             FloorId = string.Equals(_context.BuildingId, normalized, StringComparison.OrdinalIgnoreCase) ? _context.FloorId : null,
             RoomId = string.Equals(_context.BuildingId, normalized, StringComparison.OrdinalIgnoreCase) ? _context.RoomId : null,
             ActivityId = string.Equals(_context.BuildingId, normalized, StringComparison.OrdinalIgnoreCase) ? _context.ActivityId : null,
-            TenantId = string.Equals(_context.BuildingId, normalized, StringComparison.OrdinalIgnoreCase) ? _context.TenantId : null
+            TenantId = string.Equals(_context.BuildingId, normalized, StringComparison.OrdinalIgnoreCase) ? _context.TenantId : null,
+            NfirsId = string.Equals(_context.BuildingId, normalized, StringComparison.OrdinalIgnoreCase) ? _context.NfirsId : null
         });
     }
 
@@ -80,7 +87,8 @@ public sealed class NavigationContextState
             FloorId = normalized,
             RoomId = string.Equals(_context.FloorId, normalized, StringComparison.OrdinalIgnoreCase) ? _context.RoomId : null,
             ActivityId = string.Equals(_context.FloorId, normalized, StringComparison.OrdinalIgnoreCase) ? _context.ActivityId : null,
-            TenantId = string.Equals(_context.FloorId, normalized, StringComparison.OrdinalIgnoreCase) ? _context.TenantId : null
+            TenantId = string.Equals(_context.FloorId, normalized, StringComparison.OrdinalIgnoreCase) ? _context.TenantId : null,
+            NfirsId = string.Equals(_context.FloorId, normalized, StringComparison.OrdinalIgnoreCase) ? _context.NfirsId : null
         });
     }
 
@@ -91,26 +99,32 @@ public sealed class NavigationContextState
         {
             RoomId = normalized,
             TenantId = string.Equals(_context.RoomId, normalized, StringComparison.OrdinalIgnoreCase) ? _context.TenantId : null,
-            ActivityId = string.Equals(_context.RoomId, normalized, StringComparison.OrdinalIgnoreCase) ? _context.ActivityId : null
+            ActivityId = string.Equals(_context.RoomId, normalized, StringComparison.OrdinalIgnoreCase) ? _context.ActivityId : null,
+            NfirsId = string.Equals(_context.RoomId, normalized, StringComparison.OrdinalIgnoreCase) ? _context.NfirsId : null
         });
     }
 
     public void SetActivityContext(string? activityId)
     {
-        SetNavigationContext(_context with { ActivityId = NormalizeId(activityId) });
+        SetNavigationContext(_context with { ActivityId = NormalizeId(activityId), NfirsId = null });
     }
 
     public void SetTenantContext(string? tenantId)
     {
-        SetNavigationContext(_context with { TenantId = NormalizeId(tenantId) });
+        SetNavigationContext(_context with { TenantId = NormalizeId(tenantId), ActivityId = null, NfirsId = null });
+    }
+
+    public void SetNfirsContext(string? nfirsId)
+    {
+        SetNavigationContext(_context with { NfirsId = NormalizeId(nfirsId) });
     }
 
     public void ClearNavigationContext() => SetNavigationContext(new NavigationContextSnapshot());
 
-    public void ClearIncidentContext() => SetNavigationContext(_context with { IncidentId = null, ActivityId = null });
+    public void ClearIncidentContext() => SetNavigationContext(_context with { IncidentId = null, ActivityId = null, NfirsId = null });
     public void ClearBuildingContext() => SetNavigationContext(new NavigationContextSnapshot());
-    public void ClearFloorContext() => SetNavigationContext(_context with { FloorId = null, RoomId = null, ActivityId = null, TenantId = null });
-    public void ClearRoomContext() => SetNavigationContext(_context with { RoomId = null, ActivityId = null, TenantId = null });
+    public void ClearFloorContext() => SetNavigationContext(_context with { FloorId = null, RoomId = null, ActivityId = null, TenantId = null, NfirsId = null });
+    public void ClearRoomContext() => SetNavigationContext(_context with { RoomId = null, ActivityId = null, TenantId = null, NfirsId = null });
 
     private static NavigationContextSnapshot Normalize(NavigationContextSnapshot context)
     {
@@ -120,11 +134,16 @@ public sealed class NavigationContextState
         var roomId = NormalizeId(context.RoomId);
         var activityId = NormalizeId(context.ActivityId);
         var tenantId = NormalizeId(context.TenantId);
+        var nfirsId = NormalizeId(context.NfirsId);
 
         if (incidentId is null)
             activityId = null;
         if (buildingId is null)
+        {
+            floorId = null;
+            roomId = null;
             tenantId = null;
+        }
         if (roomId is null)
             tenantId = null;
 
@@ -136,6 +155,7 @@ public sealed class NavigationContextState
             RoomId = roomId,
             ActivityId = activityId,
             TenantId = tenantId,
+            NfirsId = nfirsId,
             Version = CurrentVersion
         };
     }

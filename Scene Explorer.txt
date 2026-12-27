@@ -1,0 +1,74 @@
+generate prompt to do the following. use the higest detail to ensure the interactivity and functionality of the 'Scene Explorer' page is fully implemented.
+
+Everything uses Mongo Ids for navigation and filtering. The 'Scene Explorer' page is designed to provide a comprehensive view of building activities, floors, and rooms, allowing users to interact with the data seamlessly.
+
+Goal: 
+	Implement a fully interactive and functional 'Scene Explorer' page under the incident portal, ensuring seamless data management, presentation, and color coding for activities and statuses.	   
+	user can  selected building aireal image \MetroRazor\src\Web\wwwroot\images\b28279acd5d9b51ddb30a293-site_plan from dropdown list of mongo buildings:Address and view the individual building \MetroRazor\src\Web\wwwroot\images\b28279acd5d9b51ddb30a293.svg.
+	user are transported to live scene page where they can view the floors.
+
+'Scene Explorer' page should include the following features:
+	update 'Scene Explorer' use two column layout to manage 5 panels. use the same layout and styling as 'Live Scene' page
+
+	column 1: width 70%
+		Panel 1: Filter Panel - Allow user to highlight by svg building, tenant, alarm levels, status. Use dropdowns or search fields as appropriate. 
+		Panel 2: Scene panel - display 1-embarcadero-center.svg from MetroRazor\src\Web\wwwroot\images\svg.  svg image that is clickable and will highlight floors with active incidents or activities. Use color coding to highlight different activity types and statuses. Use compact layout to fit in the panel.   clicking floor will display mudblazor hover panel abilty to add new activity for that room and or go to live scene for building and floor based on ids.
+		Panel 3: Navigation Panel - Allow user to zoom in/out and reset image scale. Use buttons or sliders as appropriate. make small and compact and hovers over the floor panel.
+	column 2: width 30%
+		Panel 4: activites panel - same as live scene page but with the ability to filter by building and floor. Include activity type, timestamp, and a brief description. Allow user to click on an activity to view more details. use smaller font and compact layout to fit in the panel. Use a scrollable list if necessary. Include the following
+			properties to display:
+				activity type
+				NFIRS
+				timestamp
+				description
+				comments count
+				tenant name (if applicable)
+		make sortable.
+		Panel 5: Details panel - same as live scene page but with the ability to filter by building and floor. display toggle button to show/hide details of the either buildings or tenants.
+
+color management system: same as live scene page but with the ability to filter by building and floor. Implement a color management system to visually differentiate between different activity types and statuses. Use a consistent color scheme across all panels and ensure that colors are accessible for users with color vision deficiencies.
+
+
+
+
+
+
+
+
+SVG Interaction and Customization: example b28279acd5d9b51ddb30a293.svg.
+How to Customize the Click Behavior
+
+• URLs: Change xlink:href="#floor-4" to any target URL (e.g., xlink:href="https://example.com") or route path in your web app.
+• JavaScript Events: If embedding inline in HTML/Blazor/Razor, add onclick="selectFloor(4)" directly to each <rect> or <a> element to trigger UI updates without page navigation.
+If you'd like, I can:
+Generate a C# / Blazor snippet to dynamically render these SVG floor overlays from a data modelAdjust the SVG perspective using <polygon> coordinates if you plan to trace an angled photographEmbed a base64 placeholder directly into the XML so it works as a single standalone file
+Let me know how you plan to integrate the SVG!
+
+
+allow user to select the following floors from the building svg:
+	• Floor 2
+	• Floor 6
+	• Floor 9
+	• Floor 11
+	• Floor 18
+	• Floor 19
+
+use highlighting to indicate which floors have active incidents or activities. When a user clicks on a floor, they should be able to view the details of that floor, including rooms and any associated activities. The floor selection should trigger updates in the activities panel and details panel accordingly.
+
+
+interactivity and functionality requirements:
+	• add ability for user to navigate from incident-management Building Information to 'Scene Explorer' for the selected building.
+	• add link for user to click NFIRS Code row value to navigate to incident-management/incidents NIFRS tab for that incident, building and nfirs detail.
+	• make incident-management/incidents building tab id clickable on /incident-management/incidents to navigate to 'Scene Explorer' for that building.
+	• make incident-management/incidents activities tab  clickable on building, floor and room to take users to 'live scene'.
+	• make incident-management/incidents activities tab  clickable on Nfirs to navigate to incident-management/incidents NIFRS tab for that incident, building and nfirs detail.
+	• add open, close reopen icons per incident-management/incidents activities tab row to allow user to change status of activity.  comments dialog should be displayed to allow user to add comments when changing status.  comments should be linked to activity by resource_id.
+	• make comments on incident-management/incidents comment tab display html.  
+	• make incident-management comment  display html.  
+	• make incident-management/live-scene building tab clickable on building, floor and room to take users to 'Scene Explorer'.
+	• make incident-management/live-scene tenant tab clickable on name to take users to 'Scene Explorer'.
+
+
+
+
+

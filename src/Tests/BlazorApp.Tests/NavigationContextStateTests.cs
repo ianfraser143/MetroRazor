@@ -81,4 +81,23 @@ public sealed class NavigationContextStateTests
 
         Assert.Equal(2, changes);
     }
+
+    [Fact]
+    public void NfirsSelectionIsPreservedWithoutAnActivityAndClearedWhenFloorChanges()
+    {
+        var state = new NavigationContextState();
+        state.SetNavigationContext(new NavigationContextSnapshot
+        {
+            IncidentId = "507f1f77bcf86cd799439011",
+            BuildingId = "507f1f77bcf86cd799439012",
+            FloorId = "507f1f77bcf86cd799439013",
+            NfirsId = "507f1f77bcf86cd799439015"
+        });
+
+        Assert.Equal("507f1f77bcf86cd799439015", state.NfirsId);
+        state.SetFloorContext("507f1f77bcf86cd799439014");
+
+        Assert.Null(state.NfirsId);
+        Assert.Equal("507f1f77bcf86cd799439011", state.IncidentId);
+    }
 }

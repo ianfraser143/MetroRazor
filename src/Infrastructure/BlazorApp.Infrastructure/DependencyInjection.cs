@@ -38,6 +38,7 @@ namespace BlazorApp.Infrastructure
 
             services.AddScoped<BlazorApp.Application.Common.v2.Interfaces.IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
             services.AddScoped<BlazorApp.Application.Common.v2.Interfaces.IDMSRepository, DMSRepository>();
+            services.AddScoped<BlazorApp.Application.Common.v2.Interfaces.ILiveSceneRepository, LiveSceneRepository>();
             services.AddScoped<BlazorApp.Application.Common.v2.Interfaces.Services.IAppAccountAuthenticator, AppAccountAuthenticator>();
 
             return services;

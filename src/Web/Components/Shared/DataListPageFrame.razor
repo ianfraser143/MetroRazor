@@ -1,0 +1,68 @@
+<PageTitle>@Title</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.False" Class="pa-4">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-3">
+        <div>
+            <MudText Typo="Typo.h4">
+                <span class="@IconClass" aria-hidden="true"></span>@Heading
+            </MudText>
+            @if (!string.IsNullOrWhiteSpace(Description))
+            {
+                <MudText Typo="Typo.body2" Color="Color.Secondary">@Description</MudText>
+            }
+        </div>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Primary"
+                   OnClick="OnRefresh"
+                   Disabled="IsLoading">
+            Refresh
+        </MudButton>
+    </MudStack>
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <MudAlert Severity="Severity.Error"
+                  Dense="true"
+                  Class="mb-3"
+                  ShowCloseIcon="true"
+                  CloseIconClicked="OnClearError">
+            @ErrorMessage
+        </MudAlert>
+    }
+
+    @if (IsLoading)
+    {
+        <MudPaper Class="pa-4 text-center" Elevation="1" role="status">
+            <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Medium" />
+            <MudText Class="mt-2">@LoadingMessage</MudText>
+        </MudPaper>
+    }
+    else if (!HasItems)
+    {
+        <MudPaper Class="pa-4 text-center" Elevation="1">
+            <MudIcon Icon="@Icons.Material.Filled.Inbox" Size="Size.Large" Color="Color.Secondary" />
+            <MudText Typo="Typo.h6" Class="mt-2">@EmptyHeading</MudText>
+            <MudText Color="Color.Secondary">@EmptyDescription</MudText>
+        </MudPaper>
+    }
+    else
+    {
+        @ChildContent
+    }
+</MudContainer>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Heading { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string IconClass { get; set; } = string.Empty;
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public bool IsLoading { get; set; }
+    [Parameter] public bool HasItems { get; set; }
+    [Parameter] public string LoadingMessage { get; set; } = "Loading records...";
+    [Parameter] public string EmptyHeading { get; set; } = "No records found";
+    [Parameter] public string EmptyDescription { get; set; } = "There are no records to display.";
+    [Parameter] public string? ErrorMessage { get; set; }
+    [Parameter] public EventCallback OnRefresh { get; set; }
+    [Parameter] public EventCallback OnClearError { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

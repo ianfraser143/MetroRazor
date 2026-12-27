@@ -1,0 +1,2131 @@
+ROLE:
+Act as a Senior .NET Solutions Architect, Senior Blazor Developer,
+MudBlazor UI/UX Specialist, MongoDB Architect, and Full-Stack
+Software Engineer.
+
+PROJECT:
+MetroRazor
+
+TECHNOLOGY STACK:
+- C#
+- .NET / ASP.NET Core
+- Blazor
+- MudBlazor
+- MongoDB
+- MongoDB.Driver
+- Clean Architecture
+- CQRS where currently implemented
+- Mapster where currently implemented
+- Dependency Injection
+- JavaScript Interop
+- SVG
+- SignalR where currently implemented
+
+PRIMARY OBJECTIVE:
+
+Fully implement and integrate the "Scene Explorer" page within
+the existing Incident Management portal.
+
+Scene Explorer must provide a comprehensive, interactive,
+real-time-capable visualization of:
+
+- Buildings
+- Building aerial/site-plan images
+- Building SVG diagrams
+- Floors
+- Rooms
+- Tenants
+- Incidents
+- Activities
+- NFIRS classifications
+- Activity statuses
+- Alarm levels
+- Activity comments
+
+The implementation must be fully functional, not a visual
+prototype or demonstration.
+
+All navigation, entity relationships, filtering, and data
+retrieval must use the application's existing MongoDB ObjectIds.
+
+Preserve the current Clean Architecture, naming conventions,
+existing repositories, services, DTOs, mappings, handlers,
+controllers, authentication, and authorization.
+
+Do not introduce duplicate implementations.
+
+Do not use mock data, hardcoded database identifiers, or
+placeholder functionality.
+
+============================================================
+1. REQUIRED SOLUTION INSPECTION
+============================================================
+
+Before modifying code:
+
+1. Inspect the complete existing MetroRazor solution.
+
+2. Locate and analyze:
+
+   - Scene Explorer page
+   - Live Scene page
+   - Incident Management page
+   - Incident Details page
+   - Building Information components
+   - Building tabs
+   - Activities tabs
+   - Comments tabs
+   - NFIRS tabs
+   - Building repositories
+   - Floor repositories
+   - Room repositories
+   - Tenant repositories
+   - Incident repositories
+   - Activity repositories
+   - Comment repositories
+   - Existing state management services
+   - Existing navigation services
+   - Existing SVG components
+   - Existing SignalR implementations
+   - Existing MongoDB Change Stream implementations
+
+3. Identify existing implementations for:
+
+   - MongoDB ObjectId handling
+   - Building selection
+   - Floor selection
+   - Room selection
+   - Tenant selection
+   - Incident selection
+   - Activity selection
+   - NFIRS selection
+   - Shared state management
+   - Data refresh
+   - Status management
+   - Color management
+   - Comment creation
+   - Activity status transitions
+
+4. Reuse existing infrastructure wherever possible.
+
+5. Identify all related Razor pages, components, services,
+   controllers, handlers, repositories, DTOs, and mappings.
+
+6. Preserve existing functionality and public interfaces
+   unless changes are necessary.
+
+7. Follow the existing project's coding conventions.
+
+8. Avoid unnecessary NuGet packages or dependencies.
+
+9. Do not create parallel services when existing services
+   can be extended.
+
+10. Inspect existing MongoDB documents and model definitions
+    before implementing queries or modifying schemas.
+
+IMPORTANT:
+
+Do not assume that an entity relationship exists simply
+because two properties have similar names.
+
+Verify all relationships using existing domain models,
+MongoDB references, and repository implementations.
+
+============================================================
+2. SCENE EXPLORER PAGE LAYOUT
+============================================================
+
+Update the existing Scene Explorer page to use the same
+visual styling, spacing, colors, component patterns,
+and layout conventions as the existing Live Scene page.
+
+Use MudBlazor components.
+
+Implement a responsive two-column layout containing
+five functional panels.
+
+DESKTOP LAYOUT:
+
+LEFT COLUMN: 70%
+
+Panel 1: Filter Panel
+Panel 2: Scene Visualization Panel
+Panel 3: Navigation Controls Panel
+
+RIGHT COLUMN: 30%
+
+Panel 4: Activities Panel
+Panel 5: Details Panel
+
+Use MudGrid, MudItem, MudPaper, MudCard, MudStack,
+MudIconButton, MudSelect, MudAutocomplete, and other
+appropriate existing MudBlazor components.
+
+LAYOUT REQUIREMENTS:
+
+- Maintain the 70/30 desktop column ratio.
+- Use compact panel headers.
+- Minimize unnecessary whitespace.
+- Keep consistent padding and margins.
+- Use compact MudBlazor component density.
+- Support dark and light themes.
+- Support responsive layouts.
+- On mobile devices, stack panels vertically.
+- Avoid horizontal page scrolling.
+- Provide loading indicators.
+- Provide empty-state messages.
+- Provide error notifications.
+- Ensure all panels remain visually consistent.
+- Prevent oversized SVGs from expanding the layout.
+- Make Activities independently scrollable.
+- Make Details independently scrollable when necessary.
+- Preserve selection state during responsive layout changes.
+
+Panel 3 must appear as a compact floating toolbar
+over the Scene Visualization Panel rather than consuming
+a large amount of vertical space.
+
+============================================================
+3. MONGODB OBJECTID NAVIGATION
+============================================================
+
+All entity navigation and filtering must use MongoDB
+ObjectIds.
+
+Required entity identifiers:
+
+- IncidentId
+- BuildingId
+- FloorId
+- RoomId
+- TenantId
+- ActivityId
+- NfirsId
+- ResourceId where applicable
+
+Use existing project property names and casing.
+
+Do not introduce new naming conventions unnecessarily.
+
+Implement navigation using the existing scoped state
+management infrastructure.
+
+If scoped navigation state is already implemented,
+extend it.
+
+If no suitable implementation exists, create a reusable
+scoped SceneNavigationState service.
+
+The navigation state must support:
+
+SelectedIncidentId
+SelectedBuildingId
+SelectedFloorId
+SelectedRoomId
+SelectedTenantId
+SelectedActivityId
+SelectedNfirsId
+
+Additional state:
+
+SelectedBuilding
+SelectedFloor
+SelectedRoom
+SelectedTenant
+SelectedActivity
+
+Selection changes must notify subscribed components.
+
+Implement safe state change notifications.
+
+Components must unsubscribe from notifications when
+disposed.
+
+Avoid stale subscriptions and memory leaks.
+
+NAVIGATION RULES:
+
+- Navigate using MongoDB identifiers.
+- Do not expose MongoDB identifiers in URL query strings.
+- Do not place identifiers in route parameters.
+- Use scoped state for in-application navigation.
+- Preserve existing authentication boundaries.
+- Validate identifiers before querying MongoDB.
+- Validate that selected entities belong to the
+  appropriate parent entities.
+- Clear dependent selections when their parent changes.
+- Do not use display names as database identifiers.
+
+EXAMPLE:
+
+Selecting a new BuildingId must clear incompatible:
+
+- FloorId
+- RoomId
+- TenantId
+- ActivityId
+
+Preserve IncidentId only when the selected building
+belongs to the current incident context.
+
+Selecting a FloorId must clear incompatible RoomId
+and TenantId selections.
+
+IMPORTANT:
+
+Scoped state may be lost after a browser refresh.
+
+Implement a safe initialization fallback that returns
+the user to building selection when navigation state
+is unavailable.
+
+Do not silently select an unrelated building.
+
+Do not persist sensitive navigation information
+in browser storage without an existing approved pattern.
+
+============================================================
+4. BUILDING SELECTION AND AERIAL IMAGES
+============================================================
+
+Implement a fully functional building selection interface.
+
+DATA SOURCE:
+
+MongoDB Buildings collection.
+
+DISPLAY FIELD:
+
+Buildings.Address
+
+IDENTIFIER:
+
+Buildings._id
+
+Use the actual existing Building model and repository.
+
+The building dropdown must:
+
+- Load buildings from MongoDB.
+- Display building addresses.
+- Support searching.
+- Support keyboard selection.
+- Support clearing the selection.
+- Support loading indicators.
+- Handle empty results.
+- Handle duplicate addresses.
+- Use MongoDB ObjectIds as values.
+- Avoid unnecessary repeated queries.
+
+Use MudAutocomplete or the existing equivalent.
+
+BUILDING IMAGE PATHS:
+
+MetroRazor\src\Web\wwwroot\images\
+
+Example aerial/site-plan asset:
+
+b28279acd5d9b51ddb30a293-site_plan
+
+Example building SVG:
+
+b28279acd5d9b51ddb30a293.svg
+
+Also inspect:
+
+MetroRazor\src\Web\wwwroot\images\svg\
+
+Example:
+
+1-embarcadero-center.svg
+
+IMPORTANT:
+
+Determine the actual file extensions and available
+assets by inspecting the filesystem.
+
+Do not assume that the site-plan image has a particular
+extension.
+
+Do not hardcode the example building ObjectId as
+the selected building.
+
+Implement a building asset resolver that:
+
+1. Accepts a BuildingId.
+2. Inspects existing building image metadata.
+3. Resolves the appropriate site-plan image.
+4. Resolves the appropriate building SVG.
+5. Uses existing asset naming conventions.
+6. Returns valid application-relative URLs.
+7. Handles missing images gracefully.
+8. Prevents unsafe file path construction.
+9. Avoids unnecessary filesystem scanning on every request.
+
+BUILDING SELECTION WORKFLOW:
+
+Step 1:
+User opens Scene Explorer.
+
+Step 2:
+User selects a building address from MongoDB.
+
+Step 3:
+Scene Explorer loads the selected building's
+aerial/site-plan image.
+
+Step 4:
+The user can select or open the building.
+
+Step 5:
+Scene Explorer displays the corresponding building SVG.
+
+Step 6:
+The building's available floors become interactive.
+
+Step 7:
+Selecting a floor updates the Activities and Details panels.
+
+Step 8:
+The user can navigate to Live Scene using the selected
+building and floor context.
+
+The building selection must update the page without
+requiring a full browser reload.
+
+============================================================
+5. INTERACTIVE SVG BUILDING VISUALIZATION
+============================================================
+
+Implement an interactive SVG visualization in Panel 2.
+
+REFERENCE SVG:
+
+MetroRazor\src\Web\wwwroot\images\svg\
+1-embarcadero-center.svg
+
+Additional reference:
+
+MetroRazor\src\Web\wwwroot\images\
+b28279acd5d9b51ddb30a293.svg
+
+The SVG must be:
+
+- Responsive
+- Clickable
+- Zoomable
+- Selectable
+- Keyboard accessible
+- Dynamically highlighted
+- Synchronized with MongoDB data
+
+Preserve the original building illustration,
+SVG perspective, dimensions, and visual appearance.
+
+Do not replace the SVG with a generic building diagram.
+
+Inspect existing SVG elements before modifying them.
+
+Identify existing:
+
+- <rect> elements
+- <polygon> elements
+- <path> elements
+- <g> groups
+- <a> elements
+- Floor labels
+- Floor identifiers
+- Existing click targets
+
+Implement a reliable mapping between SVG floor
+elements and MongoDB FloorId values.
+
+Do not assume floor numbers are MongoDB identifiers.
+
+FLOOR NUMBER TO OBJECTID MAPPING:
+
+Resolve floor numbers using MongoDB Floors records
+associated with the selected BuildingId.
+
+Use the existing schema to determine the building-floor
+relationship.
+
+Required example floors:
+
+- Floor 2
+- Floor 6
+- Floor 9
+- Floor 11
+- Floor 18
+- Floor 19
+
+These floors must be selectable when present in the
+selected building's MongoDB data and SVG.
+
+Do not create nonexistent floor records.
+
+Do not hardcode floor ObjectIds.
+
+If a floor exists in MongoDB but has no SVG overlay,
+handle the missing mapping explicitly.
+
+If an SVG overlay exists but the corresponding MongoDB
+floor does not exist, disable that overlay safely.
+
+SVG INTERACTION:
+
+Each mapped floor must support:
+
+- Hover highlighting
+- Selected highlighting
+- Click selection
+- Keyboard selection
+- Active incident highlighting
+- Active activity highlighting
+- Alarm level highlighting
+- Status highlighting
+- Tooltip information
+- Context actions
+
+Use existing SVG groups or overlays where possible.
+
+Preserve the original geometry.
+
+Do not replace angled floor polygons with rectangles
+unless the SVG already uses rectangles.
+
+SVG CLICK BEHAVIOR:
+
+Clicking a floor must:
+
+1. Resolve the floor's MongoDB ObjectId.
+2. Update SelectedFloorId.
+3. Preserve SelectedBuildingId.
+4. Load the selected floor's rooms.
+5. Load associated tenants.
+6. Load related incidents.
+7. Load related activities.
+8. Update the Activities Panel.
+9. Update the Details Panel.
+10. Update selected-floor highlighting.
+11. Update available context actions.
+12. Avoid a full page reload.
+
+Ensure rapid floor selection does not allow stale
+responses to overwrite newer selections.
+
+Use cancellation tokens or equivalent request
+versioning where appropriate.
+
+============================================================
+6. SVG FLOOR HOVER AND CONTEXT ACTIONS
+============================================================
+
+Implement a compact MudBlazor popover or equivalent
+context panel for interactive floors.
+
+On desktop:
+
+Hovering over a floor displays a compact tooltip
+containing:
+
+- Floor number
+- Building address
+- Active incident count
+- Active activity count
+- Highest active alarm level
+- Current status
+- Tenant count where applicable
+
+Clicking the floor selects it and opens a context panel.
+
+On touch devices:
+
+Tapping the floor must provide equivalent functionality.
+
+CONTEXT ACTIONS:
+
+- View Floor Details
+- View Rooms
+- View Activities
+- Add Activity
+- Open Live Scene
+
+When a room is selected, provide:
+
+- Add Activity to Room
+- View Room Details
+- View Room Activities
+- Open Live Scene
+
+ACTIVITY CREATION:
+
+Clicking Add Activity must open the existing activity
+creation dialog or workflow.
+
+Prepopulate:
+
+- BuildingId
+- FloorId
+- RoomId when applicable
+- IncidentId when applicable
+
+Do not invent an IncidentId.
+
+If activity creation requires an incident and none
+is selected, provide an incident selection step.
+
+Reuse existing validation and activity creation services.
+
+After successful creation:
+
+- Refresh floor activity counts.
+- Refresh activity colors.
+- Refresh Activities Panel.
+- Refresh Details Panel.
+- Preserve the current floor selection.
+
+============================================================
+7. SVG HIGHLIGHTING AND STATUS VISUALIZATION
+============================================================
+
+Implement dynamic floor highlighting.
+
+The highlight must reflect MongoDB incident and
+activity information.
+
+A floor may contain:
+
+- Multiple rooms
+- Multiple tenants
+- Multiple activities
+- Multiple incidents
+- Different activity statuses
+- Different alarm levels
+
+Do not assume one activity per floor.
+
+Determine floor highlighting using the existing
+activity and incident relationships.
+
+Required visual states:
+
+- No active incidents or activities
+- Active incident
+- Active activity
+- Pending activity
+- In-progress activity
+- Closed activity
+- Reopened activity
+- Elevated alarm level
+- Selected floor
+- Hovered floor
+
+Use the existing Live Scene color management
+implementation as the source of truth.
+
+If no centralized color management exists,
+create a reusable status color service.
+
+Do not create conflicting color schemes.
+
+COLOR REQUIREMENTS:
+
+- Consistent across all panels.
+- Compatible with light and dark themes.
+- Accessible for color vision deficiencies.
+- Sufficient contrast.
+- Never rely on color alone.
+- Use icons, labels, borders, or patterns where useful.
+
+Create a compact color legend.
+
+COLOR PRIORITY:
+
+Inspect the existing Live Scene implementation and
+preserve its status priority rules.
+
+If no rules exist, implement a documented precedence
+system that considers:
+
+1. Highest active alarm severity
+2. Active incident severity
+3. Active activity severity
+4. Reopened activity
+5. Pending activity
+6. Closed activity
+7. No activity
+
+Do not let a closed activity hide a more critical
+active incident.
+
+Selected-floor highlighting must remain distinguishable
+from the floor's underlying status color.
+
+Use a separate selection outline where appropriate.
+
+STATUS SYNCHRONIZATION:
+
+When activity or incident status changes:
+
+- Recalculate floor status.
+- Update SVG highlighting.
+- Update Activities Panel.
+- Update Details Panel.
+- Update status indicators.
+- Update counts.
+
+============================================================
+8. PANEL 1: FILTER PANEL
+============================================================
+
+Implement a compact filter toolbar.
+
+FILTER OPTIONS:
+
+Building:
+- Searchable building address dropdown
+
+Tenant:
+- Searchable tenant dropdown
+
+Floor:
+- Floor selector
+
+Alarm Level:
+- Alarm level dropdown
+
+Activity Status:
+- Status dropdown
+
+Activity Type:
+- Activity type dropdown
+
+Incident Status:
+- Incident status dropdown where supported
+
+Provide:
+
+- Apply Filters
+- Clear Filters
+- Reset Selection
+
+FILTER BEHAVIOR:
+
+Building filter must use BuildingId.
+
+Floor filter must use FloorId.
+
+Tenant filter must use TenantId.
+
+Activity filters must use existing activity
+classification identifiers or values.
+
+Alarm levels must use existing domain values.
+
+Filters must operate together.
+
+Example:
+
+Building = Selected Building
+Floor = Floor 19
+Status = Open
+
+Result:
+
+Only matching activities and associated floor
+indicators should be included in the filtered results.
+
+Filtering must update:
+
+- SVG floor highlighting
+- Activities Panel
+- Details Panel
+- Activity counts
+- Status indicators
+- Color legend where applicable
+
+Distinguish between:
+
+- All activities
+- Filtered activities
+- Active activities
+
+Do not confuse a filtered-out activity with
+an activity that does not exist.
+
+Provide an option to display all activities again.
+
+Use server-side filtering when supported.
+
+Avoid retrieving entire MongoDB collections
+for client-side filtering.
+
+============================================================
+9. PANEL 2: SCENE VISUALIZATION
+============================================================
+
+The Scene Visualization Panel is the primary
+interactive visual component.
+
+It must display the selected building's SVG.
+
+REQUIREMENTS:
+
+- Fit SVG inside available panel space.
+- Preserve aspect ratio.
+- Center SVG.
+- Prevent clipping.
+- Support zoom.
+- Support panning.
+- Support floor selection.
+- Support floor highlighting.
+- Support hover tooltips.
+- Support touch interactions.
+- Support keyboard interactions.
+- Display current building address.
+- Display selected floor.
+- Display activity summary.
+- Display loading state.
+- Display missing SVG fallback.
+
+Do not allow SVG interactions to navigate directly
+to arbitrary URLs.
+
+Use Blazor event handlers or safe JavaScript interop
+to update navigation state.
+
+Avoid relying on inline SVG onclick attributes
+that cannot access Blazor state reliably.
+
+Do not inject untrusted SVG markup.
+
+If inline SVG is required for element-level interaction,
+use an approved and sanitized asset-loading strategy.
+
+Preserve SVG element identifiers and geometry.
+
+============================================================
+10. PANEL 3: FLOATING NAVIGATION CONTROLS
+============================================================
+
+Create a compact floating toolbar positioned over
+the Scene Visualization Panel.
+
+CONTROLS:
+
+- Zoom In
+- Zoom Out
+- Reset Zoom
+- Fit to Panel
+- Pan Left
+- Pan Right
+- Pan Up
+- Pan Down
+
+Optional:
+- Mouse wheel zoom
+- Touch pinch zoom
+- Drag to pan
+
+Use compact MudIconButton controls.
+
+REQUIREMENTS:
+
+- Keep controls visible.
+- Avoid covering important floor labels.
+- Provide tooltips.
+- Provide accessible labels.
+- Disable invalid operations.
+- Support keyboard controls where practical.
+- Prevent zooming outside reasonable bounds.
+- Reset transforms when changing buildings.
+- Preserve floor selection while zooming.
+
+Implement zoom and pan using a reusable SVG
+interaction component or JavaScript interop module.
+
+Do not manipulate unrelated DOM elements.
+
+Dispose JavaScript interop references correctly.
+
+============================================================
+11. PANEL 4: ACTIVITIES PANEL
+============================================================
+
+Reuse the existing Live Scene Activities Panel
+where possible.
+
+Extend it to support filtering by:
+
+- BuildingId
+- FloorId
+- RoomId
+- TenantId
+- IncidentId
+- Activity status
+- Activity type
+- Alarm level
+
+The Activities Panel must update automatically
+when a building or floor is selected.
+
+DISPLAY PROPERTIES:
+
+- Activity Type
+- NFIRS Code
+- NFIRS Name where available
+- Timestamp
+- Description
+- Comments Count
+- Tenant Name where applicable
+- Activity Status
+- Alarm Level where applicable
+
+Use existing DTOs and mappings.
+
+Do not introduce fabricated fields.
+
+If a requested property does not exist, resolve it
+through the appropriate related collection.
+
+ACTIVITY DISPLAY:
+
+Use compact cards, rows, or a MudBlazor data grid.
+
+Requirements:
+
+- Small readable font
+- Compact spacing
+- Scrollable content
+- Status icons
+- Status colors
+- Clickable rows
+- Sortable columns or sort controls
+- Loading indicator
+- Empty-state message
+- Refresh control
+
+SORTING:
+
+Support sorting by:
+
+- Timestamp
+- Activity Type
+- Status
+- Tenant
+- NFIRS
+- Comments Count
+
+Default:
+
+Newest activity first.
+
+Use server-side sorting and pagination where practical.
+
+ACTIVITY CLICK:
+
+Clicking an activity must:
+
+1. Set SelectedActivityId.
+2. Display activity details.
+3. Highlight the associated floor.
+4. Select the associated room where applicable.
+5. Update the Details Panel.
+6. Preserve building and incident context.
+
+NFIRS CLICK:
+
+Clicking the NFIRS Code must navigate to:
+
+incident-management/incidents
+
+Open the NFIRS tab.
+
+Select the associated:
+
+- IncidentId
+- BuildingId
+- NfirsId
+
+Use existing scoped navigation state.
+
+Do not use identifiers in the URL.
+
+COMMENTS COUNT:
+
+Retrieve the actual number of comments associated
+with the activity.
+
+Avoid performing a separate MongoDB query for
+every activity row.
+
+Use an aggregated or batched query.
+
+============================================================
+12. PANEL 5: DETAILS PANEL
+============================================================
+
+Reuse the existing Live Scene Details Panel styling
+and components.
+
+The Details Panel must support:
+
+- Building details
+- Floor details
+- Room details
+- Tenant details
+- Activity details
+
+Add a compact toggle or segmented control:
+
+- Building
+- Tenant
+
+Provide additional contextual detail sections
+for selected floors, rooms, and activities.
+
+BUILDING DETAILS:
+
+Display existing available properties including:
+
+- Building address
+- Building name
+- Building identifier
+- Number of floors
+- Active incidents
+- Active activities
+- Alarm level
+- Current status
+
+FLOOR DETAILS:
+
+Display:
+
+- Floor number
+- Floor identifier
+- Associated rooms
+- Associated tenants
+- Active incidents
+- Active activities
+- Floor status
+
+ROOM DETAILS:
+
+Display:
+
+- Room identifier
+- Room number/name
+- Associated tenant
+- Related activities
+- Current status
+
+TENANT DETAILS:
+
+Display:
+
+- Tenant name
+- Associated building
+- Associated floor
+- Associated room
+- Related activities
+- Current status where applicable
+
+ACTIVITY DETAILS:
+
+Display:
+
+- Activity type
+- NFIRS classification
+- Timestamp
+- Description
+- Status
+- Alarm level where applicable
+- Comments count
+- Associated incident
+- Associated building
+- Associated floor
+- Associated room
+- Associated tenant
+
+Use actual existing model properties.
+
+Do not display invented or unsupported values.
+
+DETAILS INTERACTION:
+
+Clicking a room must select the RoomId.
+
+Clicking a tenant must select the TenantId.
+
+Clicking an activity must select ActivityId.
+
+Provide contextual actions:
+
+- Open Live Scene
+- View Incident
+- Add Activity
+- View Comments
+
+All actions must use MongoDB identifiers.
+
+============================================================
+13. INCIDENT MANAGEMENT NAVIGATION
+============================================================
+
+Update the existing Incident Management pages
+to integrate with Scene Explorer.
+
+TARGET AREAS:
+
+- incident-management
+- incident-management/incidents
+- incident-management/live-scene
+
+Preserve existing routes.
+
+Do not rename routes unless required.
+
+------------------------------------------------------------
+13.1 INCIDENT MANAGEMENT BUILDING INFORMATION
+------------------------------------------------------------
+
+In Incident Management Building Information:
+
+Make the building identifier or building information
+action clickable.
+
+Clicking must:
+
+1. Resolve BuildingId.
+2. Set SelectedBuildingId.
+3. Preserve valid IncidentId.
+4. Navigate to Scene Explorer.
+5. Automatically load the selected building.
+6. Highlight the building's active floors.
+
+Provide an appropriate tooltip:
+
+"Open in Scene Explorer"
+
+------------------------------------------------------------
+13.2 INCIDENT DETAILS BUILDING TAB
+------------------------------------------------------------
+
+Page:
+
+incident-management/incidents
+
+Within the Building tab:
+
+Make BuildingId clickable.
+
+Clicking must:
+
+- Set BuildingId in navigation state.
+- Preserve IncidentId.
+- Navigate to Scene Explorer.
+- Load the corresponding building SVG.
+- Display the building's floors.
+- Highlight relevant incident activity.
+
+Use a compact link or icon.
+
+------------------------------------------------------------
+13.3 INCIDENT DETAILS ACTIVITIES TAB
+------------------------------------------------------------
+
+Page:
+
+incident-management/incidents
+
+Within the Activities tab:
+
+Make the following fields interactive:
+
+- Building
+- Floor
+- Room
+- NFIRS
+
+BUILDING CLICK:
+
+Navigate to Live Scene with BuildingId.
+
+FLOOR CLICK:
+
+Navigate to Live Scene with:
+
+- BuildingId
+- FloorId
+
+ROOM CLICK:
+
+Navigate to Live Scene with:
+
+- BuildingId
+- FloorId
+- RoomId
+
+NFIRS CLICK:
+
+Navigate to the NFIRS tab within:
+
+incident-management/incidents
+
+Preserve:
+
+- IncidentId
+- BuildingId
+- NfirsId
+
+Select and display the corresponding NFIRS detail.
+
+Ensure tab selection works without requiring
+a full browser reload.
+
+============================================================
+14. ACTIVITY STATUS MANAGEMENT
+============================================================
+
+Update each activity row in:
+
+incident-management/incidents
+
+Activities tab.
+
+Add compact status action icons:
+
+- Open
+- Close
+- Reopen
+
+Use appropriate MudBlazor icons.
+
+Display only valid actions for the current status.
+
+Reuse existing status enums, values, and
+transition rules.
+
+Do not introduce conflicting statuses.
+
+STATUS ACTION WORKFLOW:
+
+1. User clicks status action.
+2. Validate requested transition.
+3. Open MudBlazor comments dialog.
+4. Display current activity information.
+5. Display requested status.
+6. Allow user to enter a comment.
+7. Validate comment input.
+8. Allow Cancel or Confirm.
+9. Save status change.
+10. Save comment.
+11. Refresh affected activity rows.
+12. Refresh Scene Explorer highlighting.
+13. Refresh Live Scene highlighting.
+14. Update comment counts.
+15. Display success or error notification.
+
+COMMENTS REQUIREMENT:
+
+Comments must be associated with the activity
+using its existing ResourceId relationship.
+
+Inspect the actual schema to determine:
+
+- ActivityId
+- ResourceId
+- Comment ownership
+- Comment entity relationships
+
+Do not incorrectly assume ActivityId and ResourceId
+are interchangeable.
+
+Use the existing comment creation infrastructure.
+
+If a comment is required for a status change,
+enforce that requirement consistently.
+
+DATABASE CONSISTENCY:
+
+Prevent a successful status change from silently
+losing its associated comment.
+
+Use the existing transaction or consistency strategy.
+
+If MongoDB transactions are supported by the deployment,
+use the existing transactional infrastructure.
+
+Otherwise implement an appropriate failure-handling
+strategy consistent with the application.
+
+CONCURRENCY:
+
+Prevent conflicting updates when multiple users
+change the same activity.
+
+Use existing concurrency mechanisms where available.
+
+If none exist, implement appropriate optimistic
+concurrency or conditional updates.
+
+AUTHORIZATION:
+
+Enforce existing permissions for status changes.
+
+Do not rely solely on hidden UI buttons.
+
+============================================================
+15. HTML COMMENT DISPLAY
+============================================================
+
+Update comment rendering in:
+
+1. incident-management
+2. incident-management/incidents
+3. incident-management/incidents Comments tab
+
+Comments containing approved HTML formatting must
+render correctly.
+
+Support:
+
+- Paragraphs
+- Line breaks
+- Bold
+- Italic
+- Lists
+- Links where permitted
+
+SECURITY REQUIREMENTS:
+
+Never render unsanitized user-generated HTML.
+
+Use an existing approved HTML sanitizer if available.
+
+If no sanitizer exists, implement a safe server-side
+sanitization strategy using an established library.
+
+Remove unsafe:
+
+- Scripts
+- Event handlers
+- Dangerous URLs
+- Embedded executable content
+- Unsafe HTML attributes
+
+Do not directly render arbitrary database content
+using MarkupString without sanitization.
+
+Preserve safe formatting.
+
+Use consistent comment rendering across all pages.
+
+Prefer a reusable CommentContent component.
+
+============================================================
+16. LIVE SCENE NAVIGATION INTEGRATION
+============================================================
+
+Page:
+
+incident-management/live-scene
+
+Update the existing Building tab.
+
+Make the following fields clickable:
+
+- Building
+- Floor
+- Room
+
+Clicking must navigate to Scene Explorer.
+
+BUILDING CLICK:
+
+Set SelectedBuildingId.
+
+FLOOR CLICK:
+
+Set:
+
+- SelectedBuildingId
+- SelectedFloorId
+
+ROOM CLICK:
+
+Set:
+
+- SelectedBuildingId
+- SelectedFloorId
+- SelectedRoomId
+
+Scene Explorer must automatically load and
+highlight the selected entity.
+
+TENANT TAB:
+
+Make Tenant Name clickable.
+
+Clicking must:
+
+1. Resolve TenantId.
+2. Resolve associated BuildingId.
+3. Resolve FloorId where applicable.
+4. Resolve RoomId where applicable.
+5. Update navigation state.
+6. Navigate to Scene Explorer.
+7. Select the corresponding tenant.
+8. Highlight the relevant floor.
+9. Display tenant details.
+
+Do not navigate using tenant names.
+
+============================================================
+17. SHARED NAVIGATION AND DEEP COMPONENT STATE
+============================================================
+
+Implement reliable cross-page navigation.
+
+Required navigation flows:
+
+Incident Management
+    -> Scene Explorer
+
+Incident Details Building Tab
+    -> Scene Explorer
+
+Incident Details Activities Tab
+    -> Live Scene
+
+Incident Details Activities NFIRS
+    -> Incident Details NFIRS Tab
+
+Live Scene Building Tab
+    -> Scene Explorer
+
+Live Scene Tenant Tab
+    -> Scene Explorer
+
+Scene Explorer Floor
+    -> Live Scene
+
+Scene Explorer Activity NFIRS
+    -> Incident Details NFIRS Tab
+
+Scene Explorer Activity
+    -> Activity Details
+
+Scene Explorer Room
+    -> Room Details / Live Scene
+
+IMPORTANT:
+
+Each navigation flow must preserve valid context.
+
+Do not reset the selected IncidentId unnecessarily.
+
+Do not retain invalid FloorId or RoomId values
+when switching buildings.
+
+Use a shared navigation helper or service
+rather than duplicating state mutation logic.
+
+Ensure destination components initialize correctly
+when state was already populated before navigation.
+
+Avoid lifecycle race conditions.
+
+Ensure tab navigation works even when navigating
+to the same Razor route with different selected state.
+
+============================================================
+18. MONGODB QUERY OPTIMIZATION
+============================================================
+
+Implement efficient MongoDB queries.
+
+Do not load entire collections unnecessarily.
+
+Use server-side filtering.
+
+Use pagination for large activity lists.
+
+Use projections for compact activity summaries.
+
+Use cancellation tokens.
+
+Use asynchronous MongoDB operations.
+
+Avoid N+1 queries.
+
+BATCHED DATA REQUIREMENTS:
+
+Retrieve efficiently:
+
+- Building summary
+- Floor summaries
+- Room summaries
+- Tenant summaries
+- Incident summaries
+- Activity summaries
+- Comment counts
+- Alarm levels
+- Status information
+
+Where appropriate, use MongoDB aggregation pipelines.
+
+Use existing repositories and query handlers.
+
+Do not bypass Clean Architecture by placing
+MongoDB.Driver calls directly inside Razor components.
+
+INDEX REVIEW:
+
+Inspect existing MongoDB indexes.
+
+Identify whether the following relationships
+are efficiently indexed:
+
+- BuildingId
+- FloorId
+- RoomId
+- TenantId
+- IncidentId
+- ActivityId
+- ResourceId
+- Activity status
+- Activity timestamp
+
+Recommend or implement indexes only after confirming
+the actual MongoDB field names and query patterns.
+
+Avoid duplicate indexes.
+
+Do not automatically create expensive indexes
+during normal page rendering.
+
+============================================================
+19. REAL-TIME ACTIVITY UPDATES
+============================================================
+
+Inspect the existing solution for:
+
+- SignalR
+- MongoDB Change Streams
+- Background services
+- Existing event notification infrastructure
+
+Reuse existing implementations.
+
+If real-time infrastructure exists, integrate
+Scene Explorer with it.
+
+Scene Explorer should react to changes involving:
+
+- Incidents
+- Activities
+- Activity statuses
+- Comments
+- Rooms
+- Tenants where applicable
+
+REAL-TIME UPDATE BEHAVIOR:
+
+When an activity is created:
+
+- Update the activity list.
+- Update floor counts.
+- Update floor highlighting.
+- Update Details Panel.
+
+When an activity is closed:
+
+- Update activity status.
+- Recalculate floor color.
+- Update comment count.
+- Update Details Panel.
+
+When an activity is reopened:
+
+- Update activity status.
+- Recalculate floor color.
+- Update active counts.
+- Update related panels.
+
+When comments are added:
+
+- Update comment counts.
+- Refresh selected activity details.
+
+REAL-TIME EFFICIENCY:
+
+- Subscribe only to relevant events.
+- Filter by selected BuildingId where possible.
+- Avoid full-page reloads.
+- Avoid unnecessary database queries.
+- Debounce or coalesce rapid events.
+- Handle connection loss.
+- Handle reconnection.
+- Dispose subscriptions correctly.
+- Prevent duplicate event handlers.
+
+If no real-time infrastructure exists:
+
+Implement a lightweight refresh mechanism
+using existing application patterns.
+
+Provide a manual refresh button.
+
+Do not introduce an entirely separate real-time
+architecture without first evaluating existing services.
+
+============================================================
+20. LOADING AND ERROR HANDLING
+============================================================
+
+Every interactive panel must support:
+
+- Loading
+- Loaded
+- Empty
+- Error
+- Refreshing
+
+Use MudProgressCircular, MudSkeleton,
+MudAlert, and MudSnackbar where appropriate.
+
+ERROR SCENARIOS:
+
+- Building not found
+- Floor not found
+- Room not found
+- Tenant not found
+- Invalid ObjectId
+- Missing SVG
+- Missing site-plan image
+- MongoDB unavailable
+- Unauthorized activity update
+- Invalid status transition
+- Comment save failure
+- Stale navigation state
+- Real-time connection failure
+
+Provide understandable user-facing messages.
+
+Log technical errors using the existing
+logging infrastructure.
+
+Do not expose internal exception details
+to end users.
+
+============================================================
+21. ACCESSIBILITY
+============================================================
+
+Ensure all functionality supports:
+
+- Keyboard navigation
+- Visible focus indicators
+- Accessible icon labels
+- Accessible SVG floor selection
+- Sufficient contrast
+- Screen-reader descriptions
+- Touch interaction
+- Color-independent status indicators
+
+SVG floor selection must not rely exclusively
+on mouse hover.
+
+Provide a keyboard-accessible floor selector
+as an alternative to clicking the SVG.
+
+Tooltips must not be the only way to access
+critical information.
+
+============================================================
+22. COMPONENT REUSABILITY
+============================================================
+
+Prefer reusable components where appropriate.
+
+Potential components:
+
+SceneExplorerFilters
+SceneExplorerBuildingSelector
+SceneExplorerSvgViewer
+SceneExplorerFloorOverlay
+SceneExplorerNavigationControls
+SceneExplorerActivities
+SceneExplorerDetails
+SceneExplorerFloorActions
+SceneExplorerColorLegend
+SceneExplorerActivityStatusDialog
+SceneExplorerCommentContent
+
+These names are suggestions.
+
+Inspect existing component naming conventions
+before creating new files.
+
+Reuse existing Live Scene components where possible.
+
+Do not duplicate Live Scene logic.
+
+Extract shared components only when doing so
+does not introduce regressions.
+
+============================================================
+23. PERFORMANCE REQUIREMENTS
+============================================================
+
+Optimize for responsiveness.
+
+Requirements:
+
+- Avoid redundant API requests.
+- Avoid unnecessary component rerendering.
+- Cache stable building metadata where appropriate.
+- Cache SVG asset metadata where appropriate.
+- Cancel stale requests.
+- Use server-side pagination.
+- Use efficient MongoDB projections.
+- Avoid N+1 database queries.
+- Avoid excessive JavaScript interop.
+- Dispose event subscriptions.
+- Avoid large DOM trees.
+- Avoid reloading SVG assets for every filter change.
+- Avoid refreshing unrelated buildings.
+- Maintain selected floor while refreshing data.
+
+Use existing application caching patterns.
+
+Do not introduce global mutable state that could
+leak data between users.
+
+============================================================
+24. IMPLEMENTATION REQUIREMENTS
+============================================================
+
+This is an implementation task.
+
+Do not stop after generating a plan.
+
+Do not provide pseudocode as the final implementation.
+
+Make the necessary changes directly in the existing
+solution.
+
+Update all affected layers where required:
+
+DOMAIN:
+- Existing entities
+- Existing enums
+- Existing relationships
+
+APPLICATION:
+- DTOs
+- Commands
+- Queries
+- Handlers
+- Validation
+- Mapping
+
+INFRASTRUCTURE:
+- MongoDB repositories
+- Aggregation queries
+- Existing change notification infrastructure
+
+API:
+- Controllers
+- Endpoints
+- Request validation
+- Authorization
+
+WEB:
+- Razor pages
+- MudBlazor components
+- Navigation state
+- SVG interaction
+- JavaScript interop
+- Dialogs
+- Styling
+
+Do not modify unrelated functionality.
+
+Preserve existing project namespaces.
+
+Preserve existing dependency injection patterns.
+
+Preserve existing MongoDB BSON serialization rules.
+
+Pay particular attention to:
+
+- ObjectId serialization
+- Nested MongoDB references
+- Nullable identifiers
+- DateTime serialization
+- Duplicate _id mappings
+- Existing Mapster configurations
+
+============================================================
+25. REQUIRED TESTING
+============================================================
+
+Implement or update appropriate automated tests.
+
+TEST CATEGORY A:
+Building Selection
+
+Verify:
+
+- Buildings load from MongoDB.
+- Address search works.
+- Correct BuildingId is selected.
+- Correct SVG is resolved.
+- Missing SVG is handled.
+
+TEST CATEGORY B:
+Floor Selection
+
+Verify:
+
+- Floor 2 selection.
+- Floor 6 selection.
+- Floor 9 selection.
+- Floor 11 selection.
+- Floor 18 selection.
+- Floor 19 selection.
+- Correct FloorId mapping.
+- Correct panel updates.
+- Correct selected-floor highlighting.
+
+Use actual fixture relationships rather than
+hardcoded production ObjectIds.
+
+TEST CATEGORY C:
+Activity Filtering
+
+Verify:
+
+- Building filtering.
+- Floor filtering.
+- Room filtering.
+- Tenant filtering.
+- Status filtering.
+- Alarm level filtering.
+- Combined filters.
+- Clear filters.
+- Sorting.
+- Pagination.
+
+TEST CATEGORY D:
+Navigation
+
+Verify every navigation flow described in Section 17.
+
+TEST CATEGORY E:
+Activity Status
+
+Verify:
+
+- Open activity.
+- Close activity.
+- Reopen activity.
+- Invalid transitions rejected.
+- Comment dialog displayed.
+- Comment linked to correct ResourceId.
+- Comment count updated.
+- Unauthorized updates rejected.
+- Concurrent updates handled.
+
+TEST CATEGORY F:
+SVG Interaction
+
+Verify:
+
+- Floor clicking.
+- Floor keyboard selection.
+- Hover information.
+- Zoom in.
+- Zoom out.
+- Reset zoom.
+- Pan controls.
+- Status highlighting.
+- Selection highlighting.
+
+TEST CATEGORY G:
+HTML Comments
+
+Verify:
+
+- Safe HTML renders.
+- Formatting is preserved.
+- Scripts are removed.
+- Event handlers are removed.
+- Unsafe links are rejected.
+- Plain text remains readable.
+
+TEST CATEGORY H:
+Real-Time Updates
+
+Verify:
+
+- New activity updates the selected floor.
+- Status changes update colors.
+- Comment changes update counts.
+- Events from unrelated buildings are ignored.
+- Subscriptions are disposed.
+- Reconnection is handled.
+
+============================================================
+26. ACCEPTANCE CRITERIA
+============================================================
+
+Implementation is complete only when:
+
+[ ] Scene Explorer uses a responsive 70/30 layout.
+
+[ ] All five panels are functional.
+
+[ ] Styling matches Live Scene.
+
+[ ] Building dropdown loads MongoDB buildings.
+
+[ ] Building selection uses MongoDB ObjectIds.
+
+[ ] Building site-plan images load correctly.
+
+[ ] Building SVGs load correctly.
+
+[ ] Floors are mapped to MongoDB FloorIds.
+
+[ ] Floors 2, 6, 9, 11, 18, and 19 are selectable
+    when present in the selected building.
+
+[ ] Floor selection updates navigation state.
+
+[ ] Floor selection updates Activities Panel.
+
+[ ] Floor selection updates Details Panel.
+
+[ ] SVG floors highlight active incidents.
+
+[ ] SVG floors highlight active activities.
+
+[ ] Alarm levels affect highlighting.
+
+[ ] Activity statuses affect highlighting.
+
+[ ] Color management matches Live Scene.
+
+[ ] Status information is accessible without color.
+
+[ ] Floor context actions work.
+
+[ ] Add Activity works.
+
+[ ] Zoom controls work.
+
+[ ] Pan controls work.
+
+[ ] Reset zoom works.
+
+[ ] Activity sorting works.
+
+[ ] Activity filtering works.
+
+[ ] Comment counts are accurate.
+
+[ ] NFIRS navigation works.
+
+[ ] Building navigation works.
+
+[ ] Floor navigation works.
+
+[ ] Room navigation works.
+
+[ ] Tenant navigation works.
+
+[ ] Incident Management links work.
+
+[ ] Incident Details links work.
+
+[ ] Live Scene links work.
+
+[ ] Activity Open action works.
+
+[ ] Activity Close action works.
+
+[ ] Activity Reopen action works.
+
+[ ] Status changes open the comment dialog.
+
+[ ] Comments link to the correct ResourceId.
+
+[ ] HTML comments render safely.
+
+[ ] Activity status changes update SVG colors.
+
+[ ] Real-time updates work where supported.
+
+[ ] Existing authentication is preserved.
+
+[ ] Existing authorization is preserved.
+
+[ ] MongoDB queries are efficient.
+
+[ ] No hardcoded production ObjectIds exist.
+
+[ ] No duplicate repositories or services exist.
+
+[ ] No unnecessary full-page reloads occur.
+
+[ ] No JavaScript errors occur.
+
+[ ] No Blazor component disposal errors occur.
+
+[ ] No new BSON mapping conflicts occur.
+
+[ ] Existing functionality remains operational.
+
+[ ] Solution builds successfully.
+
+[ ] Relevant automated tests pass.
+
+============================================================
+27. FINAL VALIDATION
+============================================================
+
+After implementing the changes:
+
+1. Build the complete solution.
+
+2. Fix compilation errors introduced by the changes.
+
+3. Review dependency injection registrations.
+
+4. Verify MongoDB BSON mappings.
+
+5. Verify API endpoints and authorization.
+
+6. Verify Razor component initialization.
+
+7. Verify JavaScript interop.
+
+8. Verify SVG element mapping.
+
+9. Verify all navigation flows.
+
+10. Verify activity status updates.
+
+11. Verify comment persistence.
+
+12. Verify color synchronization.
+
+13. Run available automated tests.
+
+14. Fix failing tests caused by the implementation.
+
+15. Check for regressions.
+
+16. Review performance and unnecessary queries.
+
+17. Confirm no unrelated code was modified.
+
+============================================================
+28. REQUIRED FINAL REPORT
+============================================================
+
+After implementation, provide:
+
+1. Summary of implemented functionality.
+
+2. List of modified files.
+
+3. List of newly created files.
+
+4. Description of navigation state changes.
+
+5. Description of SVG interaction implementation.
+
+6. Description of MongoDB query changes.
+
+7. Description of activity status handling.
+
+8. Description of comment handling.
+
+9. Description of real-time integration.
+
+10. Description of color management.
+
+11. Build results.
+
+12. Automated test results.
+
+13. Any unresolved issues.
+
+14. Any database indexes or migrations required.
+
+15. Any manual configuration required.
+
+Clearly distinguish:
+
+- Implemented and verified
+- Implemented but not tested
+- Blocked by missing infrastructure
+- Recommended future improvements
+
+Do not claim functionality is complete unless
+it has been implemented and validated.
+
+============================================================
+FINAL INSTRUCTION
+============================================================
+
+Implement Scene Explorer as a fully operational,
+interactive building incident visualization system.
+
+The finished page must allow users to:
+
+Select Building
+    -> View Aerial Image
+    -> Open Building SVG
+    -> Select Floor
+    -> View Rooms
+    -> View Tenants
+    -> View Activities
+    -> View Incident Status
+    -> View NFIRS
+    -> Add Activities
+    -> Manage Activity Status
+    -> Add Comments
+    -> Navigate to Live Scene
+    -> Navigate to Incident Details
+
+All selections must be synchronized through
+MongoDB ObjectId-based state management.
+
+All panels must remain synchronized.
+
+All activity and incident colors must remain
+consistent with Live Scene.
+
+The implementation must be production-quality,
+responsive, accessible, maintainable, and
+compatible with the existing MetroRazor architecture.
+
+Do not stop at UI scaffolding.
+
+Do not substitute static sample data for MongoDB.
+
+Do not leave buttons without functionality.
+
+Do not leave navigation links disconnected.
+
+Do not introduce unnecessary architectural changes.
+
+Inspect the repository, implement the complete
+functionality, build, test, and report the results.

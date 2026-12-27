@@ -5,6 +5,8 @@
 @inject IncidentManagementService IncidentService
 @inject NavigationContextService NavigationContext
 @inject NavigationContextState NavigationState
+@inject BlazorApp.Application.Common.v2.Interfaces.Services.IActivitesService ActivitiesService
+@inject ISnackbar Snackbar
 @using BlazorApp.Web.Components.Shared
 @using BlazorApp.Web.Services
 @using BlazorApp.Web.State
@@ -15,7 +17,13 @@
     else if (_details is null) { <div>Incident not found.</div> }
     else
     {
-        <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4"><MudText Typo="Typo.h4">Incident @IncidentDisplayFormatter.MaskId(CurrentIncidentId)</MudText><MudStack Row><MudButton OnClick="OpenLiveSceneAsync" StartIcon="@Icons.Material.Filled.Visibility" Color="Color.Primary">Live Scene</MudButton><MudButton OnClick="CloseAsync" Color="Color.Error">Close</MudButton><MudButton OnClick="ReopenAsync" Color="Color.Warning">Reopen</MudButton></MudStack></MudStack>
+        <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4"><MudText Typo="Typo.h4">Incident @IncidentDisplayFormatter.MaskId(CurrentIncidentId)</MudText><MudStack Row><MudButton OnClick="OpenActivityWizard" StartIcon="@Icons.Material.Filled.Add" Color="Color.Success">Add activity</MudButton><MudButton OnClick="OpenLiveSceneAsync" StartIcon="@Icons.Material.Filled.Visibility" Color="Color.Primary">Live Scene</MudButton><MudButton OnClick="OpenSceneExplorerAsync" StartIcon="@Icons.Material.Filled.Explore" Color="Color.Primary">Scene Explorer</MudButton><MudButton OnClick="CloseAsync" Color="Color.Error">Close</MudButton><MudButton OnClick="ReopenAsync" Color="Color.Warning">Reopen</MudButton></MudStack></MudStack>
+        @if (_showWizard)
+        {
+            <MudPopover Open="true" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Class="pa-4">
+                <IncidentWizard ExistingIncidentId="@_wizardIncidentId" InitialStep="2" OnSubmitted="ActivityCreatedAsync" OnCancelled="CloseActivityWizard" />
+            </MudPopover>
+        }
         <IncidentSummaryCard Incident="_details.FirstOrDefault()?.Catalog.Incident" ReportedByDisplay="@GetIncidentReporterDisplay()" />
         <MudExpansionPanels Class="compact-filter-panel mt-2" Elevation="0">
             <MudExpansionPanel Text="Filters" Expanded="false">
@@ -40,13 +48,16 @@
                 </ChildContent>
             </MudExpansionPanel>
         </MudExpansionPanels>
-        <MudTabs Rounded Elevation="1" Class="mt-2 compact-grid">
+        <MudTabs @bind-ActivePanelIndex="_activeTabIndex" Rounded Elevation="1" Class="mt-2 compact-grid">
 
 
 
 
             <MudTabPanel Text="@($"Activities ({_details.FirstOrDefault()?.Catalog.Activities.Count})")">
                 <MudStack Spacing="1" Class="pa-2 compact-grid">
+                    <MudStack Row Justify="Justify.FlexEnd">
+                        <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenActivityWizard">Add activity</MudButton>
+                    </MudStack>
                     @if (_details.FirstOrDefault()?.Catalog.Activities.Count == 0)
                     {
                         <MudText Color="Color.Secondary">No activities associated.</MudText>
@@ -63,15 +74,27 @@
                                  <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="ID" Sortable="true" Filterable="false"><CellTemplate>@IncidentDisplayFormatter.MaskId(context.Item.Id)</CellTemplate></TemplateColumn>
                                  <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="Parent ID" Sortable="true" Filterable="false"><CellTemplate>@IncidentDisplayFormatter.MaskId(context.Item.parentId)</CellTemplate></TemplateColumn>
                                  <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="Dispatch ID" Sortable="true" Filterable="false"><CellTemplate>@IncidentDisplayFormatter.MaskId(context.Item.dispatch_id)</CellTemplate></TemplateColumn>
-                                 <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="Building" Sortable="true" Filterable="false"><CellTemplate>@GetActivityBuildingDisplay(context.Item.Id)</CellTemplate></TemplateColumn>
-                                 <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="Floor" Sortable="true" Filterable="false"><CellTemplate>@GetActivityFloorDisplay(context.Item.Id)</CellTemplate></TemplateColumn>
-                                 <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="Room" Sortable="true" Filterable="false"><CellTemplate>@GetActivityRoomDisplay(context.Item.Id)</CellTemplate></TemplateColumn>
+                                 <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="Building" Sortable="true" Filterable="false"><CellTemplate><MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => OpenActivityInLiveSceneAsync(context.Item.Id)">@GetActivityBuildingDisplay(context.Item.Id)</MudButton></CellTemplate></TemplateColumn>
+                                 <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="Floor" Sortable="true" Filterable="false"><CellTemplate><MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => OpenActivityFloorInLiveSceneAsync(context.Item.Id)">@GetActivityFloorDisplay(context.Item.Id)</MudButton></CellTemplate></TemplateColumn>
+                                 <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="Room" Sortable="true" Filterable="false"><CellTemplate><MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => OpenActivityRoomInLiveSceneAsync(context.Item.Id)">@GetActivityRoomDisplay(context.Item.Id)</MudButton></CellTemplate></TemplateColumn>
                                  <PropertyColumn Property="x => x.status" Title="Status" Sortable="true" Filterable="false" />
                                  <PropertyColumn Property="x => x.alarm_level" Title="Alarm Level" Sortable="true" Filterable="false" />
                                  <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="Reported By" Sortable="true" Filterable="false"><CellTemplate>@GetActivityReporterDisplay(context.Item.Id, context.Item.reportedBy)</CellTemplate></TemplateColumn>
-                                 <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="NFIRS IDs" Sortable="true" Filterable="false"><CellTemplate>@GetActivityNfirsDisplay(context.Item.Id, context.Item.NFIRSIds)</CellTemplate></TemplateColumn>
+                                 <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="NFIRS IDs" Sortable="true" Filterable="false"><CellTemplate><MudButton Size="Size.Small" Variant="Variant.Text" Disabled="@(context.Item.NFIRSIds is not { Length: > 0 })" OnClick="() => OpenActivityNfirsAsync(context.Item.Id, context.Item.NFIRSIds)">@GetActivityNfirsDisplay(context.Item.Id, context.Item.NFIRSIds)</MudButton></CellTemplate></TemplateColumn>
                                  <PropertyColumn Property="x => x.CreatedAt" Title="Created At" Format="g" Sortable="true" Filterable="false" />
                                  <PropertyColumn Property="x => x.UpdatedAt" Title="Updated At" Format="g" Sortable="true" Filterable="false" />
+                                  <TemplateColumn T="BlazorApp.Domain.Models.v2.Activites" Title="Actions" Sortable="false" Filterable="false">
+                                      <CellTemplate>
+                                          @if (IsActivityClosed(context.Item))
+                                          {
+                                              <MudTooltip Text="Reopen activity"><MudIconButton Icon="@Icons.Material.Filled.Replay" Color="Color.Warning" Size="Size.Small" OnClick="() => ReopenActivityAsync(context.Item)" aria-label="Reopen activity" /></MudTooltip>
+                                          }
+                                          else
+                                          {
+                                              <MudTooltip Text="Close activity"><MudIconButton Icon="@Icons.Material.Filled.CheckCircleOutline" Color="Color.Success" Size="Size.Small" OnClick="() => CloseActivityAsync(context.Item)" aria-label="Close activity" /></MudTooltip>
+                                          }
+                                      </CellTemplate>
+                                  </TemplateColumn>
                             </Columns>
                             <ChildRowContent>
                                 <MudPaper Class="pa-3" Elevation="0">
@@ -151,6 +174,12 @@
             </MudTabPanel>
             <MudTabPanel Text="@($"NFIRS ({_details.FirstOrDefault()?.Catalog.NfirsRecords.Count})")">
                 <MudStack Spacing="1" Class="pa-2 compact-grid">
+                    @if (!string.IsNullOrWhiteSpace(NavigationState.NfirsId))
+                    {
+                        <MudAlert Severity="Severity.Info" Dense>
+                            <b>Selected classification:</b> @IncidentDisplayFormatter.MaskId(NavigationState.NfirsId) · @GetSelectedNfirsDescription()
+                        </MudAlert>
+                    }
                     @if (_details.FirstOrDefault()?.Catalog.NfirsRecords.Count == 0)
                     {
                         <MudText Color="Color.Secondary">No NFIRS records associated.</MudText>
@@ -190,7 +219,7 @@
                                                        OnClick="@(() => ToggleBuildingRow(context.Item.Id))" />
                                     </CellTemplate>
                                 </TemplateColumn>
-                                 <TemplateColumn T="BlazorApp.Domain.Models.v2.Buildings" Title="ID" Sortable="true" Filterable="false"><CellTemplate>@IncidentDisplayFormatter.MaskId(context.Item.Id)</CellTemplate></TemplateColumn>
+                                 <TemplateColumn T="BlazorApp.Domain.Models.v2.Buildings" Title="ID" Sortable="true" Filterable="false"><CellTemplate><MudButton Size="Size.Small" Variant="Variant.Text" Disabled="@string.IsNullOrWhiteSpace(context.Item.Id)" OnClick="() => OpenBuildingInSceneExplorerAsync(context.Item.Id)" aria-label="Open building in Scene Explorer">@IncidentDisplayFormatter.MaskId(context.Item.Id)</MudButton></CellTemplate></TemplateColumn>
                                  <PropertyColumn Property="x => x.Address" Title="Address" Sortable="true" Filterable="false" />
                                  <PropertyColumn Property="x => x.Street" Title="Street" Sortable="true" Filterable="false" />
                                  <PropertyColumn Property="x => x.City" Title="City" Sortable="true" Filterable="false" />
@@ -301,6 +330,8 @@
     private readonly HashSet<string> _expandedBuildingIds = new();
     private bool _restoreAttempted;
     private string? _loadedIncidentId;
+    private string? _lastNfirsId;
+    private int _activeTabIndex;
     private string _draftFilterText = string.Empty;
     private string _draftStatus = string.Empty;
     private DateTime? _draftFromDate;
@@ -317,6 +348,8 @@
     private string _floorFilter = string.Empty;
     private string _roomFilter = string.Empty;
     private string _incidentTypeFilter = string.Empty;
+    private bool _showWizard;
+    private string? _wizardIncidentId;
 
     private string CurrentIncidentId => NavigationState.IncidentId ?? string.Empty;
     private IncidentCatalogItemDto? Catalog => _details.FirstOrDefault()?.Catalog;
@@ -381,6 +414,112 @@
     {
         var buildingId = _details?.FirstOrDefault()?.Catalog.Buildings.FirstOrDefault()?.Id;
         return NavigationContext.NavigateToLiveSceneAsync(CurrentIncidentId, buildingId);
+    }
+
+    private Task OpenSceneExplorerAsync()
+    {
+        var buildingId = Catalog?.Buildings.FirstOrDefault()?.Id;
+        if (string.IsNullOrWhiteSpace(buildingId)) return Task.CompletedTask;
+        return NavigationContext.NavigateToSceneExplorerAsync(buildingId: buildingId, incidentId: CurrentIncidentId);
+    }
+
+    private void OpenActivityWizard()
+    {
+        if (string.IsNullOrWhiteSpace(CurrentIncidentId))
+        {
+            Snackbar.Add("Select an incident before adding an activity.", Severity.Warning);
+            return;
+        }
+
+        _wizardIncidentId = CurrentIncidentId;
+        _showWizard = true;
+    }
+
+    private Task CloseActivityWizard()
+    {
+        _showWizard = false;
+        return Task.CompletedTask;
+    }
+
+    private async Task ActivityCreatedAsync(IncidentWizardResult result)
+    {
+        _showWizard = false;
+        Snackbar.Add("Activity created.", Severity.Success);
+        _loadedIncidentId = null;
+        await LoadForCurrentContextAsync();
+    }
+
+    private static bool IsActivityClosed(BlazorApp.Domain.Models.v2.Activites activity) =>
+        string.Equals(activity.status, "closed", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(activity.status, "archived", StringComparison.OrdinalIgnoreCase);
+
+    private Task CloseActivityAsync(BlazorApp.Domain.Models.v2.Activites activity) => UpdateActivityStatusAsync(activity, "Closed");
+
+    private Task ReopenActivityAsync(BlazorApp.Domain.Models.v2.Activites activity) => UpdateActivityStatusAsync(activity, "In Progress");
+
+    private async Task UpdateActivityStatusAsync(BlazorApp.Domain.Models.v2.Activites activity, string status)
+    {
+        if (string.IsNullOrWhiteSpace(activity.Id)) return;
+
+        try
+        {
+            var updated = ActivitiesService.Get(activity.Id);
+            if (updated is null)
+            {
+                Snackbar.Add("The activity could not be found.", Severity.Warning);
+                return;
+            }
+
+            updated.status = status;
+            updated.resolvedAt = string.Equals(status, "Closed", StringComparison.OrdinalIgnoreCase) ? DateTime.UtcNow : null;
+            updated.UpdatedAt = DateTime.UtcNow;
+            ActivitiesService.Update(activity.Id, updated);
+            Snackbar.Add($"Activity {status.ToLowerInvariant()}.", Severity.Success);
+            _loadedIncidentId = null;
+            await LoadForCurrentContextAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Unable to update activity status: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private Task OpenBuildingInSceneExplorerAsync(string? buildingId) => string.IsNullOrWhiteSpace(buildingId)
+        ? Task.CompletedTask
+        : NavigationContext.NavigateToSceneExplorerAsync(buildingId: buildingId, incidentId: CurrentIncidentId);
+
+    private Task OpenActivityInLiveSceneAsync(string? activityId) => OpenActivityLocationInLiveSceneAsync(activityId, includeFloor: false, includeRoom: false);
+    private Task OpenActivityFloorInLiveSceneAsync(string? activityId) => OpenActivityLocationInLiveSceneAsync(activityId, includeFloor: true, includeRoom: false);
+    private Task OpenActivityRoomInLiveSceneAsync(string? activityId) => OpenActivityLocationInLiveSceneAsync(activityId, includeFloor: true, includeRoom: true);
+
+    private Task OpenActivityLocationInLiveSceneAsync(string? activityId, bool includeFloor, bool includeRoom)
+    {
+        var location = GetActivityLocation(activityId);
+        if (string.IsNullOrWhiteSpace(location?.BuildingId)) return Task.CompletedTask;
+        return NavigationContext.NavigateToLiveSceneAsync(
+            CurrentIncidentId,
+            location.BuildingId,
+            includeFloor ? location.FloorId : null,
+            includeRoom ? location.RoomId : null);
+    }
+
+    private Task OpenActivityNfirsAsync(string? activityId, string[]? nfirsIds)
+    {
+        var nfirsId = nfirsIds?.FirstOrDefault();
+        if (string.IsNullOrWhiteSpace(nfirsId)) return Task.CompletedTask;
+        return NavigationContext.NavigateToIncidentNfirsAsync(CurrentIncidentId, GetActivityLocation(activityId)?.BuildingId, nfirsId);
+    }
+
+    private string GetSelectedNfirsDescription()
+    {
+        if (string.IsNullOrWhiteSpace(NavigationState.NfirsId)) return string.Empty;
+        var selected = Catalog?.NfirsRecords
+            .SelectMany(record => record.series ?? [])
+            .SelectMany(series => (series.types ?? []).Select(type => new { Series = series, Type = type }))
+            .FirstOrDefault(item => string.Equals(item.Type.Id, NavigationState.NfirsId, StringComparison.OrdinalIgnoreCase));
+        return selected is null
+            ? "Classification details are not available in this incident."
+            : string.Join(" · ", new[] { selected.Series.seriesCode, selected.Series.seriesName, selected.Type.code, selected.Type.typeDetails?.description ?? selected.Type.type }.Where(value => !string.IsNullOrWhiteSpace(value)));
     }
 
     private string GetActivityReporterDisplay(string? activityId, string? reporterId)
@@ -451,6 +590,8 @@
 
     protected override void OnInitialized()
     {
+        _lastNfirsId = NavigationState.NfirsId;
+        _activeTabIndex = string.IsNullOrWhiteSpace(_lastNfirsId) ? 0 : 4;
         NavigationState.OnChange += OnNavigationContextChanged;
     }
 
@@ -467,6 +608,11 @@
 
     private void OnNavigationContextChanged(object? sender, EventArgs args)
     {
+        if (!string.Equals(_lastNfirsId, NavigationState.NfirsId, StringComparison.OrdinalIgnoreCase))
+        {
+            _lastNfirsId = NavigationState.NfirsId;
+            _activeTabIndex = string.IsNullOrWhiteSpace(_lastNfirsId) ? 0 : 4;
+        }
         _ = InvokeAsync(async () =>
         {
             await LoadForCurrentContextAsync();

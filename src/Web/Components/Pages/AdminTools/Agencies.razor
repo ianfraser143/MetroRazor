@@ -6,94 +6,23 @@
 @using EntityItem = BlazorApp.Domain.Models.v1.Agencys
 @inject IAgencysService DataService
 
-<PageTitle>Agencies - Admin Tools</PageTitle>
-
-<MudContainer MaxWidth="MaxWidth.False" Class="pa-4">
-    <MudStack Row="true">
-        <div>
-            <h1 class="h2 mb-1">
-                <span class="bi bi-building me-2 text-primary" aria-hidden="true"></span>Agencies Data
-            </h1>
-            <p class="text-muted mb-0">
-                Pulling Agencies data via <code>IAgencysService</code>.
-            </p>
-        </div>
-        <MudStack Row="true">
-            <MudButton Variant="Variant.Outlined" Color="Color.Primary" @onclick="LoadDataAsync" disabled="@isLoading">
-                <span aria-hidden="true"></span>Refresh
-            </MudButton>
-        </MudStack>
-    </MudStack>
-
-    @if (!string.IsNullOrEmpty(errorMessage))
-    {
-        <div>
-            <MudStack Row="true">
-                <i class="bi bi-exclamation-triangle-fill fs-5 me-2 text-warning"></i>
-                <div>
-                    <strong>Notice:</strong> @errorMessage
-                </div>
-                <MudButton Variant="Variant.Outlined" Color="Color.Primary" type="button" @onclick="() => errorMessage = null" aria-label="Close"></MudButton>
-            </MudStack>
-        </div>
-    }
-
-    @if (isLoading)
-    {
-        <MudPaper Class="pa-3" Elevation="1">
-            <div class="spinner-border text-primary mx-auto mb-3" role="status">
-                <span class="visually-hidden">Loading...</span>
-            </div>
-            <h5>Loading Agencies records...</h5>
-        </MudPaper>
-    }
-    else if (records == null || records.Count == 0)
-    {
-        <MudPaper Class="pa-3" Elevation="1">
-            <div class="mb-3">
-                <i class="bi bi-inbox text-muted display-4"></i>
-            </div>
-            <h4>No Agencies records found</h4>
-            <p class="text-muted">The Agencies data is currently empty or could not be loaded.</p>
-        </MudPaper>
-    }
-    else
-    {
+<DataListPageFrame Title="Agencies - Admin Tools"
+                   Heading="Agencies Data"
+                   IconClass="bi bi-building me-2 text-primary"
+                   Description="Pulling Agencies data via IAgencysService."
+                   IsLoading="@isLoading"
+                   HasItems="@(records is { Count: > 0 })"
+                   LoadingMessage="Loading Agencies records..."
+                   EmptyHeading="No Agencies records found"
+                   EmptyDescription="The Agencies data is currently empty or could not be loaded."
+                   ErrorMessage="@errorMessage"
+                   OnRefresh="LoadDataAsync"
+                   OnClearError="ClearError">
         <!-- Summary Stats Cards -->
-        <MudGrid Spacing="2">
-            <MudItem xs="12">
-                <MudPaper Class="pa-3" Elevation="1">
-                    <MudPaper Class="pa-3" Elevation="1">
-                        <small class="text-muted text-uppercase fw-semibold">Total Records</small>
-                        <div class="h4 mb-0 fw-bold">@records.Count</div>
-                    </MudPaper>
-                </MudPaper>
-            </MudItem>
-            <MudItem xs="12">
-                <MudPaper Class="pa-3" Elevation="1">
-                    <MudPaper Class="pa-3" Elevation="1">
-                        <small class="text-muted text-uppercase fw-semibold">Active</small>
-                        <div class="h4 mb-0 fw-bold text-success">@records.Count(r => r.IsActive == true)</div>
-                    </MudPaper>
-                </MudPaper>
-            </MudItem>
-            <MudItem xs="12">
-                <MudPaper Class="pa-3" Elevation="1">
-                    <MudPaper Class="pa-3" Elevation="1">
-                        <small class="text-muted text-uppercase fw-semibold">Inactive</small>
-                        <div class="h4 mb-0 fw-bold text-secondary">@records.Count(r => r.IsActive != true)</div>
-                    </MudPaper>
-                </MudPaper>
-            </MudItem>
-            <MudItem xs="12">
-                <MudPaper Class="pa-3" Elevation="1">
-                    <MudPaper Class="pa-3" Elevation="1">
-                        <small class="text-muted text-uppercase fw-semibold">Filtered Matches</small>
-                        <div class="h4 mb-0 fw-bold text-primary">@FilteredRecords.Count()</div>
-                    </MudPaper>
-                </MudPaper>
-            </MudItem>
-        </MudGrid>
+        <CatalogSummaryCards TotalRecords="@records.Count"
+                             ActiveRecords="@records.Count(r => r.IsActive == true)"
+                             InactiveRecords="@records.Count(r => r.IsActive != true)"
+                             FilteredRecords="@FilteredRecords.Count()" />
 
         <!-- Filter and Search Bar -->
         <MudPaper Class="pa-3" Elevation="1">
@@ -212,8 +141,7 @@
                 </MudTable>
             </div>
         </MudPaper>
-    }
-</MudContainer>
+</DataListPageFrame>
 
 @code {
     private List<EntityItem>? records;
@@ -290,4 +218,6 @@
         searchTerm = string.Empty;
         statusFilter = "all";
     }
+
+    private void ClearError() => errorMessage = null;
 }

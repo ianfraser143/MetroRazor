@@ -39,6 +39,7 @@
                 @(_connected ? "Live" : "Reconnecting")
                 @if (_lastUpdated.HasValue) { <span> · @_lastUpdated.Value.ToLocalTime().ToString("g")</span> }
             </MudText>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Explore" OnClick="OpenSceneExplorerAsync">Scene Explorer</MudButton>
             <MudIconButton Icon="@Icons.Material.Filled.Refresh" Size="Size.Small" Color="Color.Primary" Disabled="@_loading" OnClick="RefreshAsync" />
         </MudStack>
     </MudStack>
@@ -218,6 +219,7 @@
                         <MudText Typo="Typo.body2"><b>Contact:</b> @(tenant.Contact ?? "N/A")</MudText>
                         <MudText Typo="Typo.body2"><b>Floor:</b> @(tenant.ResolvedFloor ?? "N/A")</MudText>
                         <MudText Typo="Typo.body2"><b>Room:</b> @(tenant.ResolvedRoom ?? "N/A")</MudText>
+                        <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Explore" OnClick="OpenTenantInSceneExplorerAsync">Open tenant in Scene Explorer</MudButton>
                     }
                     else if (_selectedActivity is not null)
                     {
@@ -294,7 +296,10 @@
     private string? FloorId => NavigationState.FloorId;
     private string? RoomId => NavigationState.RoomId;
 
-    private IEnumerable<LiveSceneRoomDto> FilteredRooms => _summary?.Rooms.Where(x => string.IsNullOrWhiteSpace(_floorId) || x.FloorId == _floorId).OrderBy(x => x.Name) ?? Enumerable.Empty<LiveSceneRoomDto>();
+    private IEnumerable<LiveSceneRoomDto> FilteredRooms => _summary?.Rooms
+        .Where(x => string.IsNullOrWhiteSpace(_floorId) || string.Equals(x.FloorId, _floorId, StringComparison.OrdinalIgnoreCase))
+        .OrderBy(x => x.Name)
+        ?? Enumerable.Empty<LiveSceneRoomDto>();
     private IReadOnlyList<string> ActiveFilterLabels => _activityTypes.Select(x => $"Type: {x}").Concat(_statuses.Select(x => $"Status: {x}")).Concat(_alarmLevel.HasValue ? [$"Alarm: {_alarmLevel}"] : []).ToList();
 
     protected override async Task OnInitializedAsync()
@@ -414,7 +419,6 @@
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
         catch (Exception ex)
         {
-            _summary = null;
             _error = ex is KeyNotFoundException or InvalidOperationException ? ex.Message : "Unable to load the live scene.";
         }
         finally { _loading = false; await InvokeAsync(StateHasChanged); }
@@ -429,8 +433,28 @@
     private Task SelectFloorAsync(string? floorId) =>
         NavigationContext.NavigateToLiveSceneAsync(IncidentId, BuildingId, floorId);
 
-    private Task SelectRoomAsync(string? roomId) =>
-        NavigationContext.NavigateToLiveSceneAsync(IncidentId, BuildingId, FloorId, roomId);
+    private Task SelectRoomAsync(string? roomId)
+    {
+        var room = _summary?.Rooms.FirstOrDefault(x => x.Id == roomId);
+        return NavigationContext.NavigateToLiveSceneAsync(IncidentId, BuildingId, room?.FloorId ?? FloorId, roomId);
+    }
+
+    private Task OpenSceneExplorerAsync() => NavigationContext.NavigateToSceneExplorerAsync(
+        buildingId: BuildingId,
+        floorId: _floorId,
+        roomId: _roomId,
+        tenantId: CurrentTenant?.Id,
+        incidentId: IncidentId,
+        activityId: _selectedActivity?.Id);
+
+    private Task OpenTenantInSceneExplorerAsync() => CurrentTenant is null
+        ? Task.CompletedTask
+        : NavigationContext.NavigateToSceneExplorerAsync(
+            buildingId: BuildingId,
+            floorId: CurrentTenant.FloorId,
+            roomId: CurrentTenant.RoomId,
+            tenantId: CurrentTenant.Id,
+            incidentId: IncidentId);
 
     [JSInvokable]
     public Task SelectRoomFromSvg(string roomElementId)

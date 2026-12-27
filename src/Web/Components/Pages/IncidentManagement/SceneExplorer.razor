@@ -1,0 +1,1013 @@
+@page "/incident-management/scene-explorer"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@implements IAsyncDisposable
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@using System.Text.RegularExpressions
+@using BlazorApp.Application.Common.RealTime
+@using BlazorApp.Application.Common.v2.Interfaces.Services
+@using BlazorApp.Application.Models.v2.DMS
+@using BlazorApp.Web.Components.Shared
+@using BlazorApp.Web.Services
+@using BlazorApp.Web.State
+@using Microsoft.JSInterop
+@using MongoDB.Bson
+@using MudBlazor
+@inject ILiveSceneService LiveSceneService
+@inject NavigationContextService NavigationContext
+@inject NavigationContextState NavigationState
+@inject BuildingSceneAssetResolver AssetResolver
+@inject RealTimeDataSyncService DataSync
+@inject LiveSceneColorService Colors
+@inject IWebHostEnvironment WebHostEnvironment
+@inject IJSRuntime JS
+@inject ISnackbar Snackbar
+@inject ILogger<SceneExplorer> Logger
+
+<PageTitle>Scene Explorer</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.False" Class="scene-explorer pa-3">
+    <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-2">
+        <MudStack Row AlignItems="AlignItems.Center" Spacing="1">
+            <MudIcon Icon="@Icons.Material.Filled.Explore" Color="Color.Primary" />
+            <MudText Typo="Typo.h5">Scene Explorer</MudText>
+            @if (_summary is not null)
+            {
+                <MudChip T="string" Size="Size.Small" Color="Color.Info">@FilteredActivities.Count() / @_summary.TotalActivityCount activities</MudChip>
+            }
+        </MudStack>
+        <MudStack Row AlignItems="AlignItems.Center" Spacing="1">
+            <MudText Typo="Typo.caption" Color="@(_connected ? Color.Success : Color.Warning)">@(_connected ? "Live" : "Reconnecting")</MudText>
+            <MudTooltip Text="Refresh scene">
+                <MudIconButton Icon="@Icons.Material.Filled.Refresh" Color="Color.Primary" Size="Size.Small" Disabled="@_loading" OnClick="RefreshAsync" aria-label="Refresh scene" />
+            </MudTooltip>
+        </MudStack>
+    </MudStack>
+
+    @if (!string.IsNullOrWhiteSpace(_error))
+    {
+        <MudAlert Severity="Severity.Error" Dense Class="mb-2" ShowCloseIcon="true" CloseIconClicked="ClearError">@_error</MudAlert>
+    }
+
+    @if (_loading && _summary is null)
+    {
+        <MudPaper Class="pa-4"><MudProgressLinear Indeterminate Color="Color.Primary" /><MudText Class="mt-2">Loading scene data…</MudText></MudPaper>
+    }
+    else
+    {
+        <div class="scene-explorer-grid">
+            <section class="scene-explorer-main">
+                <MudPaper Class="scene-panel pa-2" Outlined>
+                    <MudStack Row AlignItems="AlignItems.Center" Spacing="1" Class="scene-panel-heading">
+                        <MudIcon Icon="@Icons.Material.Filled.FilterList" Size="Size.Small" Color="Color.Primary" />
+                        <MudText Typo="Typo.subtitle2">Filters</MudText>
+                    </MudStack>
+                    <MudStack Row Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="1">
+                        <MudAutocomplete T="LiveSceneBuildingOptionDto" Label="Building scene XML" Dense Margin="Margin.Dense" Variant="Variant.Text" Clearable
+                                         Value="@_selectedBuildingOption" ValueChanged="SelectBuildingAsync" SearchFunc="SearchBuildingsAsync"
+                                         ToStringFunc="BuildingOptionText" Class="scene-building-select" />
+                        @if (_summary is not null)
+                        {
+                            <MudSelect T="string" Label="Floor" Dense Margin="Margin.Dense" Variant="Variant.Text" Clearable Value="@_floorId" ValueChanged="SelectFloorAsync" Class="scene-filter-select">
+                                @foreach (var floor in _summary.Floors.OrderBy(x => x.FloorNumber))
+                                {
+                                    <MudSelectItem Value="@floor.Id">Floor @floor.FloorNumber</MudSelectItem>
+                                }
+                            </MudSelect>
+                            <MudSelect T="string" Label="Incident" Dense Margin="Margin.Dense" Variant="Variant.Text" Clearable Value="@IncidentId" ValueChanged="SelectIncidentAsync" Class="scene-filter-select">
+                                @foreach (var incident in _summary.RelevantIncidents)
+                                {
+                                    <MudSelectItem Value="@incident.Id">@(incident.Status ?? "Incident") · @IncidentDisplayFormatter.MaskId(incident.Id)</MudSelectItem>
+                                }
+                            </MudSelect>
+                            <MudSelect T="string" Label="Incident status" Dense Margin="Margin.Dense" Variant="Variant.Text" Clearable Value="@_incidentStatusFilter" ValueChanged="SetIncidentStatusFilterAsync" Class="scene-filter-select">
+                                <MudSelectItem Value="@string.Empty">All incident statuses</MudSelectItem>
+                                @foreach (var status in _summary.RelevantIncidents.Select(x => x.Status).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct(StringComparer.OrdinalIgnoreCase))
+                                {
+                                    <MudSelectItem Value="@status">@status</MudSelectItem>
+                                }
+                            </MudSelect>
+                            <MudSelect T="string" Label="Tenant" Dense Margin="Margin.Dense" Variant="Variant.Text" Clearable Value="@_tenantFilter" ValueChanged="SetTenantFilterAsync" Class="scene-filter-select">
+                                @foreach (var tenant in _summary.Tenants.OrderBy(x => x.Name))
+                                {
+                                    <MudSelectItem Value="@tenant.Id">@(tenant.Name ?? "Unnamed tenant")</MudSelectItem>
+                                }
+                            </MudSelect>
+                            <MudSelect T="string" Label="Room" Dense Margin="Margin.Dense" Variant="Variant.Text" Clearable Value="@_roomId" ValueChanged="SelectRoomAsync" Class="scene-filter-select">
+                                @foreach (var room in _summary.Rooms.Where(x => string.IsNullOrWhiteSpace(_floorId) || x.FloorId == _floorId).OrderBy(x => x.Name))
+                                {
+                                    <MudSelectItem Value="@room.Id">@(room.Name ?? "Unnamed room")</MudSelectItem>
+                                }
+                            </MudSelect>
+                            <MudSelect T="string" Label="Activity type" Dense Margin="Margin.Dense" Variant="Variant.Text" Clearable Value="@_activityTypeFilter" ValueChanged="SetActivityTypeFilterAsync" Class="scene-filter-select">
+                                <MudSelectItem Value="@string.Empty">All types</MudSelectItem>
+                                @foreach (var type in ActivityTypes)
+                                {
+                                    <MudSelectItem Value="@type">@type</MudSelectItem>
+                                }
+                            </MudSelect>
+                            <MudSelect T="string" Label="Activity status" Dense Margin="Margin.Dense" Variant="Variant.Text" Clearable Value="@_activityStatusFilter" ValueChanged="SetActivityStatusFilterAsync" Class="scene-filter-select">
+                                <MudSelectItem Value="@string.Empty">All statuses</MudSelectItem>
+                                @foreach (var status in ActivityStatuses)
+                                {
+                                    <MudSelectItem Value="@status">@status</MudSelectItem>
+                                }
+                            </MudSelect>
+                            <MudSelect T="int?" Label="Alarm level" Dense Margin="Margin.Dense" Variant="Variant.Text" Clearable Value="@_alarmLevelFilter" ValueChanged="SetAlarmFilterAsync" Class="scene-filter-select">
+                                <MudSelectItem T="int?" Value="@((int?)1)">Level 1</MudSelectItem>
+                                <MudSelectItem T="int?" Value="@((int?)2)">Level 2</MudSelectItem>
+                                <MudSelectItem T="int?" Value="@((int?)3)">Level 3</MudSelectItem>
+                            </MudSelect>
+                            <MudSelect T="string" Label="Sort by" Dense Margin="Margin.Dense" Variant="Variant.Text" Value="@_sort" ValueChanged="SetSortAsync" Class="scene-filter-select">
+                                <MudSelectItem Value="@("newest")">Newest</MudSelectItem>
+                                <MudSelectItem Value="@("oldest")">Oldest</MudSelectItem>
+                                <MudSelectItem Value="@("type")">Activity type</MudSelectItem>
+                                <MudSelectItem Value="@("status")">Status</MudSelectItem>
+                                <MudSelectItem Value="@("tenant")">Tenant</MudSelectItem>
+                                <MudSelectItem Value="@("nfirs")">NFIRS</MudSelectItem>
+                                <MudSelectItem Value="@("comments")">Comments</MudSelectItem>
+                            </MudSelect>
+                            <MudStack Row Spacing="1" AlignItems="AlignItems.Center" Class="scene-filter-actions">
+                                <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" OnClick="ApplyFiltersAsync">Apply filters</MudButton>
+                                <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="ClearFiltersAsync">Clear filters</MudButton>
+                                <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="ResetSelectionAsync">Reset selection</MudButton>
+                            </MudStack>
+                        }
+                    </MudStack>
+                </MudPaper>
+
+                <MudPaper Class="scene-panel scene-visual-panel" Outlined>
+                    <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="pa-2">
+                        <MudStack Spacing="0">
+                            <MudText Typo="Typo.subtitle2">@(_summary?.SelectedBuilding?.Address ?? "Scene visualization")</MudText>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">@(_selectedFloor is null ? "Select a floor" : $"Floor {_selectedFloor.FloorNumber}") · @_summary?.TotalActivityCount activity record(s)</MudText>
+                        </MudStack>
+                        <MudStack Row Spacing="0">
+                            <MudButton Size="Size.Small" Variant="@(_visualMode == "building" ? Variant.Filled : Variant.Text)" Disabled="@string.IsNullOrWhiteSpace(_sanitizedSvg)" OnClick="SetBuildingModeAsync">Building</MudButton>
+                            <MudButton Size="Size.Small" Variant="@(_visualMode == "site" ? Variant.Filled : Variant.Text)" Disabled="@string.IsNullOrWhiteSpace(_assets?.SitePlanUrl)" OnClick="SetSitePlanModeAsync">Site plan</MudButton>
+                            <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Visibility" Disabled="@(_summary?.SelectedBuilding is null)" OnClick="OpenLiveSceneAsync">Live Scene</MudButton>
+                        </MudStack>
+                    </MudStack>
+                    @if (_summary is null)
+                    {
+                        <MudStack AlignItems="AlignItems.Center" Justify="Justify.Center" Class="scene-empty pa-6">
+                            <MudIcon Icon="@Icons.Material.Filled.LocationCity" Size="Size.Large" Color="Color.Secondary" />
+                            <MudText Color="Color.Secondary">Search for a building address to open its scene.</MudText>
+                        </MudStack>
+                    }
+                    else if (_visualMode == "site")
+                    {
+                        @if (!string.IsNullOrWhiteSpace(_assets?.SitePlanUrl))
+                        {
+                            <div class="scene-image-frame"><img src="@_assets.SitePlanUrl" alt="Site plan for @_summary.SelectedBuilding?.Address" /></div>
+                        }
+                        else
+                        {
+                            <MudAlert Severity="Severity.Info" Dense Class="ma-2">No site-plan image is registered for this building. You can still use the building diagram and floor selector.</MudAlert>
+                        }
+                    }
+                    else if (_svgLoading)
+                    {
+                        <MudProgressLinear Indeterminate Color="Color.Primary" />
+                        <MudSkeleton Height="360px" />
+                    }
+                    else if (!string.IsNullOrWhiteSpace(_svgError))
+                    {
+                        <MudAlert Severity="Severity.Info" Dense Class="ma-2">@_svgError</MudAlert>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(_sanitizedSvg))
+                    {
+                        <div class="scene-svg-frame" @ref="_svgHost" tabindex="0" @onkeydown="OnViewerKeyDown">
+                            @((MarkupString)_sanitizedSvg)
+                            <MudPaper Class="scene-navigation-toolbar" Elevation="4" aria-label="Building diagram navigation">
+                                <MudTooltip Text="Zoom in"><MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small" aria-label="Zoom in" OnClick="() => ZoomAsync(1.2)" /></MudTooltip>
+                                <MudTooltip Text="Zoom out"><MudIconButton Icon="@Icons.Material.Filled.Remove" Size="Size.Small" aria-label="Zoom out" OnClick="() => ZoomAsync(0.8)" /></MudTooltip>
+                                <MudTooltip Text="Fit to panel"><MudIconButton Icon="@Icons.Material.Filled.FitScreen" Size="Size.Small" aria-label="Fit to panel" OnClick="FitSvgAsync" /></MudTooltip>
+                                <MudTooltip Text="Reset zoom"><MudIconButton Icon="@Icons.Material.Filled.CenterFocusStrong" Size="Size.Small" aria-label="Reset zoom" OnClick="ResetZoomAsync" /></MudTooltip>
+                                <MudDivider />
+                                <MudTooltip Text="Pan up"><MudIconButton Icon="@Icons.Material.Filled.KeyboardArrowUp" Size="Size.Small" aria-label="Pan up" OnClick="() => PanAsync(0, -35)" /></MudTooltip>
+                                <MudStack Row Spacing="0">
+                                    <MudTooltip Text="Pan left"><MudIconButton Icon="@Icons.Material.Filled.KeyboardArrowLeft" Size="Size.Small" aria-label="Pan left" OnClick="() => PanAsync(-35, 0)" /></MudTooltip>
+                                    <MudTooltip Text="Pan down"><MudIconButton Icon="@Icons.Material.Filled.KeyboardArrowDown" Size="Size.Small" aria-label="Pan down" OnClick="() => PanAsync(0, 35)" /></MudTooltip>
+                                    <MudTooltip Text="Pan right"><MudIconButton Icon="@Icons.Material.Filled.KeyboardArrowRight" Size="Size.Small" aria-label="Pan right" OnClick="() => PanAsync(35, 0)" /></MudTooltip>
+                                </MudStack>
+                            </MudPaper>
+                        </div>
+                    }
+                    else
+                    {
+                        <MudStack AlignItems="AlignItems.Center" Justify="Justify.Center" Class="scene-empty pa-6">
+                            <MudIcon Icon="@Icons.Material.Filled.BrokenImage" Size="Size.Large" Color="Color.Secondary" />
+                            <MudText Color="Color.Secondary">Select a building with a matching XML scene asset to view its floor diagram.</MudText>
+                        </MudStack>
+                    }
+                    @if (_summary is not null)
+                    {
+                        <MudStack Row Wrap="Wrap.Wrap" Spacing="2" Class="pa-2 scene-legend">
+                            <span><i class="scene-legend-swatch" style="background:#b71c1c"></i>Alarm 1 (highest)</span>
+                            <span><i class="scene-legend-swatch" style="background:#e65100"></i>Alarm 2</span>
+                            <span><i class="scene-legend-swatch" style="background:#f9a825"></i>Alarm 3 (lowest)</span>
+                            <span><i class="scene-legend-swatch" style="background:#2e7d32"></i>Active</span>
+                            <span><i class="scene-legend-selected"></i>Selected floor</span>
+                            <MudText Typo="Typo.caption">Status is also shown in each floor label and details.</MudText>
+                        </MudStack>
+                    }
+                </MudPaper>
+            </section>
+
+            <section class="scene-explorer-side">
+                <MudPaper Class="scene-panel scene-activities" Outlined>
+                    <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="pa-2">
+                        <MudStack Spacing="0"><MudText Typo="Typo.subtitle2">Activities</MudText><MudText Typo="Typo.caption" Color="Color.Secondary">@FilteredActivities.Count() shown · @_summary?.TotalActivityCount loaded</MudText></MudStack>
+                        <MudStack Row Spacing="0">
+                            <MudTooltip Text="Refresh activities"><MudIconButton Icon="@Icons.Material.Filled.Refresh" Size="Size.Small" Disabled="@_loading" OnClick="RefreshAsync" aria-label="Refresh activities" /></MudTooltip>
+                            <MudTooltip Text="Add activity"><MudIconButton Icon="@Icons.Material.Filled.AddCircleOutline" Color="Color.Primary" Size="Size.Small" Disabled="@(_summary is null)" OnClick="OpenActivityWizard" aria-label="Add activity" /></MudTooltip>
+                        </MudStack>
+                    </MudStack>
+                    <MudDivider />
+                    <div class="scene-activity-list" role="list">
+                        @if (_summary is null)
+                        {
+                            <MudText Color="Color.Secondary" Class="pa-3">Select a building to see related activities.</MudText>
+                        }
+                        else if (_loading && _summary is null)
+                        {
+                            <MudProgressLinear Indeterminate Color="Color.Primary" />
+                            <MudSkeleton Height="68px" /><MudSkeleton Height="68px" /><MudSkeleton Height="68px" />
+                        }
+                        else if (!FilteredActivities.Any())
+                        {
+                            <MudText Color="Color.Secondary" Class="pa-3">No activities match these filters. Clear activity filters or reset the floor and room selection.</MudText>
+                        }
+                        else
+                        {
+                            @foreach (var activity in FilteredActivities)
+                            {
+                                <div class="scene-activity-row @(NavigationState.ActivityId == activity.Id ? "selected" : string.Empty)" role="listitem">
+                                    <MudButton FullWidth="true" Variant="Variant.Text" Class="scene-activity-select" OnClick="() => SelectActivityAsync(activity)" aria-label="@GetActivityAriaLabel(activity)">
+                                        <MudStack Row AlignItems="AlignItems.Start" Spacing="1" Class="w-100">
+                                            <MudIcon Icon="@Colors.ActivityIcon(activity.ActivityType)" Color="Color.Primary" Class="mt-1" />
+                                            <MudStack Spacing="0" Class="scene-activity-body">
+                                                <MudText Typo="Typo.body2"><b>@activity.ActivityType</b> · @FormatTimestamp(activity.CreatedAt)</MudText>
+                                                <MudText Typo="Typo.caption">@activity.Description</MudText>
+                                                <MudText Typo="Typo.caption" Color="Color.Secondary">@(activity.NfirsCodes.Count == 0 ? "No NFIRS" : string.Join(", ", activity.NfirsCodes)) · @(activity.TenantName ?? "No tenant") · @activity.CommentCount comment(s)</MudText>
+                                                <MudText Typo="Typo.caption" Color="Color.Secondary">Floor @FloorNumber(activity.FloorId) · @(RoomName(activity.RoomId) ?? "No room") · Alarm @(activity.AlarmLevel?.ToString() ?? "N/A")</MudText>
+                                            </MudStack>
+                                            <MudChip T="string" Size="Size.Small" Style="@($"background-color:{Colors.StatusColor(activity.Status)};color:#fff")">@(activity.Status ?? "Unknown")</MudChip>
+                                        </MudStack>
+                                    </MudButton>
+                                    @if (activity.NfirsIds.Count > 0 && !string.IsNullOrWhiteSpace(activity.IncidentId))
+                                    {
+                                        <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" OnClick="() => OpenNfirsAsync(activity)" aria-label="Open NFIRS details">NFIRS details</MudButton>
+                                    }
+                                </div>
+                            }
+                        }
+                    </div>
+                </MudPaper>
+
+                <MudPaper Class="scene-panel scene-details pa-2" Outlined>
+                    <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                        <MudText Typo="Typo.subtitle2">Details</MudText>
+                        <MudStack Row Spacing="0">
+                            <MudButton Size="Size.Small" Variant="@(_detailsMode == "building" ? Variant.Filled : Variant.Text)" OnClick="ShowBuildingDetails">Building</MudButton>
+                            <MudButton Size="Size.Small" Variant="@(_detailsMode == "tenant" ? Variant.Filled : Variant.Text)" OnClick="ShowTenantDetails">Tenant</MudButton>
+                        </MudStack>
+                    </MudStack>
+                    <MudDivider Class="my-1" />
+                    @if (_summary is null)
+                    {
+                        <MudText Color="Color.Secondary">Choose a building to view details.</MudText>
+                    }
+                    else if (_detailsMode == "tenant")
+                    {
+                        @if (SelectedTenant is null)
+                        {
+                            <MudText Color="Color.Secondary">Select a tenant from the filter to view its location and related activity.</MudText>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.body2"><b>@(SelectedTenant.Name ?? "Unnamed tenant")</b></MudText>
+                            <MudText Typo="Typo.body2">Building: @_summary.SelectedBuilding?.Address</MudText>
+                            <MudText Typo="Typo.body2">Floor: @SelectedTenant.ResolvedFloor</MudText>
+                            <MudText Typo="Typo.body2">Room: @(SelectedTenant.ResolvedRoom ?? "Not assigned")</MudText>
+                            <MudText Typo="Typo.body2">Suite: @(SelectedTenant.SuiteNumber ?? "N/A") · Employees: @(SelectedTenant.Employees?.ToString() ?? "N/A")</MudText>
+                            @if (SelectedTenant.RoomId is not null)
+                            {
+                                <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => OpenLiveSceneAsync(SelectedTenant.FloorId, SelectedTenant.RoomId)">Open tenant in Live Scene</MudButton>
+                            }
+                        }
+                    }
+                    else if (_selectedActivity is not null)
+                    {
+                        <MudText Typo="Typo.caption">Selected activity</MudText>
+                        <MudText Typo="Typo.body2"><b>@_selectedActivity.ActivityType</b> · @(_selectedActivity.Status ?? "Unknown")</MudText>
+                        <MudText Typo="Typo.body2">@(_selectedActivity.Description ?? "No description")</MudText>
+                        <MudText Typo="Typo.body2">Alarm: @(_selectedActivity.AlarmLevel?.ToString() ?? "N/A") · Comments: @_selectedActivity.CommentCount</MudText>
+                        <MudText Typo="Typo.body2">Incident: @IncidentDisplayFormatter.MaskId(_selectedActivity.IncidentId)</MudText>
+                        <MudText Typo="Typo.body2">Floor @FloorNumber(_selectedActivity.FloorId) · @(RoomName(_selectedActivity.RoomId) ?? "No room") · @(_selectedActivity.TenantName ?? "No tenant")</MudText>
+                        @if (_selectedActivity.NfirsIds.Count > 0)
+                        {
+                            <MudStack Row Wrap="Wrap.Wrap" Spacing="1" Class="mt-1">
+                                @foreach (var nfirsId in _selectedActivity.NfirsIds)
+                                {
+                                    <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => OpenNfirsAsync(_selectedActivity, nfirsId)">Open NFIRS</MudButton>
+                                }
+                            </MudStack>
+                        }
+                        <MudStack Row Wrap="Wrap.Wrap" Spacing="1" Class="mt-2">
+                            <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Visibility" OnClick="() => OpenLiveSceneAsync(_selectedActivity.FloorId, _selectedActivity.RoomId)">Open Live Scene</MudButton>
+                            @if (!string.IsNullOrWhiteSpace(_selectedActivity.IncidentId))
+                            {
+                                <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => OpenIncidentAsync(_selectedActivity.IncidentId)">View incident</MudButton>
+                            }
+                        </MudStack>
+                    }
+                    else if (_selectedRoom is not null)
+                    {
+                        <MudText Typo="Typo.caption">Selected room</MudText>
+                        <MudText Typo="Typo.body2"><b>@(_selectedRoom.Name ?? "Unnamed room")</b></MudText>
+                        <MudText Typo="Typo.body2">@(_selectedRoom.Description ?? "No description")</MudText>
+                        <MudText Typo="Typo.body2">Tenant: @(_selectedRoom.TenantName ?? "No tenant")</MudText>
+                        <MudText Typo="Typo.caption">@_selectedRoom.ActiveActivityCount active activities</MudText>
+                        <MudStack Row Spacing="1" Class="mt-1"><MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="OpenActivityWizard">Add activity</MudButton><MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => OpenLiveSceneAsync(_selectedRoom.FloorId, _selectedRoom.Id)">Room in Live Scene</MudButton></MudStack>
+                    }
+                    else if (_selectedFloor is not null)
+                    {
+                        var floorActivities = ActivitiesForFloor(_selectedFloor.Id).ToList();
+                        <MudText Typo="Typo.caption">Selected floor</MudText>
+                        <MudText Typo="Typo.body2"><b>Floor @_selectedFloor.FloorNumber</b> · ID @IncidentDisplayFormatter.MaskId(_selectedFloor.Id)</MudText>
+                        <MudText Typo="Typo.body2">Rooms: @_summary.Rooms.Count(room => room.FloorId == _selectedFloor.Id) · Tenants: @_summary.Tenants.Count(tenant => tenant.FloorId == _selectedFloor.Id)</MudText>
+                        <MudText Typo="Typo.body2">Active incidents: @floorActivities.Where(IsActive).Select(x => x.IncidentId).Distinct().Count() · Active activities: @floorActivities.Count(IsActive)</MudText>
+                        <MudText Typo="Typo.body2">Status: @FloorStatus(_selectedFloor.Id) · Highest alarm: @(floorActivities.Where(IsActive).Where(x => x.AlarmLevel.HasValue).MinBy(x => x.AlarmLevel)?.AlarmLevel?.ToString() ?? "None")</MudText>
+                        @if (!SvgHasFloorOverlay(_selectedFloor.FloorNumber))
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Warning">This floor exists in the building records but has no matching SVG overlay; use the floor selector to navigate.</MudText>
+                        }
+                        <MudSelect T="string" Label="Room" Dense Margin="Margin.Dense" Variant="Variant.Text" Clearable Value="@_roomId" ValueChanged="SelectRoomAsync" Class="mt-1">
+                            @foreach (var room in _summary.Rooms.Where(room => room.FloorId == _selectedFloor.Id).OrderBy(room => room.Name))
+                            {
+                                <MudSelectItem Value="@room.Id">@(room.Name ?? "Unnamed room")</MudSelectItem>
+                            }
+                        </MudSelect>
+                        <MudStack Row Spacing="1" Class="mt-1"><MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="OpenActivityWizard">Add activity</MudButton><MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => OpenLiveSceneAsync(_selectedFloor.Id, null)">Open Live Scene</MudButton></MudStack>
+                    }
+                    else
+                    {
+                        var building = _summary.SelectedBuilding;
+                        <MudText Typo="Typo.body2"><b>Address:</b> @(building?.Address ?? "N/A")</MudText>
+                        <MudText Typo="Typo.body2"><b>City:</b> @(building?.City ?? "N/A")</MudText>
+                        <MudText Typo="Typo.body2"><b>State:</b> @(building?.State ?? "N/A") · <b>Zip:</b> @(building?.Zip ?? "N/A")</MudText>
+                        <MudText Typo="Typo.body2"><b>Building ID:</b> @IncidentDisplayFormatter.MaskId(building?.Id)</MudText>
+                        <MudText Typo="Typo.body2"><b>Floors:</b> @_summary.Floors.Count · <b>Active incidents:</b> @_summary.RelevantIncidents.Count</MudText>
+                        <MudText Typo="Typo.body2"><b>Activities:</b> @_summary.TotalActivityCount · <b>Active activities:</b> @_summary.Activities.Count(IsActive)</MudText>
+                        <MudText Typo="Typo.body2"><b>Owner:</b> @(building?.Owner ?? "N/A") · <b>Phone:</b> @(building?.Phone ?? "N/A")</MudText>
+                        <MudText Typo="Typo.body2"><b>Status:</b> @(_summary.RelevantIncidents.FirstOrDefault()?.Status ?? "No active incident")</MudText>
+                    }
+                </MudPaper>
+            </section>
+        </div>
+    }
+</MudContainer>
+
+@if (_showWizard && _summary is not null)
+{
+    <MudPopover Open="true" AnchorOrigin="Origin.CenterCenter" TransformOrigin="Origin.CenterCenter" Class="pa-2 scene-wizard">
+        <IncidentWizard ExistingIncidentId="@_wizardIncidentId" InitialStep="2" BuildingId="@_summary.SelectedBuilding?.Id" FloorId="@_floorId" RoomId="@_roomId" OnSubmitted="ActivityCreatedAsync" OnCancelled="CloseWizardAsync" />
+    </MudPopover>
+}
+
+@code {
+    private static readonly string[] ActivityTypes = ["Fire", "Medical", "Police", "Hazardous Material", "Other"];
+    private static readonly string[] ActivityStatuses = ["Active", "Pending", "In Progress", "Reopened", "Resolved", "Closed"];
+    private LiveSceneSummaryDto? _summary;
+    private LiveSceneBuildingOptionDto? _selectedBuildingOption;
+    private LiveSceneActivityDto? _selectedActivity;
+    private LiveSceneRoomDto? _selectedRoom;
+    private LiveSceneFloorDto? _selectedFloor;
+    private BuildingSceneAssets? _assets;
+    private string? _floorId;
+    private string? _roomId;
+    private string? _tenantFilter;
+    private string? _incidentStatusFilter;
+    private string? _activityTypeFilter;
+    private string? _activityStatusFilter;
+    private int? _alarmLevelFilter;
+    private string _sort = "newest";
+    private string _visualMode = "building";
+    private string _detailsMode = "building";
+    private string? _loadedKey;
+    private string? _loadedSvgUrl;
+    private string? _sanitizedSvg;
+    private string? _svgError;
+    private bool _loading;
+    private bool _svgLoading;
+    private bool _svgNeedsAttach;
+    private bool _svgStatesNeedUpdate;
+    private bool _restored;
+    private bool _connected;
+    private bool _showWizard;
+    private string? _wizardIncidentId;
+    private string? _error;
+    private DateTimeOffset? _lastUpdated;
+    private ElementReference _svgHost;
+    private DotNetObjectReference<SceneExplorer>? _dotNetReference;
+    private CancellationTokenSource? _loadCancellation;
+    private IDisposable? _dataSubscription;
+
+    private string? BuildingId => NavigationState.BuildingId;
+    private string? IncidentId => NavigationState.IncidentId;
+    private LiveSceneTenantDto? SelectedTenant => _summary?.Tenants.FirstOrDefault(tenant =>
+        (!string.IsNullOrWhiteSpace(_tenantFilter) && tenant.Id == _tenantFilter) ||
+        (!string.IsNullOrWhiteSpace(NavigationState.TenantId) && tenant.Id == NavigationState.TenantId));
+    private IEnumerable<LiveSceneActivityDto> FilteredActivities
+    {
+        get
+        {
+            if (_summary is null) return [];
+            IEnumerable<LiveSceneActivityDto> activities = _summary.Activities;
+            if (!string.IsNullOrWhiteSpace(_floorId)) activities = activities.Where(x => x.FloorId == _floorId);
+            if (!string.IsNullOrWhiteSpace(_roomId)) activities = activities.Where(x => x.RoomId == _roomId);
+            if (!string.IsNullOrWhiteSpace(_tenantFilter)) activities = activities.Where(x => _summary.Tenants.Any(t => t.Id == _tenantFilter && t.RoomId == x.RoomId));
+            if (!string.IsNullOrWhiteSpace(IncidentId)) activities = activities.Where(x => x.IncidentId == IncidentId);
+            if (!string.IsNullOrWhiteSpace(_incidentStatusFilter)) activities = activities.Where(x =>
+                _summary.RelevantIncidents.FirstOrDefault(incident => incident.Id == x.IncidentId)?.Status?.Equals(_incidentStatusFilter, StringComparison.OrdinalIgnoreCase) == true);
+            if (!string.IsNullOrWhiteSpace(_activityTypeFilter)) activities = activities.Where(x => x.ActivityType.Equals(_activityTypeFilter, StringComparison.OrdinalIgnoreCase));
+            if (!string.IsNullOrWhiteSpace(_activityStatusFilter)) activities = activities.Where(x => x.Status?.Equals(_activityStatusFilter, StringComparison.OrdinalIgnoreCase) == true);
+            if (_alarmLevelFilter.HasValue) activities = activities.Where(x => x.AlarmLevel == _alarmLevelFilter);
+            return _sort switch
+            {
+                "oldest" => activities.OrderBy(x => x.CreatedAt),
+                "type" => activities.OrderBy(x => x.ActivityType).ThenByDescending(x => x.CreatedAt),
+                "status" => activities.OrderBy(x => x.Status).ThenByDescending(x => x.CreatedAt),
+                "tenant" => activities.OrderBy(x => x.TenantName).ThenByDescending(x => x.CreatedAt),
+                "nfirs" => activities.OrderBy(x => x.NfirsCodes.FirstOrDefault()).ThenByDescending(x => x.CreatedAt),
+                "comments" => activities.OrderByDescending(x => x.CommentCount).ThenByDescending(x => x.CreatedAt),
+                _ => activities.OrderByDescending(x => x.CreatedAt)
+            };
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _dotNetReference = DotNetObjectReference.Create(this);
+        NavigationState.OnChange += OnNavigationChanged;
+        await DataSync.StartAsync();
+        _connected = true;
+        _dataSubscription = DataSync.Subscribe(
+            ["Incidents", "activites", "buildings", "floors", "rooms", "comments", "tenants", "statusTracker", "areaStatus"],
+            OnDataChangedAsync,
+            RefreshAsync);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !_restored)
+        {
+            _restored = true;
+            await NavigationContext.RestoreAsync();
+            await LoadCurrentContextAsync();
+        }
+
+        if (_svgNeedsAttach && !string.IsNullOrWhiteSpace(_sanitizedSvg))
+        {
+            _svgNeedsAttach = false;
+            await JS.InvokeVoidAsync("sceneExplorer.attach", _svgHost, _dotNetReference, GetFloorStates(), _summary?.SelectedBuilding?.Address, _selectedFloor?.FloorNumber);
+            _svgStatesNeedUpdate = false;
+        }
+        else if (_svgStatesNeedUpdate && !string.IsNullOrWhiteSpace(_sanitizedSvg))
+        {
+            _svgStatesNeedUpdate = false;
+            await JS.InvokeVoidAsync("sceneExplorer.updateStates", _svgHost, GetFloorStates(), _selectedFloor?.FloorNumber);
+        }
+    }
+
+    private void OnNavigationChanged(object? sender, EventArgs args)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await LoadCurrentContextAsync();
+            StateHasChanged();
+        });
+    }
+
+    private async Task LoadCurrentContextAsync(bool force = false)
+    {
+        var key = string.Join("|", NavigationState.BuildingId, NavigationState.IncidentId, NavigationState.FloorId, NavigationState.RoomId, NavigationState.TenantId, NavigationState.ActivityId, NavigationState.NfirsId);
+        if (!force && string.Equals(_loadedKey, key, StringComparison.Ordinal)) return;
+        _loadedKey = key;
+        _loadCancellation?.Cancel();
+        _loadCancellation?.Dispose();
+        _loadCancellation = new CancellationTokenSource();
+        await LoadSceneAsync(_loadCancellation.Token);
+    }
+
+    private async Task LoadSceneAsync(CancellationToken cancellationToken)
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var buildingId = BuildingId;
+            if (!string.IsNullOrWhiteSpace(buildingId) && !ObjectId.TryParse(buildingId, out _))
+                throw new InvalidOperationException("The selected building identifier is invalid.");
+            if (!string.IsNullOrWhiteSpace(IncidentId) && !ObjectId.TryParse(IncidentId, out _))
+                throw new InvalidOperationException("The selected incident identifier is invalid.");
+
+            if (string.IsNullOrWhiteSpace(buildingId) && string.IsNullOrWhiteSpace(IncidentId))
+            {
+                ClearScene();
+                return;
+            }
+
+            var summary = await LiveSceneService.GetSummaryAsync(new LiveSceneFilterDto
+            {
+                BuildingId = buildingId,
+                IncidentId = IncidentId,
+                Page = 1,
+                PageSize = 500
+            }, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            _summary = summary;
+            buildingId ??= summary.SelectedBuilding?.Id;
+            _selectedBuildingOption = summary.SelectedBuilding is null ? null : new LiveSceneBuildingOptionDto
+            {
+                Id = summary.SelectedBuilding.Id,
+                Address = summary.SelectedBuilding.Address,
+                DisplayName = string.Join(", ", new[] { summary.SelectedBuilding.Address, summary.SelectedBuilding.City, summary.SelectedBuilding.State }.Where(value => !string.IsNullOrWhiteSpace(value)))
+            };
+
+            var floor = summary.Floors.FirstOrDefault(x => x.Id == NavigationState.FloorId);
+            var room = summary.Rooms.FirstOrDefault(x => x.Id == NavigationState.RoomId && (floor is null || x.FloorId == floor.Id));
+            if (floor is null && room is not null)
+                floor = summary.Floors.FirstOrDefault(x => x.Id == room.FloorId);
+            var tenant = summary.Tenants.FirstOrDefault(x => x.Id == NavigationState.TenantId &&
+                (floor is null || x.FloorId == floor.Id) && (room is null || x.RoomId == room.Id));
+            if (NavigationState.FloorId is not null && floor is null ||
+                NavigationState.RoomId is not null && room is null ||
+                NavigationState.TenantId is not null && tenant is null ||
+                room is not null && NavigationState.FloorId is null)
+            {
+                Snackbar.Add("A saved scene selection no longer belongs to this building. The invalid selection was cleared.", Severity.Warning);
+                await NavigationContext.SetNavigationContextAsync(new NavigationContextSnapshot
+                {
+                    IncidentId = IncidentId,
+                    BuildingId = buildingId,
+                    FloorId = floor?.Id,
+                    RoomId = room?.Id,
+                    TenantId = tenant?.Id
+                }, cancellationToken);
+            }
+
+            _floorId = floor?.Id;
+            _roomId = room?.Id;
+            _tenantFilter = tenant?.Id;
+            _selectedFloor = floor;
+            _selectedRoom = room;
+            _selectedActivity = summary.Activities.FirstOrDefault(x => x.Id == NavigationState.ActivityId);
+            _assets = buildingId is null ? null : AssetResolver.Resolve(buildingId);
+            _lastUpdated = summary.LastUpdatedUtc;
+            if (!string.IsNullOrWhiteSpace(_assets?.BuildingSvgUrl) && _assets.BuildingSvgUrl != _loadedSvgUrl)
+            {
+                _visualMode = "building";
+                await LoadBuildingSvgAsync(_assets.BuildingSvgUrl, cancellationToken);
+            }
+            else if (string.IsNullOrWhiteSpace(_assets?.BuildingSvgUrl))
+            {
+                _loadedSvgUrl = null;
+                _sanitizedSvg = null;
+                _svgError = "No building SVG asset is registered for this building.";
+            }
+            if (string.IsNullOrWhiteSpace(_assets?.BuildingSvgUrl) && !string.IsNullOrWhiteSpace(_assets?.SitePlanUrl)) _visualMode = "site";
+            _svgStatesNeedUpdate = true;
+
+            var normalizedKey = string.Join("|", buildingId, IncidentId, NavigationState.FloorId, NavigationState.RoomId, NavigationState.TenantId, NavigationState.ActivityId, NavigationState.NfirsId);
+            _loadedKey = normalizedKey;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+        catch (KeyNotFoundException ex)
+        {
+            Logger.LogWarning(ex, "Scene Explorer context references missing data.");
+            _error = ex.Message;
+        }
+        catch (InvalidOperationException ex)
+        {
+            Logger.LogWarning(ex, "Scene Explorer rejected an invalid context.");
+            _error = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Unable to load Scene Explorer data.");
+            _error = "Unable to load scene data. Please refresh or try again later.";
+        }
+        finally
+        {
+            if (_loadCancellation?.Token == cancellationToken)
+                _loading = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void ClearScene()
+    {
+        _summary = null;
+        _selectedBuildingOption = null;
+        _selectedActivity = null;
+        _selectedRoom = null;
+        _selectedFloor = null;
+        _assets = null;
+        _floorId = null;
+        _roomId = null;
+        _tenantFilter = null;
+        _sanitizedSvg = null;
+        _loadedSvgUrl = null;
+        _svgError = null;
+    }
+
+    private async Task<IEnumerable<LiveSceneBuildingOptionDto>> SearchBuildingsAsync(string search, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await LiveSceneService.GetBuildingsAsync(search, cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return [];
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Unable to search buildings for Scene Explorer.");
+            Snackbar.Add("Building search is temporarily unavailable.", Severity.Error);
+            return [];
+        }
+    }
+
+    private async Task SelectBuildingAsync(LiveSceneBuildingOptionDto? option)
+    {
+        if (option is null)
+        {
+            await NavigationContext.SetNavigationContextAsync(new NavigationContextSnapshot());
+            return;
+        }
+        if (!ObjectId.TryParse(option.Id, out _))
+        {
+            Snackbar.Add("The selected building has an invalid identifier.", Severity.Error);
+            return;
+        }
+
+        var retainIncident = string.Equals(BuildingId, option.Id, StringComparison.OrdinalIgnoreCase) ||
+            _summary?.SelectedIncident?.BuildingIds?.Contains(option.Id, StringComparer.OrdinalIgnoreCase) == true;
+        await NavigationContext.SetNavigationContextAsync(new NavigationContextSnapshot
+        {
+            IncidentId = retainIncident ? IncidentId : null,
+            BuildingId = option.Id
+        });
+    }
+
+    private async Task SelectFloorAsync(string? floorId)
+    {
+        var floor = _summary?.Floors.FirstOrDefault(item => item.Id == floorId);
+        if (!string.IsNullOrWhiteSpace(floorId) && floor is null) return;
+        await SetContextAsync(floorId: floor?.Id, clearFloor: true, clearRoom: true, clearTenant: true, clearActivity: true);
+    }
+
+    private async Task SelectRoomAsync(string? roomId)
+    {
+        var room = _summary?.Rooms.FirstOrDefault(item => item.Id == roomId && (string.IsNullOrWhiteSpace(_floorId) || item.FloorId == _floorId));
+        if (!string.IsNullOrWhiteSpace(roomId) && room is null) return;
+        _roomId = room?.Id;
+        await SetContextAsync(floorId: room?.FloorId, roomId: room?.Id, clearRoom: true, clearTenant: true, clearActivity: true, clearFloor: room is not null);
+    }
+
+    private async Task SetTenantFilterAsync(string? tenantId)
+    {
+        var tenant = _summary?.Tenants.FirstOrDefault(item => item.Id == tenantId);
+        if (!string.IsNullOrWhiteSpace(tenantId) && tenant is null) return;
+        if (tenant is null)
+        {
+            _tenantFilter = null;
+            await SetContextAsync(clearTenant: true);
+            return;
+        }
+        _tenantFilter = tenant.Id;
+        await SetContextAsync(floorId: tenant.FloorId, roomId: tenant.RoomId, tenantId: tenant.Id, activityId: null);
+    }
+
+    private async Task SetContextAsync(
+        string? floorId = null,
+        string? roomId = null,
+        string? tenantId = null,
+        string? activityId = null,
+        bool clearFloor = false,
+        bool clearRoom = false,
+        bool clearTenant = false,
+        bool clearActivity = false)
+    {
+        await NavigationContext.SetNavigationContextAsync(new NavigationContextSnapshot
+        {
+            IncidentId = IncidentId,
+            BuildingId = BuildingId,
+            FloorId = clearFloor ? floorId : floorId ?? _floorId,
+            RoomId = clearRoom ? roomId : roomId ?? _roomId,
+            TenantId = clearTenant ? tenantId : tenantId ?? _tenantFilter,
+            ActivityId = clearActivity ? activityId : activityId ?? NavigationState.ActivityId,
+            NfirsId = clearActivity ? null : NavigationState.NfirsId
+        });
+    }
+
+    private Task SelectIncidentAsync(string? incidentId)
+    {
+        if (!string.IsNullOrWhiteSpace(incidentId) && _summary?.RelevantIncidents.All(x => x.Id != incidentId) == true)
+            return Task.CompletedTask;
+        return NavigationContext.SetNavigationContextAsync(new NavigationContextSnapshot
+        {
+            IncidentId = incidentId,
+            BuildingId = BuildingId,
+            FloorId = _floorId,
+            RoomId = _roomId,
+            TenantId = _tenantFilter
+        });
+    }
+
+    [JSInvokable]
+    public async Task SelectFloorFromSvg(int floorNumber)
+    {
+        if (!ObjectId.TryParse(BuildingId, out _))
+        {
+            Snackbar.Add("Select a valid building before opening a floor in Live Scene.", Severity.Warning);
+            return;
+        }
+
+        var floor = _summary?.Floors.FirstOrDefault(item => item.FloorNumber == floorNumber);
+        if (floor is null)
+        {
+            Snackbar.Add($"Floor {floorNumber} is not registered for the selected building.", Severity.Warning);
+            return;
+        }
+
+        _floorId = floor.Id;
+        _roomId = null;
+        _selectedFloor = floor;
+        _selectedRoom = null;
+        await NavigationContext.NavigateToLiveSceneAsync(IncidentId, BuildingId, floor.Id);
+    }
+
+    private Task SetActivityTypeFilterAsync(string? value) { _activityTypeFilter = value; _svgStatesNeedUpdate = true; StateHasChanged(); return Task.CompletedTask; }
+    private Task SetActivityStatusFilterAsync(string? value) { _activityStatusFilter = value; _svgStatesNeedUpdate = true; StateHasChanged(); return Task.CompletedTask; }
+    private Task SetIncidentStatusFilterAsync(string? value) { _incidentStatusFilter = value; _svgStatesNeedUpdate = true; StateHasChanged(); return Task.CompletedTask; }
+    private Task SetAlarmFilterAsync(int? value) { _alarmLevelFilter = value; _svgStatesNeedUpdate = true; StateHasChanged(); return Task.CompletedTask; }
+    private Task SetSortAsync(string value) { _sort = value; StateHasChanged(); return Task.CompletedTask; }
+    private Task ApplyFiltersAsync() { _svgStatesNeedUpdate = true; StateHasChanged(); return Task.CompletedTask; }
+    private Task SetSitePlanModeAsync() => SetVisualModeAsync("site");
+    private Task SetBuildingModeAsync() => SetVisualModeAsync("building");
+    private void ShowBuildingDetails() => _detailsMode = "building";
+    private void ShowTenantDetails() => _detailsMode = "tenant";
+    private static string GetActivityAriaLabel(LiveSceneActivityDto activity) => $"View activity details for {activity.ActivityType}";
+
+    private async Task ClearFiltersAsync()
+    {
+        _tenantFilter = null;
+        _incidentStatusFilter = null;
+        _activityTypeFilter = null;
+        _activityStatusFilter = null;
+        _alarmLevelFilter = null;
+        _sort = "newest";
+        await SetContextAsync(clearTenant: true, clearActivity: true);
+        _svgStatesNeedUpdate = true;
+    }
+
+    private async Task ResetSelectionAsync()
+    {
+        if (BuildingId is null) return;
+        await NavigationContext.SetNavigationContextAsync(new NavigationContextSnapshot { IncidentId = IncidentId, BuildingId = BuildingId });
+        _tenantFilter = null;
+        _selectedActivity = null;
+        _selectedRoom = null;
+        _selectedFloor = null;
+    }
+
+    private async Task SelectActivityAsync(LiveSceneActivityDto activity)
+    {
+        var room = _summary?.Rooms.FirstOrDefault(x => x.Id == activity.RoomId);
+        _selectedActivity = activity;
+        _selectedRoom = room;
+        _selectedFloor = _summary?.Floors.FirstOrDefault(x => x.Id == activity.FloorId);
+        _floorId = activity.FloorId;
+        _roomId = activity.RoomId;
+        _svgStatesNeedUpdate = true;
+        await NavigationContext.SetNavigationContextAsync(new NavigationContextSnapshot
+        {
+            IncidentId = activity.IncidentId ?? IncidentId,
+            BuildingId = BuildingId,
+            FloorId = activity.FloorId,
+            RoomId = activity.RoomId,
+            TenantId = _summary?.Tenants.FirstOrDefault(t => t.RoomId == activity.RoomId)?.Id,
+            ActivityId = activity.Id
+        });
+    }
+
+    private Task OpenNfirsAsync(LiveSceneActivityDto activity, string? nfirsId = null)
+    {
+        if (string.IsNullOrWhiteSpace(activity.IncidentId))
+        {
+            Snackbar.Add("The selected activity is not linked to an incident.", Severity.Warning);
+            return Task.CompletedTask;
+        }
+        var selectedNfirsId = nfirsId ?? activity.NfirsIds.FirstOrDefault();
+        if (string.IsNullOrWhiteSpace(selectedNfirsId)) return Task.CompletedTask;
+        return NavigationContext.NavigateToIncidentNfirsAsync(activity.IncidentId, activity.BuildingId, selectedNfirsId);
+    }
+
+    private Task OpenIncidentAsync(string? incidentId) => string.IsNullOrWhiteSpace(incidentId)
+        ? Task.CompletedTask
+        : NavigationContext.NavigateToIncidentDetailsAsync(incidentId);
+
+    private Task OpenLiveSceneAsync() => OpenLiveSceneAsync(_floorId, _roomId);
+
+    private Task OpenLiveSceneAsync(string? floorId, string? roomId) =>
+        NavigationContext.NavigateToLiveSceneAsync(IncidentId, BuildingId, floorId, roomId);
+
+    private void OpenActivityWizard()
+    {
+        if (_summary is null) return;
+        _wizardIncidentId = IncidentId ?? _selectedActivity?.IncidentId ?? _summary.SelectedIncident?.Id ??
+            (_summary.RelevantIncidents.Count == 1 ? _summary.RelevantIncidents[0].Id : null);
+        if (string.IsNullOrWhiteSpace(_wizardIncidentId))
+        {
+            Snackbar.Add(_summary.RelevantIncidents.Count == 0
+                ? "There is no active incident for this building. Start an incident from Incident Management before adding an activity."
+                : "Select an incident context before adding an activity.", Severity.Warning);
+            return;
+        }
+        _showWizard = true;
+    }
+
+    private Task CloseWizardAsync() { _showWizard = false; return Task.CompletedTask; }
+
+    private async Task ActivityCreatedAsync(IncidentWizardResult result)
+    {
+        _showWizard = false;
+        Snackbar.Add("Activity saved.", Severity.Success);
+        await RefreshAsync();
+    }
+
+    private async Task RefreshAsync()
+    {
+        if (string.IsNullOrWhiteSpace(BuildingId) && string.IsNullOrWhiteSpace(IncidentId)) return;
+        await LoadCurrentContextAsync(force: true);
+    }
+
+    private Task OnDataChangedAsync(DataChangeNotification notification)
+    {
+        _connected = true;
+        return InvokeAsync(RefreshAsync);
+    }
+
+    private void OnViewerKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "+" || args.Key == "=") _ = ZoomAsync(1.2);
+        else if (args.Key == "-") _ = ZoomAsync(0.8);
+        else if (args.Key == "ArrowLeft") _ = PanAsync(-35, 0);
+        else if (args.Key == "ArrowRight") _ = PanAsync(35, 0);
+        else if (args.Key == "ArrowUp") _ = PanAsync(0, -35);
+        else if (args.Key == "ArrowDown") _ = PanAsync(0, 35);
+        else if (args.Key == "0") _ = ResetZoomAsync();
+    }
+
+    private Task ZoomAsync(double factor) => JS.InvokeVoidAsync("sceneExplorer.zoom", _svgHost, factor).AsTask();
+    private Task PanAsync(double x, double y) => JS.InvokeVoidAsync("sceneExplorer.pan", _svgHost, x, y).AsTask();
+    private Task ResetZoomAsync() => JS.InvokeVoidAsync("sceneExplorer.reset", _svgHost).AsTask();
+    private Task FitSvgAsync() => JS.InvokeVoidAsync("sceneExplorer.fit", _svgHost).AsTask();
+
+    private Task SetVisualModeAsync(string mode)
+    {
+        _visualMode = mode;
+        return Task.CompletedTask;
+    }
+
+    private async Task LoadBuildingSvgAsync(string relativeUrl, CancellationToken cancellationToken)
+    {
+        _svgLoading = true;
+        _svgError = null;
+        _sanitizedSvg = null;
+        try
+        {
+            var relativePath = relativeUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
+            var fullPath = Path.GetFullPath(Path.Combine(WebHostEnvironment.WebRootPath, relativePath));
+            var webRoot = Path.GetFullPath(WebHostEnvironment.WebRootPath) + Path.DirectorySeparatorChar;
+            if (!fullPath.StartsWith(webRoot, StringComparison.OrdinalIgnoreCase) || !File.Exists(fullPath))
+            {
+                _svgError = "The building SVG asset could not be found.";
+                return;
+            }
+            var rawSvg = await File.ReadAllTextAsync(fullPath, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            _sanitizedSvg = SanitizeSvg(rawSvg);
+            _loadedSvgUrl = relativeUrl;
+            _svgNeedsAttach = true;
+            if (string.IsNullOrWhiteSpace(_sanitizedSvg))
+                _svgError = "The building SVG could not be safely displayed.";
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Unable to load the selected building SVG asset.");
+            _svgError = "The building diagram could not be loaded.";
+        }
+        finally
+        {
+            _svgLoading = false;
+        }
+    }
+
+    private static string SanitizeSvg(string raw)
+    {
+        var value = Regex.Replace(raw, @"<script\b[^>]*(?:/>|>[\s\S]*?</script\s*>)", string.Empty, RegexOptions.IgnoreCase);
+        value = Regex.Replace(value, @"<(?:foreignObject|iframe|object|embed|audio|video)\b[^>]*>[\s\S]*?</(?:foreignObject|iframe|object|embed|audio|video)\s*>|<(?:iframe|object|embed|audio|video)\b[^>]*/\s*>", string.Empty, RegexOptions.IgnoreCase);
+        value = Regex.Replace(value, @"<!DOCTYPE[\s\S]*?]>", string.Empty, RegexOptions.IgnoreCase);
+        value = Regex.Replace(value, @"\s+on[a-z]+\s*=\s*(?:""[^""]*""|'[^']*'|[^\s>]+)", string.Empty, RegexOptions.IgnoreCase);
+        value = Regex.Replace(value, @"\s+(?:xlink:)?href\s*=\s*(""[^""]*""|'[^']*')", match =>
+        {
+            var attribute = match.Value;
+            var fragment = Regex.Match(attribute, @"[""'](#floor-\d+)[""']", RegexOptions.IgnoreCase);
+            return fragment.Success ? $" xlink:href=\"{fragment.Groups[1].Value}\"" : string.Empty;
+        }, RegexOptions.IgnoreCase);
+        value = Regex.Replace(value, @"@import\s+[^;]+;", string.Empty, RegexOptions.IgnoreCase);
+        value = Regex.Replace(value, @"url\(\s*['""']?(?:https?:|javascript:|data:)[^)]*\)", "none", RegexOptions.IgnoreCase);
+        value = value.Replace("&ns_svg;", "http://www.w3.org/2000/svg", StringComparison.OrdinalIgnoreCase)
+            .Replace("&ns_xlink;", "http://www.w3.org/1999/xlink", StringComparison.OrdinalIgnoreCase)
+            .Replace("&ns_extend;", "http://ns.adobe.com/Extensibility/1.0/", StringComparison.OrdinalIgnoreCase)
+            .Replace("&ns_ai;", "http://ns.adobe.com/AdobeIllustrator/10.0/", StringComparison.OrdinalIgnoreCase)
+            .Replace("&ns_graphs;", "http://ns.adobe.com/Graphs/1.0/", StringComparison.OrdinalIgnoreCase);
+        value = Regex.Replace(value, @"&[a-z][a-z0-9_]*;|&st\d+;", string.Empty, RegexOptions.IgnoreCase);
+        return value;
+    }
+
+    private IReadOnlyList<FloorVisualState> GetFloorStates() => _summary?.Floors.Select(floor =>
+    {
+        var floorActivities = _summary.Activities.Where(activity => activity.FloorId == floor.Id).ToList();
+        var status = FloorStatus(floor.Id);
+        return new FloorVisualState(
+            floor.FloorNumber,
+            status,
+            floorActivities.Count(IsActive),
+            floorActivities.Where(IsActive).Select(x => x.IncidentId).Distinct().Count(),
+            floorActivities.Where(IsActive).Where(x => x.AlarmLevel.HasValue).Min(x => x.AlarmLevel),
+            Colors.StatusColor(status));
+    }).ToList() ?? [];
+
+    private IEnumerable<LiveSceneActivityDto> ActivitiesForFloor(string floorId)
+    {
+        if (_summary is null) return [];
+        IEnumerable<LiveSceneActivityDto> activities = _summary.Activities.Where(x => x.FloorId == floorId);
+        if (!string.IsNullOrWhiteSpace(_floorId) && floorId != _floorId) return [];
+        if (!string.IsNullOrWhiteSpace(_roomId)) activities = activities.Where(x => x.RoomId == _roomId);
+        if (!string.IsNullOrWhiteSpace(_tenantFilter)) activities = activities.Where(x => _summary.Tenants.Any(t => t.Id == _tenantFilter && t.RoomId == x.RoomId));
+        if (!string.IsNullOrWhiteSpace(IncidentId)) activities = activities.Where(x => x.IncidentId == IncidentId);
+        if (!string.IsNullOrWhiteSpace(_incidentStatusFilter)) activities = activities.Where(x =>
+            _summary.RelevantIncidents.FirstOrDefault(incident => incident.Id == x.IncidentId)?.Status?.Equals(_incidentStatusFilter, StringComparison.OrdinalIgnoreCase) == true);
+        if (!string.IsNullOrWhiteSpace(_activityTypeFilter)) activities = activities.Where(x => x.ActivityType.Equals(_activityTypeFilter, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(_activityStatusFilter)) activities = activities.Where(x => x.Status?.Equals(_activityStatusFilter, StringComparison.OrdinalIgnoreCase) == true);
+        if (_alarmLevelFilter.HasValue) activities = activities.Where(x => x.AlarmLevel == _alarmLevelFilter);
+        return activities;
+    }
+
+    private string FloorStatus(string floorId)
+    {
+        var activities = _summary?.Activities.Where(activity => activity.FloorId == floorId).ToList() ?? [];
+        return activities.OrderByDescending(IsActive).ThenBy(x => x.AlarmLevel ?? int.MaxValue).FirstOrDefault()?.Status ?? "No activity";
+    }
+
+    private static bool IsActive(LiveSceneActivityDto activity) => !string.Equals(activity.Status, "closed", StringComparison.OrdinalIgnoreCase) &&
+        !string.Equals(activity.Status, "resolved", StringComparison.OrdinalIgnoreCase) &&
+        !string.Equals(activity.Status, "completed", StringComparison.OrdinalIgnoreCase) &&
+        !string.Equals(activity.Status, "cancelled", StringComparison.OrdinalIgnoreCase) &&
+        !string.Equals(activity.Status, "archived", StringComparison.OrdinalIgnoreCase);
+
+    private int? FloorNumber(string? floorId) => _summary?.Floors.FirstOrDefault(x => x.Id == floorId)?.FloorNumber;
+    private bool SvgHasFloorOverlay(int floorNumber) => _sanitizedSvg is not null &&
+        Regex.IsMatch(_sanitizedSvg, $@"(?:href|xlink:href)=""#floor-{floorNumber}""", RegexOptions.IgnoreCase);
+    private string? RoomName(string? roomId) => _summary?.Rooms.FirstOrDefault(x => x.Id == roomId)?.Name;
+    private static string FormatTimestamp(DateTime? value) => value?.ToLocalTime().ToString("g") ?? "Unknown time";
+    private static string BuildingOptionText(LiveSceneBuildingOptionDto? option) => option is null
+        ? string.Empty
+        : $"{option.DisplayName} · {IncidentDisplayFormatter.MaskId(option.Id)}";
+    private void ClearError() => _error = null;
+
+    public async ValueTask DisposeAsync()
+    {
+        NavigationState.OnChange -= OnNavigationChanged;
+        _loadCancellation?.Cancel();
+        _dataSubscription?.Dispose();
+        _dotNetReference?.Dispose();
+        _loadCancellation?.Dispose();
+        try { await JS.InvokeVoidAsync("sceneExplorer.dispose", _svgHost); }
+        catch (JSDisconnectedException) { }
+        catch (InvalidOperationException) { }
+    }
+
+    private sealed record FloorVisualState(int FloorNumber, string Status, int ActiveActivityCount, int ActiveIncidentCount, int? AlarmLevel, string Color);
+}

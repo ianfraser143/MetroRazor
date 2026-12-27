@@ -31,6 +31,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "application", "application"
 		mapping.txt = mapping.txt
 		readme.txt = readme.txt
 		repoCommand.txt = repoCommand.txt
+		Scene Explorer.txt = Scene Explorer.txt
+		Scene ExplorerUpdated.txt = Scene ExplorerUpdated.txt
 		Service helper.txt = Service helper.txt
 		TextFile1.txt = TextFile1.txt
 	EndProjectSection

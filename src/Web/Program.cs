@@ -30,6 +30,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddScoped<ProtectedSessionStorage>();
 builder.Services.AddScoped<NavigationContextState>();
 builder.Services.AddScoped<NavigationContextService>();
+builder.Services.AddScoped<BuildingSceneAssetResolver>();
 builder.Services.AddMudServices();
 builder.Services.AddHttpClient("BlazorApi", client =>
 {

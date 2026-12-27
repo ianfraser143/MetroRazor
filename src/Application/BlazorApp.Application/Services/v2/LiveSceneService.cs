@@ -7,17 +7,17 @@ namespace BlazorApp.Application.Services.v2;
 
 public sealed class LiveSceneService : ILiveSceneService
 {
-    private readonly IDMSRepository _repository;
+    private readonly ILiveSceneRepository _repository;
 
-    public LiveSceneService(IDMSRepository repository) => _repository = repository;
+    public LiveSceneService(ILiveSceneRepository repository) => _repository = repository;
 
     public Task<IReadOnlyList<LiveSceneBuildingOptionDto>> GetBuildingsAsync(
         string? search = null,
         CancellationToken cancellationToken = default) =>
-        _repository.GetLiveSceneBuildingsAsync(search, cancellationToken);
+        _repository.GetBuildingsAsync(search, cancellationToken);
 
     public Task<LiveSceneSummaryDto> GetSummaryAsync(
         LiveSceneFilterDto filter,
         CancellationToken cancellationToken = default) =>
-        _repository.GetLiveSceneSummaryAsync(filter, cancellationToken);
+        _repository.GetSummaryAsync(filter, cancellationToken);
 }

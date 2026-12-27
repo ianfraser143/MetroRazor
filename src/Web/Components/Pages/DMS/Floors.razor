@@ -6,94 +6,23 @@
 @using EntityItem = BlazorApp.Domain.Models.v2.Floors
 @inject IFloorsService DataService
 
-<PageTitle>Floors - Admin Tools</PageTitle>
-
-<MudContainer MaxWidth="MaxWidth.False" Class="pa-4">
-    <MudStack Row="true">
-        <div>
-            <MudText Typo="Typo.h4">
-                <span class="bi bi-calendar-event me-2 text-primary" aria-hidden="true"></span>Floors Data
-            </MudText>
-            <p class="text-muted mb-0">
-                Pulling Floors data via <code>IFloorsService</code>.
-            </p>
-        </div>
-        <MudStack Row="true">
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" @onclick="LoadDataAsync" disabled="@isLoading">
-                <span aria-hidden="true"></span>Refresh
-            </MudButton>
-        </MudStack>
-    </MudStack>
-
-    @if (!string.IsNullOrEmpty(errorMessage))
-    {
-        <div role="alert">
-            <MudStack Row="true">
-                <i class="bi bi-exclamation-triangle-fill fs-5 me-2 text-warning"></i>
-                <div>
-                    <strong>Notice:</strong> @errorMessage
-                </div>
-<MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" />
-            </MudStack>
-        </div>
-    }
-
-    @if (isLoading)
-    {
-        <MudPaper Class="pa-3" Elevation="1">
-            <div role="status">
-                <span class="visually-hidden">Loading...</span>
-            </div>
-            <h5>Loading Events records...</h5>
-        </MudPaper>
-    }
-    else if (records == null || records.Count == 0)
-    {
-        <MudPaper Class="pa-3" Elevation="1">
-            <div class="mb-3">
-                <i class="bi bi-inbox text-muted display-4"></i>
-            </div>
-            <h4>No Events records found</h4>
-            <p class="text-muted">The Events data is currently empty or could not be loaded.</p>
-        </MudPaper>
-    }
-    else
-    {
+<DataListPageFrame Title="Floors - Admin Tools"
+                   Heading="Floors Data"
+                   IconClass="bi bi-calendar-event me-2 text-primary"
+                   Description="Pulling Floors data via IFloorsService."
+                   IsLoading="@isLoading"
+                   HasItems="@(records is { Count: > 0 })"
+                   LoadingMessage="Loading Floors records..."
+                   EmptyHeading="No Floors records found"
+                   EmptyDescription="The Floors data is currently empty or could not be loaded."
+                   ErrorMessage="@errorMessage"
+                   OnRefresh="LoadDataAsync"
+                   OnClearError="ClearError">
         <!-- Summary Stats Cards -->
-        <MudGrid Spacing="2">
-            <MudItem xs="12">
-                <MudPaper Class="pa-3" Elevation="1">
-                    <MudPaper Class="pa-3" Elevation="1">
-                        <small class="text-muted text-uppercase fw-semibold">Total Records</small>
-                        <div class="h4 mb-0 fw-bold">@records.Count</div>
-                    </MudPaper>
-                </MudPaper>
-            </MudItem>
-            <MudItem xs="12">
-                <MudPaper Class="pa-3" Elevation="1">
-                    <MudPaper Class="pa-3" Elevation="1">
-                        <small class="text-muted text-uppercase fw-semibold">Active</small>
-                        <div class="h4 mb-0 fw-bold text-success">@records.Count(r => r.IsActive == true)</div>
-                    </MudPaper>
-                </MudPaper>
-            </MudItem>
-            <MudItem xs="12">
-                <MudPaper Class="pa-3" Elevation="1">
-                    <MudPaper Class="pa-3" Elevation="1">
-                        <small class="text-muted text-uppercase fw-semibold">Inactive</small>
-                        <div class="h4 mb-0 fw-bold text-secondary">@records.Count(r => r.IsActive != true)</div>
-                    </MudPaper>
-                </MudPaper>
-            </MudItem>
-            <MudItem xs="12">
-                <MudPaper Class="pa-3" Elevation="1">
-                    <MudPaper Class="pa-3" Elevation="1">
-                        <small class="text-muted text-uppercase fw-semibold">Filtered Matches</small>
-                        <div class="h4 mb-0 fw-bold text-primary">@FilteredRecords.Count()</div>
-                    </MudPaper>
-                </MudPaper>
-            </MudItem>
-        </MudGrid>
+        <CatalogSummaryCards TotalRecords="@records.Count"
+                             ActiveRecords="@records.Count(r => r.IsActive == true)"
+                             InactiveRecords="@records.Count(r => r.IsActive != true)"
+                             FilteredRecords="@FilteredRecords.Count()" />
 
         <!-- Filter and Search Bar -->
         <MudPaper Class="pa-3" Elevation="1">
@@ -228,8 +157,7 @@
                 </MudTable>
             </div>
         </MudPaper>
-    }
-</MudContainer>
+</DataListPageFrame>
 
 @code {
     private List<EntityItem>? records;
@@ -306,4 +234,6 @@
         searchTerm = string.Empty;
         statusFilter = "all";
     }
+
+    private void ClearError() => errorMessage = null;
 }
